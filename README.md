@@ -85,7 +85,7 @@ With the same inputs, the two agree to round-off or close to it: tunneling curre
 Getting Started
 ---------------
 
-The easiest way to install QMix is using ``pip``:
+QMix requires Python 3.10 or later. The easiest way to install QMix is using ``pip``:
 
 ```bash
 # for latest release (from PyPI)

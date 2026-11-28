@@ -1,24 +1,31 @@
 Testing QMix
 ============
 
-This directory contains tests for all of the modules within the ``QMix`` package. The 4 most important modules are:
-   - ``qmix.circuit``: for building the embedding circuit
-   - ``qmix.respfn``: for generating the response function
-   - ``qmix.harmonic_balance``: for performing harmonic balance
-   - ``qmix.qtcurrent``: for calculating the quasiparticle tunneling currents
+This directory contains tests for all of the modules within the ``QMix`` package:
+   - ``qmix.circuit``: building the embedding circuit (one or several junctions)
+   - ``qmix.respfn``: generating the response function
+   - ``qmix.qtcurrent``: calculating the quasiparticle tunneling currents
+   - ``qmix.harmonic_balance``: harmonic balance (incl. several junctions and DC bias networks)
+   - ``qmix.small_signal``: small-signal (Tucker) analysis of gain and noise
+   - ``qmix.network``: S-parameter networks and circuit elements
+   - ``qmix.superconductor``: superconducting and normal-metal films
+   - ``qmix.exp`` and ``qmix.mathfn``: analyzing experimental data, I-V curve models and the Kramers-Kronig transform
 
-The tests for these packages are the most important. ``qmix.circuit``, ``qmix.respfn`` and ``qmix.harmonic_balance`` are all very easy to test. ``qmix.qtcurrent``, on the other hand, is very difficult to test because it tests how the quasiparticle tunneling currets are calculated.
+``qmix.qtcurrent`` is the most difficult module to test, because there is no closed-form result for more than one tone. Its tests compare against Tucker theory, against simulations with fewer tones, and against SuperMix.
 
-**Note:** The ``qmix.exp.exp_data`` module is for analyzing experimental data. This module does not effect QMix simulations.
+**Note:** The ``qmix.exp`` package is for analyzing experimental data. It does not affect QMix simulations.
+
+SuperMix Reference Data
+-----------------------
+
+``test_supermix_reference.py`` checks QMix against results from [SuperMix](http://www.submm.caltech.edu/supermix/) (Caltech's C++ library for SIS mixers) that are stored in ``supermix-data/``: tunneling currents, harmonic balance, small-signal admittance and noise matrices, passive circuit elements and superconducting lines. SuperMix does not need to be installed to run these tests. The data are generated with the scripts in ``profile/supermix/`` (see its README).
 
 Automated Testing
 -----------------
 
-[![Build Status](https://travis-ci.org/garrettj403/QMix.svg?branch=master)](https://travis-ci.org/garrettj403/QMix)
+[![ci](https://github.com/garrettj403/QMix/actions/workflows/ci.yml/badge.svg)](https://github.com/garrettj403/QMix/actions/workflows/ci.yml)
 
-Everytime there is a new commit, ``QMix`` is automatically tested using [Travis CI](https://travis-ci.org/garrettj403/QMix). 
-
-**Note:** If you make some changes that do not affect the code, you can prevent Travis CI from running by including ``[ci skip]`` at the end of the commit message.
+Every time there is a new commit or pull request, ``QMix`` is automatically tested on Ubuntu, Windows and macOS using [GitHub Actions](https://github.com/garrettj403/QMix/actions/workflows/ci.yml) (see ``.github/workflows/ci.yml``).
 
 Testing QMix on Your Machine
 ----------------------------
@@ -46,4 +53,4 @@ As an example, from the ``QMix/tests/`` directory, you can run:
 ```bash
 pytest test_harmonic_balance.py
 ```
-to test the harmonic balance module
+to test the harmonic balance module.

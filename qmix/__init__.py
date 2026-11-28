@@ -3,14 +3,15 @@
 QMix is used to simulate Superconductor/Insulator/Superconductor (SIS) mixers.
 It uses multi-tone spectral domain analysis, which makes QMix ideal for
 simulating higher-order harmonics, power saturation and wide IF bandwidth
-devices.
+devices. It also includes small-signal (Tucker) analysis of gain and noise,
+circuits with several junctions, S-parameter embedding networks with
+superconducting transmission lines, and tools for analyzing experimental data.
 
 """
 
 import qmix._omp  # first: before Numba loads OpenMP
 import qmix.exp
 import qmix.mathfn
-import qmix.exp
 import qmix.misc
 
 import qmix.circuit
@@ -19,6 +20,7 @@ import qmix.qtcurrent
 import qmix.harmonic_balance
 import qmix.small_signal
 import qmix.network
+import qmix.superconductor
 
 import qmix.exp.exp_data
 import qmix.mathfn.kktrans
