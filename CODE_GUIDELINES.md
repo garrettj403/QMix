@@ -28,8 +28,8 @@ Python Code
         - To install: `pip install autopep8`
         - To run: `autopep8 qmix --recursive --in-place --pep8-passes 2000 --verbose`
 - In addition to these guidelines, please ensure that your code:
-    - is compatible with Python version 3.5 and later, and
-    - only depends on the standard library; the NumPy, SciPy, Numba or Matplotlib packages; and the dependencies thereof.
+    - is compatible with Python version 3.10 and later, and
+    - only depends on the standard library; the NumPy, SciPy, Numba, Matplotlib or mattis-bardeen packages; and the dependencies thereof.
 - Finally, please also ensure that there are only ASCII characters in your code (no unicode). 
     - Using regular expression, you can search for non-ASCII characters using `[^\x00-\x7F]+`
 

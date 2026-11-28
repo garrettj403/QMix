@@ -20,7 +20,7 @@ sphinx-apidoc -o docs/source/ qmix/       # regenerate API docs after adding mod
 
 Update `CHANGES.md` (unreleased section at top) for user-visible changes.
 
-GitHub Actions (`.github/workflows/`): `ci.yml` runs pytest on Ubuntu/Windows/macOS (Python 3.13), `linter.yml` runs `flake8 qmix/`, `docs.yml` builds the docs and deploys them (see below).
+GitHub Actions (`.github/workflows/`): `ci.yml` runs pytest on Ubuntu/Windows/macOS (Python 3.10 and 3.13), `linter.yml` runs `flake8 qmix/`, `docs.yml` builds the docs and deploys them (see below).
 
 Benchmarks must be run from `profile/benchmark/` (they use relative paths). `benchmark-qtcurrent.py` also checks the 1-4 tone currents against stored reference values in `data/` to 14 decimals, so run it after touching any `qtcurrent` kernel. `-s` appends the timings to `results/*.txt`; leave that to the user unless asked. Profiling notebooks are in `profile/profile/`.
 

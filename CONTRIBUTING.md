@@ -11,7 +11,7 @@ Reporting Bugs
 If you find any bugs in QMix, please create a new issue through the [GitHub Issue tracker](https://github.com/garrettj403/QMix/issues) with the ``bug`` label. In your message, please include your:
    - operating system
    - Python version
-   - package versions (Numpy, SciPy and Matplotlib)
+   - package versions (QMix, NumPy, SciPy, Numba, Matplotlib and mattis-bardeen)
    - if applicable, a small code snippet that recreates the error
 
 **Note:** Before reporting a bug, please ensure that you are using the latest version of QMix and that you are using the QMix virtual environment (``QMix/environment.yml``).
@@ -32,5 +32,5 @@ Seeking Support
 If you are having any problems installing QMix or setting up your simulation, please create a new issue through the [GitHub Issue tracker](https://github.com/garrettj403/QMix/issues) with the ``help wanted`` or ``question`` tag.  In your message, please include your:
    - operating system
    - Python version
-   - package versions (Numpy, SciPy and Matplotlib)
+   - package versions (QMix, NumPy, SciPy, Numba, Matplotlib and mattis-bardeen)
 
