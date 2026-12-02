@@ -651,6 +651,127 @@ def test_cpw():
     np.testing.assert_allclose(np.abs(line.s[:, 1, 0]), 1, rtol=1e-14)
 
 
+def test_cpw_losses():
+    """CPW with conductor and dielectric losses: the geometric factors equal
+    the integral of the squared current density of a thin CPW (edges cut off
+    at t / (4 pi e^pi)); perfect conductors and no loss tangent give the
+    lossless line; superconductors add kinetic inductance (slower waves) with
+    little loss below the gap frequency, and lose more above it; dielectric
+    loss gives alpha = k tan_eff / 2."""
+
+    from scipy.integrate import quad
+    from scipy.special import ellipk
+
+    w, s, t = 10e-6, 6e-6, 200e-9
+    a, b = w / 2, w / 2 + s
+    k = a / b
+    cut = t / (4 * np.pi * np.exp(np.pi))
+    c2 = (b / (2 * ellipk(k ** 2))) ** 2  # (J sqrt((a^2 - x^2)(b^2 - x^2)) / I)^2
+
+    def j2(x):
+        return c2 / abs((a ** 2 - x ** 2) * (b ** 2 - x ** 2))
+
+    center = 2 * quad(j2, 0, a - cut, limit=200, points=[a - 10 * cut])[0]
+    grounds = 2 * (quad(j2, b + cut, 10 * b, limit=200, points=[b + 10 * cut])[0] + quad(j2, 10 * b, np.inf)[0])
+    g_c, g_g = qn._cpw_geometry(w, s, t)
+    # The surface impedance of a thin film (both faces) is twice its sheet
+    # impedance; the closed forms drop terms of order cut / w
+    np.testing.assert_allclose([2 * g_c, 2 * g_g], [center, grounds], rtol=1e-4)
+
+    zc0, gamma0 = qn.cpw(F_EL, w, s, 500e-6, 11.7)
+    perfect = NormalFilm(1e-30, t)
+    zc, gamma = qn.cpw(F_EL, w, s, 500e-6, 11.7, center=perfect, ground=perfect)
+    np.testing.assert_allclose(zc, zc0, rtol=1e-9)
+    np.testing.assert_allclose(gamma, gamma0, rtol=1e-9, atol=1e-9 * abs(gamma0).max())
+
+    # Superconducting films: kinetic inductance, low loss below the gap (~680 GHz)
+    nb = SuperconductingFilm(2.8e-3, 9.2, 5e-8, t)
+    zc, gamma = qn.cpw(F_EL, w, s, 500e-6, 11.7, center=nb, ground=nb, temp=1.)
+    ratio = gamma.imag / gamma0.imag
+    below = F_EL < 600e9
+    assert np.all((1.01 < ratio) & (ratio < 1.1))
+    assert np.all(zc[below].real > zc0[below].real)
+    assert np.all(gamma.real[below] < 1e-3 * gamma.imag[below])
+    assert gamma.real[-1] > 0.01 * gamma.imag[-1]
+    # Small loss: alpha = (R / 2 Z0) with R from both films and the geometric factors
+    zs = nb.zs(F_EL, 1., excitation='symmetric')
+    np.testing.assert_allclose(gamma.real[below], (g_c + g_g) * zs.real[below] / (2 * zc0[below].real), rtol=0.05)
+    # The center conductor only
+    zc_c, _ = qn.cpw(F_EL, w, s, 500e-6, 11.7, center=nb, temp=1.)
+    assert np.all((zc0.real < zc_c.real) & (zc_c.real < zc.real))
+
+    # Dielectric loss
+    zc, gamma = qn.cpw(F_EL, w, s, 500e-6, 11.7, tan_d=1e-4)
+    eps_eff = (gamma0.imag * 299792458. / (2 * np.pi * F_EL)) ** 2
+    tan_eff = (eps_eff - 1) / (11.7 - 1) * 11.7 * 1e-4 / eps_eff
+    np.testing.assert_allclose(gamma.real, gamma0.imag * tan_eff / 2, rtol=1e-6)
+    line = qn.cpw_line(F_EL, 1e-3, w, s, 500e-6, 11.7, center=nb, ground=nb, temp=1.)
+    assert np.all(np.abs(line.s[:, 1, 0]) < 1)
+
+    with pytest.raises(AssertionError):  # no losses with a conducting backing
+        qn.cpw(F_EL, w, s, 500e-6, 11.7, backed=True, center=nb)
+
+
+def test_stripline():
+    """Stripline: Wheeler's impedance is within 0.5% of the exact result for
+    a strip of zero thickness (Cohn, elliptic integrals) and decreases with
+    the thickness; the conductor loss from the incremental inductance rule
+    matches Pozar's closed form (copper, 10 GHz), the complex-step
+    derivatives match finite differences; propagation in the homogeneous
+    dielectric is TEM; superconducting strips add kinetic inductance."""
+
+    from scipy.special import ellipk
+
+    b, eps_r = 1.6e-3, 2.2
+    for wb in [0.1, 0.5, 1., 2., 5.]:
+        kk = 1 / np.cosh(np.pi * wb / 2)
+        z_exact = 30 * np.pi / np.sqrt(eps_r) * ellipk(kk ** 2) / ellipk(1 - kk ** 2)
+        zc, gamma = qn.stripline(10e9, wb * b, b, eps_r)
+        np.testing.assert_allclose(zc.real, z_exact, rtol=5e-3)
+        np.testing.assert_allclose(gamma, 2j * np.pi * 10e9 * np.sqrt(eps_r) / 299792458., rtol=1e-14)
+    z_thin = qn.stripline(10e9, 0.5 * b, b, eps_r)[0].real
+    assert qn.stripline(10e9, 0.5 * b, b, eps_r, thickness=0.1 * b)[0].real < z_thin
+
+    # Copper: Pozar's conductor attenuation (valid for sqrt(eps_r) Z0 < 120)
+    w, t, freq = 0.8e-3, 35e-6, 10e9
+    cu = NormalFilm(1 / 5.8e7, t)
+    zc, gamma = qn.stripline(freq, w, b, eps_r, strip=cu, ground=cu)
+    z0 = qn.stripline(freq, w, b, eps_r, thickness=t)[0].real
+    rs = np.sqrt(np.pi * freq * 4e-7 * np.pi / 5.8e7)
+    big_a = 1 + 2 * w / (b - t) + (b + t) / (b - t) / np.pi * np.log((2 * b - t) / t)
+    alpha_pozar = 2.7e-3 * rs * eps_r * z0 * big_a / (30 * np.pi * (b - t))
+    np.testing.assert_allclose(gamma.real, alpha_pozar, rtol=5e-3)
+
+    # Complex-step derivatives vs central differences
+    g_s, g_g = qn._stripline_geometry(w, b, t)
+    h, z_vac = 1e-9, 4e-7 * np.pi * 299792458.
+    fd_s = (qn._stripline_z0(w - 2 * h, b, t - 2 * h) - qn._stripline_z0(w + 2 * h, b, t + 2 * h)) / (2 * h)
+    fd_g = (qn._stripline_z0(w, b + 2 * h, t) - qn._stripline_z0(w, b - 2 * h, t)) / (2 * h)
+    np.testing.assert_allclose([g_s, g_g], np.array([fd_s, fd_g]) / z_vac, rtol=1e-5)
+    assert g_s > 0 and g_g > 0
+
+    # Dielectric loss
+    zc, gamma = qn.stripline(F_EL, w, b, eps_r, tan_d=1e-3)
+    k = 2 * np.pi * F_EL * np.sqrt(eps_r) / 299792458.
+    np.testing.assert_allclose(gamma.real, k * 1e-3 / 2, rtol=1e-6)
+
+    # Superconducting stripline (thin dielectric): slower waves, low loss below the gap
+    nb = SuperconductingFilm(2.8e-3, 9.2, 5e-8, 200e-9)
+    zc, gamma = qn.stripline(F_EL, 5e-6, 1e-6, 4.)
+    zc_s, gamma_s = qn.stripline(F_EL, 5e-6, 1e-6, 4., strip=nb, ground=nb, temp=1.)
+    below = F_EL < 600e9
+    assert np.all(gamma_s.imag[below] > 1.1 * gamma.imag[below])
+    assert np.all(gamma_s.real[below] < 1e-3 * gamma_s.imag[below])
+    line = qn.stripline_line(F_EL, 1e-3, 5e-6, 1e-6, 4., strip=nb, ground=nb, temp=1.)
+    assert np.all(np.abs(line.s[:, 1, 0]) <= 1)
+
+    from qmix.superconductor import Multilayer
+    with pytest.raises(ValueError):  # a stack of films can't be excited from both sides
+        qn.stripline(F_EL, 5e-6, 1e-6, 4., strip=Multilayer([nb]))
+    with pytest.raises(AssertionError):
+        qn.stripline(F_EL, 5e-6, 1e-6, 4., thickness=2e-6)
+
+
 def test_radial_stub_and_via():
     """An open radial stub looks like a short circuit near a quarter
     wavelength; the via inductance is ~ tens of pH for a typical hole."""

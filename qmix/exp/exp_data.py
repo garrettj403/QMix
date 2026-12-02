@@ -72,28 +72,34 @@ _file_structure = {'DC IV curve':               'dciv/',
 
 
 MixerNoise = namedtuple('MixerNoise', ['voltage', 'g_mix', 't_mix', 'g_rf', 't_rf', 't_if', 'gain_model',
-                                       'tn_model', 'gain_meas', 'tn_meas', 'fit_mask', 'z_usb', 'z_lsb'])
+                                       'tn_model', 'gain_meas', 'tn_meas', 'fit_mask', 'z_usb', 'z_lsb',
+                                       'if_factor', 'g_cal'])
 MixerNoise.__doc__ = """\
 Results of ``PumpedData.mixer_noise``: measured vs simulated gain and noise.
 
 Args:
     voltage (ndarray): Bias voltage (normalized).
     g_mix (ndarray): Simulated DSB conversion gain of the mixer (USB + LSB to
-        IF).
+        IF), into the IF load ``z_if``.
     t_mix (ndarray): Simulated DSB noise temperature of the mixer, in [K].
     g_rf (float): Fitted gain of the RF/optics stage (and coupling) in front
         of the mixer.
     t_rf (float): Fitted noise temperature of the RF/optics stage, in [K].
     t_if (float): IF noise temperature (from the shot noise), in [K].
-    gain_model (ndarray): Model gain, ``g_rf * g_mix``.
+    gain_model (ndarray): Model gain, ``g_rf * g_cal``.
     tn_model (ndarray): Model receiver noise temperature,
-        ``t_rf + (t_mix + t_if / g_mix) / g_rf``, in [K].
+        ``t_rf + (t_mix + t_if / g_cal) / g_rf``, in [K].
     gain_meas (ndarray): Measured gain (interpolated to ``voltage``).
     tn_meas (ndarray): Measured receiver noise temperature (interpolated to
         ``voltage``), in [K].
     fit_mask (ndarray): Bias voltages used to fit ``g_rf`` and ``t_rf``.
     z_usb (complex): Embedding impedance at the USB (normalized).
     z_lsb (complex): Embedding impedance at the LSB (normalized).
+    if_factor (float): IF mismatch factor ``1 - |G|^2`` between the IF
+        load and the reference plane of the measured gain (``rn``); 1 if the
+        correction is off (``if_mismatch=False``).
+    g_cal (ndarray): Simulated mixer gain as the measurements see it
+        (referred to ``rn``), ``g_mix / if_factor``.
 """
 
 
@@ -828,7 +834,7 @@ class PumpedData(object):
         self.err_surf = err_surf
 
     def mixer_noise(self, f_if, z_if=50., temp=4., num_b=25, fit_range=None, voltage=None, smeared=False,
-                    z_emb=None, anchor_lo=False):
+                    z_emb=None, anchor_lo=False, if_mismatch=True):
         """Compare the measured gain and noise temperature with a small-signal
         simulation of the mixer.
 
@@ -843,12 +849,14 @@ class PumpedData(object):
         HFSS S-parameters, see ``qmix.network.embedding_impedance``).
 
         The receiver is modelled as an RF/optics stage (gain ``g_rf``, noise
-        temperature ``t_rf``; this also absorbs the IF coupling and the
-        calibration of the IF power) in front of the mixer, followed by the IF
-        chain (noise ``t_if``, from the shot noise):
+        temperature ``t_rf``) in front of the mixer, followed by the IF chain
+        (noise ``t_if``, from the shot noise):
 
-            gain = g_rf * g_mix
-            T_rx = t_rf + (t_mix + t_if / g_mix) / g_rf
+            gain = g_rf * g_cal
+            T_rx = t_rf + (t_mix + t_if / g_cal) / g_rf
+
+        where ``g_cal = g_mix / (1 - |G|^2)`` is the mixer gain referred to
+        the reference plane of the measured IF power (see the note below).
 
         ``g_rf`` and ``t_rf`` are fitted to the measured gain and noise
         temperature in ``fit_range``. The bias dependence of the measurements
@@ -869,19 +877,18 @@ class PumpedData(object):
             circuit, i.e., it is referred to a reference plane with an
             impedance of ``rn`` (Garrett, 2018, Appendix A). The gain into
             the actual IF impedance ``z_if`` then corresponds to a measured
-            gain of ``g_mix / (1 - |G|^2)``, with
-            ``G = (z_if - rn) / (z_if + rn)``; the IF noise from the shot
-            noise has the same factor, so ``t_if / g_mix`` is unchanged. This
-            factor is not applied here (it is 1 only for ``z_if = rn``). For
-            the example data, with the HFSS IF impedance of the device
-            (7.4 - 17.1j ohms at 5 GHz, ``1 - |G|^2 = 0.56``) and this
-            factor, ``g_rf`` ~0.77 and ``t_rf`` ~23 K; with the default of 50
-            ohms and no factor, ~0.52 and ~21 K. The IF frequency (4-8 GHz)
-            changes the results by a few percent.
+            gain of ``g_cal = g_mix / (1 - |G|^2)``, with
+            ``G = (z_if - rn) / (z_if + rn)``. The IF noise from the shot
+            noise is referred to the same plane, so the IF term
+            ``t_if / (g_rf g_cal)`` doesn't depend on this factor, but the
+            mixer term ``t_mix / g_rf`` does (``g_rf`` is smaller by
+            ``1 - |G|^2``). ``if_mismatch=False`` leaves the factor out
+            (``g_cal = g_mix``, as in QMix <= 1.1). The factor is 1 for
+            ``z_if = rn``.
 
         Args:
             f_if (float): IF frequency, in [GHz]
-            z_if (float, optional): IF load impedance, in [ohms], default is
+            z_if (complex, optional): IF load impedance, in [ohms], default is
                 50 (see the note above about the reference plane of the
                 measured gain)
             temp (float, optional): Physical temperature of the junction, in
@@ -914,6 +921,10 @@ class PumpedData(object):
                 recovered ``zt`` at the LO, i.e., only use the frequency
                 dependence of ``z_emb`` (``z_sb = z_emb(f_sb) - z_emb(f_lo) +
                 zt``), default is False
+            if_mismatch (bool, optional): Refer the simulated gain to the
+                reference plane of the measured gain (``rn``), with the IF
+                mismatch factor ``1 - |G|^2`` (see the note above), default
+                is True
 
         Returns:
             MixerNoise: simulated and measured gain and noise temperature
@@ -961,21 +972,29 @@ class PumpedData(object):
         g_mix = conversion_gain(y, zt, 1) + conversion_gain(y, zt, -1)
         t_mix = output_noise(y, h, zt, self.vgap, exclude=[-1, 0, 1]) / g_mix
 
+        # Mixer gain referred to the reference plane of the measured gain (rn)
+        if if_mismatch:
+            refl = (z_if - self.rn) / (z_if + self.rn)
+            if_factor = 1. - abs(refl) ** 2
+        else:
+            if_factor = 1.
+        g_cal = g_mix / if_factor
+
         # Fit the RF stage to the measurements
         gain_meas = np.interp(voltage, v_meas, self.gain)
         tn_meas = np.interp(voltage, v_meas, self.tn)
         mask = (fit_range[0] <= voltage) & (voltage <= fit_range[1])
         assert mask.sum() >= 3, "Not enough bias voltages in fit_range"
         t_if = self.if_noise
-        g_rf = np.sum(gain_meas[mask] * g_mix[mask]) / np.sum(g_mix[mask] ** 2)
-        t_rf = np.mean(tn_meas[mask] - (t_mix[mask] + t_if / g_mix[mask]) / g_rf)
+        g_rf = np.sum(gain_meas[mask] * g_cal[mask]) / np.sum(g_cal[mask] ** 2)
+        t_rf = np.mean(tn_meas[mask] - (t_mix[mask] + t_if / g_cal[mask]) / g_rf)
 
-        gain_model = g_rf * g_mix
-        tn_model = t_rf + (t_mix + t_if / g_mix) / g_rf
+        gain_model = g_rf * g_cal
+        tn_model = t_rf + (t_mix + t_if / g_cal) / g_rf
 
         return MixerNoise(voltage=voltage, g_mix=g_mix, t_mix=t_mix, g_rf=g_rf, t_rf=t_rf, t_if=t_if,
                           gain_model=gain_model, tn_model=tn_model, gain_meas=gain_meas, tn_meas=tn_meas,
-                          fit_mask=mask, z_usb=z_usb, z_lsb=z_lsb)
+                          fit_mask=mask, z_usb=z_usb, z_lsb=z_lsb, if_factor=if_factor, g_cal=g_cal)
 
     def plot_mixer_noise(self, results, fig_name=None, ax=None):  # pragma: no cover
         """Plot the measured and modelled gain and noise temperature (from

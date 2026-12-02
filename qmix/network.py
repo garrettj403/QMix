@@ -58,7 +58,10 @@ Note:
     ``series_tee``) and terminations (``load``), and ideal components
     (``attenuator``, ``time_delay``, ``transformer``, ``circulator``,
     ``hybrid90``, ``hybrid180``, ``power_divider``, ``slot_antenna``,
-    ``twin_slot_antenna``), plus ``deembed``. Unlike in SuperMix, elements
+    ``twin_slot_antenna``), plus ``deembed``. Two lines go beyond
+    SuperMix: ``stripline_line`` (with superconducting or normal-metal
+    conductors), and the conductor and dielectric losses of ``cpw_line``
+    (SuperMix's CPW is lossless). Unlike in SuperMix, elements
     don't have their own temperatures: the thermal noise of a lossy network
     (``qmix.small_signal``) is calculated from its impedance matrix at one
     temperature.
@@ -68,6 +71,7 @@ Note:
 import numpy as np
 import scipy.constants as sc
 from scipy.interpolate import CubicSpline
+from scipy.special import ellipk
 
 
 _FREQ_UNITS = {'HZ': 1., 'KHZ': 1e3, 'MHZ': 1e6, 'GHZ': 1e9}
@@ -1338,16 +1342,45 @@ def waveguide_cutoff(a, eps_r=1.):
     return sc.c / (2 * a * np.sqrt(eps_r))
 
 
-def cpw(freq, width, space, height, eps_r, backed=False):
-    """Characteristic impedance and propagation constant of a lossless
-    coplanar waveguide (SuperMix's ``cpw``).
+def cpw(freq, width, space, height, eps_r, backed=False, thickness=None, center=None, ground=None, temp=4.2,
+        tan_d=0.):
+    """Characteristic impedance and propagation constant of a coplanar
+    waveguide, optionally including the surface impedance of its conductors
+    (e.g., superconducting films) and dielectric loss.
 
-    Quasi-static conformal mapping (Bahl & Bhartia), on a substrate of
-    finite thickness, without or with a conducting backing. The ratio of the
-    complete elliptic integrals ``K(k) / K'(k)`` uses Hilberg's
-    approximation, and the free-space impedance is approximated as
-    ``120 pi`` ohms, as in SuperMix. Conductor and dielectric losses (and the
-    kinetic inductance of superconductors) are not included.
+    The lossless line is SuperMix's ``cpw``: a quasi-static conformal mapping
+    (Bahl & Bhartia), on a substrate of finite thickness, without or with a
+    conducting backing. The ratio of the complete elliptic integrals
+    ``K(k) / K'(k)`` uses Hilberg's approximation, and the free-space
+    impedance is approximated as ``120 pi`` ohms, as in SuperMix.
+
+    The surface impedances of the center conductor and the ground planes add
+    to the series impedance per unit length,
+    ``Z = j k Z0 + g_c Zs_center + g_g Zs_ground``, which captures both the
+    loss and the kinetic inductance of superconducting films. The geometric
+    factors are those of a thin CPW (Collin, *Foundations for Microwave
+    Engineering*, 2001; also used for the kinetic inductance of
+    superconducting CPW resonators, e.g., Gao's thesis, 2008):
+
+        g_c = (pi + ln(4 pi w / t) - k ln((1 + k) / (1 - k))) / (4 w (1 - k^2) K(k)^2)
+        g_g = k (pi + ln(4 pi (w + 2 s) / t) - ln((1 + k) / (1 - k)) / k) / (4 w (1 - k^2) K(k)^2)
+
+    with ``w`` the width of the center conductor, ``s`` the gap,
+    ``k = w / (w + 2 s)`` and ``t`` the thickness of the film (the center
+    conductor's in ``g_c``, the ground planes' in ``g_g``). They come from the
+    current distribution of a CPW of zero thickness (``~1 / sqrt((a^2 - x^2)
+    (b^2 - x^2))``, with the edge singularity cut off at a distance set by
+    the thickness), so they assume ``t << w, s`` (and infinitely wide ground
+    planes, and a substrate that doesn't change the current distribution).
+    Both faces of a thin film carry current, so the films' surface
+    impedances are calculated with fields on both sides
+    (``zs(freq, temp, excitation='symmetric')``; for a thick film, this is
+    the usual surface impedance, and for a film much thinner than the
+    penetration depth, it gives twice the sheet impedance, which the factors
+    above expect). Dielectric loss is included as a loss tangent of the
+    substrate, weighted by the filling factor
+    ``q = (eps_eff - 1) / (eps_r - 1)``. Losses are not available with a
+    conducting backing.
 
     Args:
         freq (ndarray): Frequencies, in [Hz]
@@ -1358,11 +1391,23 @@ def cpw(freq, width, space, height, eps_r, backed=False):
         eps_r (float): Relative permittivity of the substrate
         backed (bool, optional): Conducting plane below the substrate,
             default is False
+        thickness (float, optional): Thickness of the films, in [m], for
+            the geometric factors; default is each film's ``thickness``
+        center (film, optional): Conductor of the center strip: an object
+            with a method ``zs(freq, temp, excitation)`` returning the
+            surface impedance in [ohms], e.g.,
+            ``qmix.superconductor.SuperconductingFilm``; default is a perfect
+            conductor
+        ground (film, optional): Conductor of the ground planes; default is
+            a perfect conductor
+        temp (float, optional): Temperature, in [K], passed to the films;
+            default is 4.2
+        tan_d (float, optional): Loss tangent of the substrate, default is 0
 
     Returns:
         tuple: characteristic impedance ``zc`` in [ohms] and propagation
-            constant ``gamma`` in [1/m], one value per frequency (scalars for
-            a scalar ``freq``)
+            constant ``gamma`` in [1/m] (waves vary as ``exp(-gamma z)``),
+            one value per frequency (scalars for a scalar ``freq``)
 
     """
 
@@ -1384,11 +1429,27 @@ def cpw(freq, width, space, height, eps_r, backed=False):
     gamma = 1j * 2 * np.pi * freq * np.sqrt(eps_eff) / sc.c
     zc = np.full(freq.size, zc, dtype=complex)
 
+    if center is not None or ground is not None or tan_d != 0:
+        assert not backed, "Losses are not available for a conductor-backed CPW"
+        assert tan_d >= 0, "The loss tangent must not be negative"
+        z_series = gamma * zc  # j k Z0
+        if center is not None or ground is not None:
+            if center is not None:
+                g_c, _ = _cpw_geometry(width, space, _thickness(thickness, center))
+                z_series = z_series + g_c * center.zs(freq, temp, excitation='symmetric')
+            if ground is not None:
+                _, g_g = _cpw_geometry(width, space, _thickness(thickness, ground))
+                z_series = z_series + g_g * ground.zs(freq, temp, excitation='symmetric')
+        q = (eps_eff - 1) / (eps_r - 1) if eps_r > 1 else 0.
+        tan_eff = q * eps_r * tan_d / eps_eff
+        y_shunt = gamma / zc * (1 - 1j * tan_eff)  # j k / Z0 (1 - j tan)
+        zc, gamma = np.sqrt(z_series / y_shunt), np.sqrt(z_series * y_shunt)
+
     return (zc[0], gamma[0]) if scalar else (zc, gamma)
 
 
-def cpw_line(freq, length, width, space, height, eps_r, backed=False, z0=None):
-    """Coplanar waveguide section (lossless; see ``cpw``).
+def cpw_line(freq, length, width, space, height, eps_r, backed=False, z0=None, **kwargs):
+    """Coplanar waveguide section (see ``cpw`` for the model).
 
     Args:
         freq (ndarray): Frequencies, in [Hz]
@@ -1396,15 +1457,179 @@ def cpw_line(freq, length, width, space, height, eps_r, backed=False, z0=None):
         width, space, height, eps_r, backed: see ``cpw``
         z0 (complex or ndarray, optional): Reference impedances, see
             ``transmission_line``
+        kwargs: Other arguments of ``cpw``: ``thickness``, ``center``,
+            ``ground``, ``temp``, ``tan_d``
 
     Returns:
         Network: 2-port network
 
     """
 
-    zc, gamma = cpw(freq, width, space, height, eps_r, backed)
+    zc, gamma = cpw(freq, width, space, height, eps_r, backed, **kwargs)
 
     return transmission_line(freq, zc, gamma, length, z0)
+
+
+def _cpw_geometry(width, space, thickness):
+    """Geometric factors ``g_c``, ``g_g`` (in [1/m]) of a thin coplanar
+    waveguide: the surface impedances (both faces of the films) of the
+    center conductor and the ground planes, times these factors, add to the
+    series impedance per unit length (see ``cpw``)."""
+
+    assert thickness > 0, "The film thickness must be positive"
+    k = width / (width + 2 * space)
+    kk = ellipk(k ** 2)
+    log_k = np.log((1 + k) / (1 - k))
+    norm = 4 * width * (1 - k ** 2) * kk ** 2
+    g_c = (np.pi + np.log(4 * np.pi * width / thickness) - k * log_k) / norm
+    g_g = k * (np.pi + np.log(4 * np.pi * (width + 2 * space) / thickness) - log_k / k) / norm
+    return g_c, g_g
+
+
+def _thickness(thickness, film):
+    """Thickness of a conductor: given, or the film's."""
+    return film.thickness if thickness is None else thickness
+
+
+def stripline(freq, width, spacing, eps_r, thickness=None, strip=None, ground=None, temp=4.2, tan_d=0.):
+    """Characteristic impedance and propagation constant of a symmetric
+    stripline, including the surface impedance of its conductors (e.g.,
+    superconducting films) and dielectric loss.
+
+    The strip (width ``w``, thickness ``t``) is centered between two ground
+    planes a distance ``b`` (``spacing``) apart, in a homogeneous dielectric.
+    The characteristic impedance of the lossless line is from Wheeler (1978;
+    accurate to ~0.5% for any width and ``t / b`` up to ~0.25 or more):
+
+        Z0 = 30 / sqrt(eps_r) ln(1 + 4 / (pi m) (8 / (pi m) + sqrt((8 / (pi m))^2 + 6.27)))
+
+    with ``m = w' / (b - t)`` and the effective width ``w'`` that accounts
+    for the thickness of the strip. The surface impedances of the strip and
+    the ground planes add to the series impedance per unit length,
+    ``Z = j k Z0 + g_strip Zs_strip + g_ground Zs_ground``, which captures
+    both the loss and the kinetic inductance of superconducting films. The
+    geometric factors come from Wheeler's incremental inductance rule,
+    ``g = (1 / mu0) dL / dn``, the change of the inductance per unit length
+    when the surfaces of the conductors recede by ``dn`` (the strip by
+    ``dn`` on all sides, the ground planes each by ``dn``); the derivatives
+    of Wheeler's formula are exact (complex step). The rule holds when the
+    fields penetrate much less than the dimensions of the line (``t``,
+    ``w``, ``b - t``), which is usually the case even for thin
+    superconducting strips (penetration depth ~0.1 um).
+
+    Both faces of the strip carry the same current, so its surface impedance
+    is calculated with fields on both sides
+    (``strip.zs(freq, temp, excitation='symmetric')``; this includes the
+    coupling of the two faces of a strip that is not much thicker than the
+    penetration depth). The ground planes have fields on one side only
+    (``ground.zs(freq, temp)``). SuperMix has no stripline.
+
+    Args:
+        freq (ndarray): Frequencies, in [Hz]
+        width (float): Width of the strip, in [m]
+        spacing (float): Distance between the ground planes, in [m]
+        eps_r (float): Relative permittivity of the dielectric
+        thickness (float, optional): Thickness of the strip, in [m]; default
+            is the thickness of ``strip`` (or 0 for a perfect conductor
+            strip, when no thickness is given)
+        strip (film, optional): Conductor of the strip: an object with a
+            method ``zs(freq, temp, excitation)`` returning the surface
+            impedance in [ohms], e.g.,
+            ``qmix.superconductor.SuperconductingFilm``; default is a perfect
+            conductor
+        ground (film, optional): Conductor of the ground planes (a method
+            ``zs(freq, temp)``); default is a perfect conductor
+        temp (float, optional): Temperature, in [K], passed to the films;
+            default is 4.2
+        tan_d (float, optional): Loss tangent of the dielectric, default is 0
+
+    Returns:
+        tuple: characteristic impedance ``zc`` in [ohms] and propagation
+            constant ``gamma`` in [1/m] (waves vary as ``exp(-gamma z)``),
+            one value per frequency (scalars for a scalar ``freq``)
+
+    """
+
+    scalar = np.ndim(freq) == 0
+    freq = np.atleast_1d(np.asarray(freq, dtype=float))
+    if thickness is None:
+        thickness = 0. if strip is None else strip.thickness
+    assert width > 0 and spacing > 0 and thickness >= 0, "The dimensions must be positive"
+    assert thickness < spacing, "The strip must be thinner than the spacing of the ground planes"
+    assert eps_r >= 1 and tan_d >= 0, "Need eps_r >= 1 and tan_d >= 0"
+
+    # Lossless line
+    z_air = _stripline_z0(width, spacing, thickness)  # with air as the dielectric
+    k = 2 * np.pi * freq * np.sqrt(eps_r) / sc.c
+    z_0 = z_air / np.sqrt(eps_r)
+
+    # Series impedance and shunt admittance per unit length
+    z_series = 1j * k * z_0
+    if strip is not None or ground is not None:
+        g_strip, g_ground = _stripline_geometry(width, spacing, thickness)
+        if strip is not None:
+            z_series = z_series + g_strip * strip.zs(freq, temp, excitation='symmetric')
+        if ground is not None:
+            z_series = z_series + g_ground * ground.zs(freq, temp)
+    y_shunt = 1j * k / z_0 * (1 - 1j * tan_d)
+
+    zc, gamma = np.sqrt(z_series / y_shunt), np.sqrt(z_series * y_shunt)
+
+    return (zc[0], gamma[0]) if scalar else (zc, gamma)
+
+
+def stripline_line(freq, length, width, spacing, eps_r, z0=None, **kwargs):
+    """Stripline section (see ``stripline`` for the model).
+
+    Args:
+        freq (ndarray): Frequencies, in [Hz]
+        length (float): Length, in [m]
+        width (float): Width of the strip, in [m]
+        spacing (float): Distance between the ground planes, in [m]
+        eps_r (float): Relative permittivity of the dielectric
+        z0 (complex or ndarray, optional): Reference impedances, see
+            ``transmission_line``
+        kwargs: Other arguments of ``stripline``: ``thickness``, ``strip``,
+            ``ground``, ``temp``, ``tan_d``
+
+    Returns:
+        Network: 2-port network
+
+    """
+
+    zc, gamma = stripline(freq, width, spacing, eps_r, **kwargs)
+
+    return transmission_line(freq, zc, gamma, length, z0)
+
+
+def _stripline_z0(width, spacing, thickness):
+    """Characteristic impedance of a stripline in air (Wheeler 1978). Also
+    works for complex arguments (for the complex-step derivatives)."""
+
+    b, t = spacing, thickness
+    x = t / b
+    if np.all(x == 0):
+        w_eff = width
+    else:
+        m = 2 / (1 + 2 / 3 * x / (1 - x))
+        dw = x / (np.pi * (1 - x)) * (1 - 0.5 * np.log((x / (2 - x)) ** 2 + (0.0796 * x / (width / b + 1.1 * x)) ** m))
+        w_eff = width + dw * (b - t)
+    r = 4 / np.pi * (b - t) / w_eff
+    return 30 * np.log(1 + r * (2 * r + np.sqrt(4 * r ** 2 + 6.27)))
+
+
+def _stripline_geometry(width, spacing, thickness):
+    """Geometric factors ``g_strip``, ``g_ground`` (in [1/m]) of a stripline,
+    from Wheeler's incremental inductance rule, ``g = dZ0_air / dn / Z_vac``,
+    with exact derivatives (complex step)."""
+
+    assert thickness > 0, "The incremental inductance rule needs a strip thickness > 0"
+    h = 1e-30 * spacing
+    z_vac = sc.mu_0 * sc.c
+    # Strip recedes by dn on all sides; ground planes each recede by dn
+    g_strip = _stripline_z0(width - 2j * h, spacing, thickness - 2j * h).imag / h / z_vac
+    g_ground = _stripline_z0(width, spacing + 2j * h, thickness).imag / h / z_vac
+    return g_strip, g_ground
 
 
 def _cefr(k):

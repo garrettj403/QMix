@@ -62,6 +62,14 @@ with :math:`k_0 = \omega / c` and the branch of the square root with :math:`\mat
 
 This is :func:`qmix.superconductor.film_impedance`. For stacks of films (:class:`qmix.superconductor.Multilayer`, e.g., a thin Nb film on NbTiN), the formula is applied layer by layer, from the back: the surface impedance of the layers behind a film is its termination. Limits: for a thick normal metal, :math:`Z_s = (1 + j) \sqrt{\pi f \mu_0 \rho}` (skin effect); for a thick superconductor at low frequencies, :math:`Z_s \approx j \omega \mu_0 \lambda`; and for a film much thinner than the skin or penetration depth, :math:`Z_s \approx 1 / (\sigma t + 1 / Z_b)`. QMix uses SciPy's physical constants. The thickness also enters the geometry of the strip (below).
 
+This is a film with fields on one side (the dielectric of a microstrip line). A conductor with fields on both sides and no backing, e.g., the center conductor of a stripline or a coplanar waveguide, is excited from both faces. Seen from either face, equal currents on the two faces (``zs(freq, temp, excitation='symmetric')``) and opposite currents (``'antisymmetric'``) give
+
+.. math::
+
+   Z_s^\mathrm{sym} = Z_1 \coth(j k_1 t / 2), \qquad Z_s^\mathrm{anti} = Z_1 \tanh(j k_1 t / 2).
+
+For a thick film, both equal the one-sided :math:`Z_s`. For a film much thinner than the penetration depth, :math:`Z_s^\mathrm{sym} \approx 2 / (\sigma t)`: each face carries half of the current, so each sees twice the sheet impedance (for a superconductor, twice the sheet kinetic inductance :math:`\mu_0 \lambda^2 / t`). Stacks of films have only the one-sided form.
+
 Microstrip lines
 ----------------
 
@@ -86,7 +94,35 @@ where :math:`\delta` is the effective dielectric loss (the loss tangents of the 
 
 The strip and the ground plane can be any object with a surface impedance method ``zs(freq, temp)`` and a ``thickness``: :class:`qmix.superconductor.SuperconductingFilm`, :class:`qmix.superconductor.NormalFilm` or :class:`qmix.superconductor.Multilayer`; ``None`` means a perfect conductor. :func:`qmix.network.microstrip_line` returns the line as a 2-port :class:`qmix.network.Network`, which can be connected with other networks (e.g., :func:`qmix.network.tee`, :func:`qmix.network.transmission_line`) and used for the embedding circuit of the junctions (:func:`qmix.network.set_thevenin`, :func:`qmix.network.impedance_matrix`). Example #6 designs a twin-junction tuning circuit from Nb microstrip this way.
 
-The other passive elements of SuperMix are in :mod:`qmix.network` too, and give the same S-parameters as SuperMix to round-off: rectangular waveguide (TE10, with first-order wall and dielectric losses, :func:`qmix.network.rectangular_waveguide`), lossless coplanar waveguide (:func:`qmix.network.cpw`), microstrip radial stubs (:func:`qmix.network.radial_stub`, made of annular microstrip sections), lines given by their electrical length (:func:`qmix.network.ideal_line`), lumped elements in series or shunt (resistor, capacitor, inductor, series and parallel RLC; the inductance of a via hole), series and parallel connections, loads, attenuators, time delays, matching transformers, circulators, hybrids, slot and twin-slot antennas, a power divider, and de-embedding (:func:`qmix.network.deembed`).
+Coplanar waveguide
+------------------
+
+:func:`qmix.network.cpw` is SuperMix's lossless coplanar waveguide: a quasi-static conformal mapping (Bahl and Bhartia) for a center conductor of width :math:`w` and gaps :math:`s` on a substrate of thickness :math:`h` (with or without a conducting backing), with Hilberg's approximation for :math:`K(k)/K'(k)`. With films for the center conductor and the ground planes (``center``, ``ground``), their surface impedances add to the series impedance as for microstrip, :math:`Z' = j k Z_0 + g_c Z_{s,\mathrm{center}}^\mathrm{sym} + g_g Z_{s,\mathrm{ground}}^\mathrm{sym}`, with the geometric factors of a thin CPW (Collin, 2001):
+
+.. math::
+
+   g_c = \frac{\pi + \ln(4 \pi w / t) - k \ln\frac{1 + k}{1 - k}}{4 w (1 - k^2) K(k)^2},
+   \qquad
+   g_g = \frac{k \left[ \pi + \ln(4 \pi (w + 2 s) / t) - \frac{1}{k} \ln\frac{1 + k}{1 - k} \right]}{4 w (1 - k^2) K(k)^2},
+
+with :math:`k = w / (w + 2 s)`. These follow from the current distribution of a CPW of zero thickness, :math:`J(x) \propto 1 / \sqrt{(a^2 - x^2)(b^2 - x^2)}` (:math:`a = w / 2`, :math:`b = a + s`), integrating :math:`|J|^2` up to a distance :math:`t / (4 \pi e^\pi)` from the edges, so they assume :math:`t \ll w, s` and wide ground planes. Both faces of the films carry current, hence the symmetric surface impedance (above). A loss tangent of the substrate adds :math:`Y' = j (k / Z_0)(1 - j \tan\delta_\mathrm{eff})`, with :math:`\tan\delta_\mathrm{eff} = q \epsilon_r \tan\delta / \epsilon_\mathrm{eff}` and the filling factor :math:`q = (\epsilon_\mathrm{eff} - 1)/(\epsilon_r - 1)`. Losses are not available with a conducting backing. SuperMix's CPW is lossless, so there is no SuperMix reference for these losses; the tests check the geometric factors against the integral of the current distribution, and the limits (perfect conductors, small losses).
+
+Stripline
+---------
+
+:func:`qmix.network.stripline` is a symmetric stripline: a strip of width :math:`w` and thickness :math:`t` centered between two ground planes a distance :math:`b` apart, in a homogeneous dielectric (TEM: :math:`k = \omega \sqrt{\epsilon_r} / c`, no dispersion). The characteristic impedance of the lossless line is Wheeler's (1978),
+
+.. math::
+
+   Z_0 = \frac{30}{\sqrt{\epsilon_r}} \ln\left\{ 1 + \frac{4}{\pi m} \left[ \frac{8}{\pi m} + \sqrt{\left(\frac{8}{\pi m}\right)^2 + 6.27} \right] \right\},
+   \qquad m = \frac{w'}{b - t},
+
+where the effective width :math:`w'` includes the thickness of the strip; it is within 0.5% of the exact result for :math:`t = 0` (Cohn, :math:`Z_0 = 30 \pi K(k) / (\sqrt{\epsilon_r} K(k'))`, :math:`k = \mathrm{sech}(\pi w / 2 b)`). The conductors add :math:`Z' = j k Z_0 + g_s Z_{s,\mathrm{strip}}^\mathrm{sym} + g_g Z_{s,\mathrm{ground}}` (both faces of the strip carry the same current; the ground planes have fields on one side), with geometric factors from Wheeler's incremental inductance rule, :math:`g = \mu_0^{-1} \, \partial L' / \partial n`: the change of the inductance per unit length when the surfaces of the strip (:math:`w \to w - 2 \, dn`, :math:`t \to t - 2 \, dn`) or of the ground planes (:math:`b \to b + 2 \, dn`) recede. The derivatives of Wheeler's formula are calculated exactly (complex step). The rule holds when the fields penetrate much less than the dimensions of the line; for copper at 10 GHz, it reproduces Pozar's closed-form conductor loss to 0.05%. A loss tangent adds :math:`Y' = j (k / Z_0)(1 - j \tan\delta)`. SuperMix has no stripline.
+
+Other circuit elements
+----------------------
+
+The other passive elements of SuperMix are in :mod:`qmix.network` too, and give the same S-parameters as SuperMix to round-off: rectangular waveguide (TE10, with first-order wall and dielectric losses, :func:`qmix.network.rectangular_waveguide`), coplanar waveguide (lossless, as above), microstrip radial stubs (:func:`qmix.network.radial_stub`, made of annular microstrip sections), lines given by their electrical length (:func:`qmix.network.ideal_line`), lumped elements in series or shunt (resistor, capacitor, inductor, series and parallel RLC; the inductance of a via hole), series and parallel connections, loads, attenuators, time delays, matching transformers, circulators, hybrids, slot and twin-slot antennas, a power divider, and de-embedding (:func:`qmix.network.deembed`).
 
 Comparison with SuperMix
 ------------------------

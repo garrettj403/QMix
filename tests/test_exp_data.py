@@ -295,6 +295,26 @@ def test_mixer_noise(directory='tests/exp-data/'):
     np.testing.assert_allclose(results.gain_model[mask], results.gain_meas[mask], rtol=0.15)
     np.testing.assert_allclose(results.tn_model[mask], results.tn_meas[mask], rtol=0.15)
 
+    # IF mismatch factor: the simulated gain is referred to rn (as the
+    # measured gain is); without it, g_rf is larger by 1 / (1 - |G|^2), and
+    # the IF noise term doesn't change
+    refl = (50. - pump.rn) / (50. + pump.rn)
+    np.testing.assert_allclose(results.if_factor, 1 - refl ** 2, rtol=1e-14)
+    np.testing.assert_allclose(results.g_cal, results.g_mix / results.if_factor, rtol=1e-14)
+    np.testing.assert_allclose(results.gain_model, results.g_rf * results.g_cal, rtol=1e-14)
+    raw = pump.mixer_noise(f_if=6., if_mismatch=False)
+    assert raw.if_factor == 1.
+    np.testing.assert_allclose(raw.g_cal, raw.g_mix, rtol=0)
+    np.testing.assert_allclose(raw.g_mix, results.g_mix, rtol=1e-14)
+    np.testing.assert_allclose(raw.g_rf * results.if_factor, results.g_rf, rtol=1e-12)
+    np.testing.assert_allclose(raw.gain_model, results.gain_model, rtol=1e-12)
+    np.testing.assert_allclose(raw.t_if / (raw.g_rf * raw.g_mix), results.t_if / (results.g_rf * results.g_cal),
+                               rtol=1e-12)
+    assert results.t_rf < raw.t_rf  # the mixer noise term is larger with the factor
+    # No mismatch for z_if = rn
+    matched = pump.mixer_noise(f_if=6., z_if=pump.rn)
+    np.testing.assert_allclose(matched.if_factor, 1., rtol=1e-15)
+
     # With the smeared response function: a different simulation, which also
     # follows the measurements
     smeared = pump.mixer_noise(f_if=6., smeared=True)

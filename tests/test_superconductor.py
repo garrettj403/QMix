@@ -145,3 +145,34 @@ def test_multilayer():
     sigma = nb.sigma(freq, 4.2)
     np.testing.assert_allclose(film_impedance(freq, [(sigma, 200e-9)]), nb2.zs(freq, 4.2), rtol=1e-12)
     assert np.ndim(film_impedance(100e9, [(1e7, 1e-6)])) == 0
+
+
+def test_two_sided_excitation():
+    """Films with fields on both sides (e.g., a stripline center conductor):
+    Z1 coth(gamma d / 2) for equal currents, Z1 tanh(gamma d / 2) for
+    opposite currents; a thick film looks the same from either excitation,
+    and a thin superconductor shows both faces in parallel. Not possible for
+    a stack of films."""
+
+    freq = np.array([100e9, 500e9, 900e9])
+    nb = SuperconductingFilm(VGAP, TC, RHO_N, 50e-9)
+    sigma = nb.sigma(freq, 4.2)
+    w = 2 * np.pi * freq
+    z1 = np.sqrt(1j * w * sc.mu_0 / (sigma + 1j * w * sc.epsilon_0))
+    gam = np.sqrt(1j * w * sc.mu_0 * (sigma + 1j * w * sc.epsilon_0))
+    np.testing.assert_allclose(nb.zs(freq, 4.2, excitation='symmetric'), z1 / np.tanh(gam * 50e-9 / 2), rtol=1e-12)
+    np.testing.assert_allclose(nb.zs(freq, 4.2, excitation='antisymmetric'), z1 * np.tanh(gam * 50e-9 / 2), rtol=1e-12)
+    np.testing.assert_allclose(nb.zs(freq, 4.2), nb.zs(freq, 4.2, excitation='one-sided'), rtol=0)
+
+    # Thin film at low frequency: two faces, each with twice the sheet inductance mu0 lambda^2 / d
+    lam = nb.penetration_depth(0.)
+    thin = SuperconductingFilm(VGAP, TC, RHO_N, 5e-9)
+    zs = thin.zs(1e9, 0., excitation='symmetric')
+    np.testing.assert_allclose(zs.imag / (2 * np.pi * 1e9), 2 * sc.mu_0 * lam ** 2 / 5e-9, rtol=1e-3)
+
+    # Thick film: the faces don't couple
+    cu = NormalFilm(1.7e-8, 20e-6, z_back=100.)
+    np.testing.assert_allclose(cu.zs(freq, 4.2, excitation='symmetric'), cu.zs(freq, 4.2), rtol=1e-10)
+
+    with pytest.raises(ValueError):
+        Multilayer([nb, nb]).zs(freq, 4.2, excitation='symmetric')

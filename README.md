@@ -33,8 +33,8 @@ Capabilities
 
 **Embedding circuits**
 - S-parameter networks: read Touchstone files (e.g., from HFSS), connect and terminate networks, and get Thevenin equivalent circuits from them.
-- Circuit elements: transmission lines, microstrip, coplanar waveguide, rectangular waveguide, radial stubs, lumped elements, and ideal components (transformers, hybrids, circulators, attenuators, antennas, de-embedding).
-- Superconducting films: Mattis-Bardeen conductivity and surface impedance, including the kinetic inductance and loss of superconducting microstrip.
+- Circuit elements: transmission lines, microstrip, stripline, coplanar waveguide, rectangular waveguide, radial stubs, lumped elements, and ideal components (transformers, hybrids, circulators, attenuators, antennas, de-embedding).
+- Superconducting films: Mattis-Bardeen conductivity and surface impedance, including the kinetic inductance and loss of superconducting microstrip, stripline and coplanar waveguide.
 
 **Experimental data**
 - Analysis of measured DC and pumped I-V curves and IF spectra: recover the embedding impedance and voltage, and the gain and noise temperature (Y-factor, shot-noise calibration).
@@ -53,7 +53,7 @@ Limitations
 **Embedding circuits**
 - The thermal noise of a lossy network is calculated at one temperature; elements don't have their own temperatures.
 - There are no active devices (e.g., IF amplifiers): the IF chain is described by its noise temperature only.
-- The coplanar waveguide model is lossless (no conductor loss or kinetic inductance), and there is no stripline model.
+- The conductor losses of coplanar waveguide and stripline use approximate geometric factors (a thin coplanar waveguide; Wheeler's incremental inductance rule), with no SuperMix reference to check them against. Coplanar waveguide with a conducting backing is lossless only.
 
 **Numerics**
 - The cost of the tunneling current grows quickly with the number of tones and with strong pumping of low-frequency tones (many Bessel terms). The Fourier-shift method helps, but it is less accurate (~1e-7 to 1e-9).
@@ -74,6 +74,7 @@ QMix vs SuperMix
 | Several junctions, with different properties | Yes | Yes |
 | Passive circuit elements | Yes (SuperMix's set) | Yes |
 | Superconducting films (Mattis-Bardeen) | Yes | Yes |
+| Superconducting stripline and lossy coplanar waveguide | Yes | No |
 | Noise temperature of each circuit element | No (one temperature per network) | Yes |
 | Active devices (e.g., HEMT amplifiers) | No | Yes |
 | Optimizer, Monte Carlo, parameter sweeps | No (use SciPy) | Yes |

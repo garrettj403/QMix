@@ -1,6 +1,7 @@
 """ This module contains functions and classes for the surface impedance of
-superconducting and normal metal films, for use in transmission lines (e.g.,
-``qmix.network.microstrip``).
+superconducting and normal metal films, for use in transmission lines
+(``qmix.network.microstrip``, ``qmix.network.stripline`` and
+``qmix.network.cpw``).
 
 Description:
 
@@ -106,7 +107,7 @@ def mattis_bardeen(freq, temp, vgap, tc):
 
 # Surface impedance ----------------------------------------------------------
 
-def film_impedance(freq, layers, z_back=None):
+def film_impedance(freq, layers, z_back=None, excitation='one-sided'):
     """Surface impedance of a film (or a stack of films) of finite thickness.
 
     Each layer is treated as a section of transmission line, with the wave
@@ -115,6 +116,13 @@ def film_impedance(freq, layers, z_back=None):
     stack is terminated by ``z_back``; this models radiation from the back
     side, and only matters for films thinner than a few penetration depths.
     (``mattisbardeen.film_impedance``.)
+
+    A single film with fields on both sides (no ``z_back``) has the surface
+    impedance ``Z1 coth(gamma d / 2)`` seen from either side for equal
+    currents on the two faces (``excitation='symmetric'``, e.g., the center
+    conductor of a stripline), and ``Z1 tanh(gamma d / 2)`` for opposite
+    currents (``'antisymmetric'``), with ``Z1`` and ``gamma`` the wave
+    impedance and propagation constant in the metal.
 
     Args:
         freq (float or ndarray): Frequency, in [Hz]
@@ -125,13 +133,16 @@ def film_impedance(freq, layers, z_back=None):
             ``thickness`` is in [m].
         z_back (complex, optional): Impedance behind the last layer, in
             [ohms]; default is the impedance of free space
+        excitation (str, optional): 'one-sided' (default), 'symmetric' or
+            'antisymmetric' (fields on both sides of a single layer; no
+            ``z_back``)
 
     Returns:
         complex or ndarray: Surface impedance, in [ohms]
 
     """
 
-    return mb.film_impedance(freq, layers, z_back)
+    return mb.film_impedance(freq, layers, z_back, excitation=excitation)
 
 
 # Film classes ---------------------------------------------------------------
@@ -149,18 +160,25 @@ class _Film(object):
         """Complex conductivity, in [S/m]."""
         raise NotImplementedError
 
-    def zs(self, freq, temp):
+    def zs(self, freq, temp, excitation='one-sided'):
         """Surface impedance.
 
         Args:
             freq (float or ndarray): Frequency, in [Hz]
             temp (float): Temperature, in [K]
+            excitation (str, optional): 'one-sided' (default: fields on the
+                front only, with ``z_back`` behind the film, e.g., microstrip),
+                'symmetric' (equal currents on both faces, e.g., the center
+                conductor of a stripline or coplanar waveguide; ``z_back`` is
+                not used) or 'antisymmetric' (opposite currents on the two
+                faces); see ``film_impedance``
 
         Returns:
             complex or ndarray: Surface impedance, in [ohms]
 
         """
-        return film_impedance(freq, [(self.sigma(freq, temp), self.thickness)], self.z_back)
+        z_back = self.z_back if excitation == 'one-sided' else None
+        return film_impedance(freq, [(self.sigma(freq, temp), self.thickness)], z_back, excitation)
 
 
 class NormalFilm(_Film):
@@ -304,16 +322,21 @@ class Multilayer(object):
         """Total thickness, in [m]."""
         return sum(f.thickness for f in self.films)
 
-    def zs(self, freq, temp):
+    def zs(self, freq, temp, excitation='one-sided'):
         """Surface impedance.
 
         Args:
             freq (float or ndarray): Frequency, in [Hz]
             temp (float): Temperature, in [K]
+            excitation (str, optional): Only 'one-sided' (the default) is
+                possible for a stack of films (fields on both sides need a
+                single layer)
 
         Returns:
             complex or ndarray: Surface impedance, in [ohms]
 
         """
+        if excitation != 'one-sided':
+            raise ValueError("Excitation from both sides needs a single film, not a Multilayer")
         layers = [(f.sigma(freq, temp), f.thickness) for f in self.films]
         return film_impedance(freq, layers, self.z_back)

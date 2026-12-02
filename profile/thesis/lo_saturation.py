@@ -65,13 +65,13 @@ for k, p in enumerate(pumps):
         r = p.mixer_noise(F_IF, temp=TEMP, smeared=True, voltage=np.linspace(0.1, 1.2, 111),
                           fit_range=(p.v_best - vph / 4, p.v_best + vph / 4))
     ib = np.argmin(np.abs(r.voltage - p.v_best))
-    rows.append((k, p.v_best, fit.x, np.sqrt(fit.fun), r.g_mix[ib], r.gain_meas[ib], r.t_mix[ib], r.tn_meas[ib],
+    rows.append((k, p.v_best, fit.x, np.sqrt(fit.fun), r.g_cal[ib], r.gain_meas[ib], r.t_mix[ib], r.tn_meas[ib],
                  r.t_if))
 
 g_rf = np.mean([r[5] / r[4] for r in rows[:3]])
 t_rf = np.mean([r[7] - (r[6] + r[8] / r[4]) / g_rf for r in rows[:3]])
 print("At the best bias of each level (g_rf = {:.3f}, t_rf = {:.1f} K fitted on levels 0-2)".format(g_rf, t_rf))
-print("level  v_best  vt     I-V err   g_mix   G_meas  G_model   G_meas/G_model   Tn_meas  Tn_model")
+print("level  v_best  vt     I-V err   g_cal   G_meas  G_model   G_meas/G_model   Tn_meas  Tn_model")
 for k, vb, vt, err, gm, gmeas, tm, tn, tif in rows:
     print("{:4d}   {:.2f}   {:.3f}   {:.4f}   {:.3f}   {:.3f}   {:.3f}        {:.2f}          {:6.1f}   {:6.1f}".format(
           k, vb, vt, err, gm, gmeas, g_rf * gm, gmeas / (g_rf * gm), tn, t_rf + (tm + tif / gm) / g_rf))
