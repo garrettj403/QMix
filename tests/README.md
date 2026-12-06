@@ -9,6 +9,7 @@ This directory contains tests for all of the modules within the ``QMix`` package
    - ``qmix.small_signal``: small-signal (Tucker) analysis of gain and noise
    - ``qmix.network``: S-parameter networks and circuit elements
    - ``qmix.superconductor``: superconducting and normal-metal films
+   - ``qmix.dsm``: distributed SIS junctions and frequency multipliers
    - ``qmix.exp`` and ``qmix.mathfn``: analyzing experimental data, I-V curve models and the Kramers-Kronig transform
 
 ``qmix.qtcurrent`` is the most difficult module to test, because there is no closed-form result for more than one tone. Its tests compare against Tucker theory, against simulations with fewer tones, and against SuperMix.

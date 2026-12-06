@@ -29,6 +29,14 @@ qmix.circuit module
     :undoc-members:
     :show-inheritance:
 
+qmix.dsm module
+---------------
+
+.. automodule:: qmix.dsm
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 qmix.harmonic\_balance module
 -----------------------------
 

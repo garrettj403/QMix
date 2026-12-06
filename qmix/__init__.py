@@ -6,7 +6,8 @@ simulating higher-order harmonics, power saturation and wide IF bandwidth
 devices. It also includes small-signal (Tucker) analysis of gain and noise,
 circuits with several junctions, S-parameter embedding networks with
 superconducting transmission lines, noise in general circuits (incl.
-transistor amplifiers), and tools for analyzing experimental data.
+transistor amplifiers), distributed SIS frequency multipliers, and tools for
+analyzing experimental data.
 
 """
 
@@ -23,6 +24,7 @@ import qmix.small_signal
 import qmix.network
 import qmix.superconductor
 import qmix.active
+import qmix.dsm
 
 import qmix.exp.exp_data
 import qmix.mathfn.kktrans
