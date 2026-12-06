@@ -133,3 +133,46 @@ def test_solve_dsj_bad_arguments():
         _solve(num_p=3, ZL=(1., 2., 3.))
     with pytest.raises(ValueError):
         _solve(output='dB')
+    with pytest.raises(ValueError):
+        _solve(V0=(1e-3, 1e-4, 1e-5))  # more harmonics than num_p
+    with pytest.raises(ValueError):
+        dsm.initialize_cct(DCIV, 93e9, Vb=_VB[[0, 1, 3]])  # not evenly spaced
+
+
+def test_solve_dsj_output_units():
+    """The output power in each unit is the same power."""
+
+    out_w = _solve(output='W')
+    p_w = out_w[3]
+    assert (p_w > 0).all()
+    for unit, expected in (('mW', p_w * 1e3), ('dBm', 10 * np.log10(p_w * 1e3)), ('dBW', 10 * np.log10(p_w))):
+        out = _solve(output=unit)
+        np.testing.assert_allclose(out[3], expected, rtol=1e-12)
+        for a, b in zip(out[:3] + out[4:], out_w[:3] + out_w[4:]):  # V, I, idc, mask don't depend on the unit
+            np.testing.assert_array_equal(a, b)
+
+
+def test_solve_dsj_num_b_warning():
+    with pytest.warns(UserWarning, match="num_b"):
+        _solve(num_b=10, num_it=3)
+
+
+@pytest.mark.parametrize("processes", [1, 2])
+def test_solve_dsj_sweep(processes, monkeypatch):
+    """A sweep gives the same results as separate solves, in order (serially
+    and in worker processes), and restores the thread variables."""
+
+    monkeypatch.setenv('OMP_NUM_THREADS', '3')
+    monkeypatch.delenv('MKL_NUM_THREADS', raising=False)
+    sweep = [{'ZL': 2.0}, {'ZL': 2.6, 'freq1': 95e9}]
+    kw = {k: v for k, v in _KW.items() if k != 'ZL'}
+    results = dsm.solve_dsj_sweep(DCIV, DCIV.resp_smear, 93e9, _VB, sweep, processes=processes, ZL=99.,
+                                  output='W', **kw)
+    assert len(results) == len(sweep)
+    for res, params in zip(results, sweep):
+        freq1 = params.get('freq1', 93e9)
+        expected = dsm.solve_dsj(DCIV, DCIV.resp_smear, freq1, _VB, **{**kw, 'ZL': params['ZL'], 'output': 'W'})
+        for a, b in zip(res, expected):
+            np.testing.assert_allclose(a, b, rtol=1e-10, atol=1e-20)
+    assert os.environ['OMP_NUM_THREADS'] == '3'
+    assert 'MKL_NUM_THREADS' not in os.environ

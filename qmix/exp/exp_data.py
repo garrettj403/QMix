@@ -16,6 +16,7 @@ Note:
 
 import glob
 import os
+import warnings
 from collections import namedtuple
 from copy import deepcopy
 
@@ -569,10 +570,12 @@ class PumpedData(object):
         analyze_if (bool): Analyze IF data?
         area (float): Area of the junction in um^2.
         freq (float): Frequency of LO signal.
-        cut_low (float): only fit over first photon step,
-            start at Vgap - vph + vph * cut_low
-        cut_high: only fit over first photon step,
-            finish at Vgap - vph * cut_high
+        fit_range (tuple): Fit interval for impedance recovery, normalized
+            to the width of the first photon step.
+        cut_low (float): DEPRECATED, use fit_range. Only fit over the first
+            photon step, start at Vgap - vph + vph * cut_low.
+        cut_high: DEPRECATED, use fit_range. Only fit over the first photon
+            step, finish at Vgap - vph * cut_high.
         remb_range (tuple): range of embedding resistances to check,
             normalized to the normal-state resistance
         xemb_range (tuple): range of embedding reactances to check,
@@ -588,6 +591,13 @@ class PumpedData(object):
     """
 
     def __init__(self, ivdata, dciv, if_hot=None, if_cold=None, **kw):
+
+        # Deprecated: cut_low/cut_high -> fit_range (fit_range takes precedence)
+        if kw.get('fit_range') is None and ('cut_low' in kw or 'cut_high' in kw):
+            warnings.warn("cut_low and cut_high are deprecated: use fit_range", DeprecationWarning, stacklevel=2)
+            fit_low = kw.get('cut_low', PARAMS['fit_range'][0])
+            fit_high = 1 - kw['cut_high'] if 'cut_high' in kw else PARAMS['fit_range'][1]
+            kw = {**kw, 'fit_range': (fit_low, fit_high)}
 
         # Import keyword arguments
         tmp = deepcopy(PARAMS)
@@ -739,16 +749,11 @@ class PumpedData(object):
         """
 
         # Fit interval for impedance recovery
-        fit_range  = self.kwargs.get('fit_range', None)
-        if fit_range is not None:
-            fit_low = fit_range[0]
-            fit_high = fit_range[1]
-        else:
-            fit_low  = self.kwargs.get('cut_low', None)
-            fit_high = 1 - self.kwargs.get('cut_high', None)
-            if fit_low is None or fit_high is None:
-                fit_low = PARAMS['fit_range'][0]
-                fit_high = PARAMS['fit_range'][1]
+        # (cut_low/cut_high were converted to fit_range in __init__)
+        fit_range = self.kwargs.get('fit_range', None)
+        if fit_range is None:
+            fit_range = PARAMS['fit_range']
+        fit_low, fit_high = fit_range
         fit_high = 1 - fit_high
 
         # Range of impedance values to test

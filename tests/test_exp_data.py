@@ -346,3 +346,40 @@ def test_mixer_noise(directory='tests/exp-data/'):
     pump_no_if = qe.PumpedData(pumped_iv, dciv, freq=230, **params)
     with pytest.raises(AssertionError):
         pump_no_if.mixer_noise(f_if=6.)
+
+
+@pytest.mark.filterwarnings("ignore::FutureWarning")
+def test_fit_range_and_best_pt(directory='tests/exp-data/'):
+    """The deprecated cut_low/cut_high keywords set the fit range of the
+    impedance recovery (they used to be ignored), fit_range=None uses the
+    default, and best_pt='min tn' picks the lowest noise temperature."""
+
+    dciv_data = np.genfromtxt(directory + 'dciv-data.csv', **csv_param)
+    dcif_data = np.genfromtxt(directory + 'dcif-data.csv', **csv_param)
+    pumped_iv = np.genfromtxt(directory + 'f230_0_iv.csv', **csv_param)
+    pumped_hot = np.genfromtxt(directory + 'f230_0_hot.csv', **csv_param)
+    pumped_cold = np.genfromtxt(directory + 'f230_0_cold.csv', **csv_param)
+    dciv = qe.DCData(dciv_data, dcif_data, **params)
+
+    def pumped(**kw):
+        return qe.PumpedData(pumped_iv, dciv, pumped_hot, pumped_cold, freq=230, **{**params, **kw})
+
+    default = pumped()
+    narrow = pumped(fit_range=(0.4, 0.7))
+    assert narrow.zt != default.zt
+    np.testing.assert_array_equal(pumped(fit_range=None).zt, default.zt)
+
+    with pytest.warns(DeprecationWarning):
+        cut = pumped(cut_low=0.4, cut_high=0.3)
+    np.testing.assert_array_equal(cut.zt, narrow.zt)
+    with pytest.warns(DeprecationWarning):
+        cut = pumped(cut_low=0.4)  # the other end from the default fit_range
+    np.testing.assert_array_equal(cut.zt, pumped(fit_range=(0.4, qe.PARAMS['fit_range'][1])).zt)
+    # fit_range takes precedence
+    np.testing.assert_array_equal(pumped(fit_range=(0.4, 0.7), cut_low=0.1).zt, narrow.zt)
+
+    # Best bias point
+    assert default.gain_best == pytest.approx(np.max(default.gain))
+    min_tn = pumped(best_pt='Min Tn', analyze_iv=False)
+    assert min_tn.tn_best == pytest.approx(np.nanmin(min_tn.tn))
+    assert min_tn.tn_best <= default.tn_best

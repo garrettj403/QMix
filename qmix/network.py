@@ -191,7 +191,7 @@ class Network(object):
         """
 
         new = Network(self.freq, self.s, z0)
-        new.s, t = _renormalize(self.s, self.z0, new.z0, return_t=True)
+        new.s, t = _renormalize(self.s, self.z0, new.z0)
         if self.c is not None:
             new.c = t @ self.c @ np.conj(t).transpose(0, 2, 1)
 
@@ -270,7 +270,7 @@ class Network(object):
         z0_new = z0.copy()
         z0_new[:, k] = np.where(valid, z_conn, z0[:, k])
         z0_new[:, m] = np.where(valid, z_conn, z0[:, m])
-        s, t = _renormalize(s, z0, z0_new, return_t=True)
+        s, t = _renormalize(s, z0, z0_new)
 
         # Connection: the wave leaving one port enters the other
         conn = np.zeros((self.freq.size, 2, 2), dtype=complex)
@@ -497,7 +497,7 @@ def thevenin(network, freq, port=1, source_port=None, power=0., phase=0., cap=0.
         # Only where the source port has a valid (power-wave) reference impedance, e.g., a waveguide port above
         # cutoff (below cutoff, its port impedance is imaginary and no power reaches the junction)
         valid = network.z0[:, m].real > 0
-        if not np.all(valid[np.argmax(valid):len(valid) - np.argmax(valid[::-1])]):
+        if not _contiguous(valid):
             raise ValueError("The frequencies where the source port has a positive reference impedance "
                              "must be contiguous")
         fv = network.freq[valid]
@@ -560,6 +560,14 @@ def set_thevenin(cct, network, f=1, p=1, port=1, source_port=None, power=0., pha
     return cct.vt[f, p], cct.zt[f, p]
 
 
+def _contiguous(valid):
+    """True if the True values of a boolean array form one block (or there
+    are none)."""
+
+    idx = np.flatnonzero(valid)
+    return idx.size == 0 or idx[-1] - idx[0] + 1 == idx.size
+
+
 def _thevenin_ports(network, freq, ports, source_port, power, phase, cap, terminations):
     """Multi-port Thevenin equivalent at several junction ports (see
     ``thevenin``)."""
@@ -586,7 +594,7 @@ def _thevenin_ports(network, freq, ports, source_port, power, phase, cap, termin
         ms = _port_index(source_port, network.num_ports)
         assert ms not in ks, "The source must be at another port than the junctions"
         valid = network.z0[:, ms].real > 0
-        if not np.all(valid[np.argmax(valid):len(valid) - np.argmax(valid[::-1])]):
+        if not _contiguous(valid):
             raise ValueError("The frequencies where the source port has a positive reference impedance "
                              "must be contiguous")
         fv = network.freq[valid]
@@ -647,7 +655,7 @@ def impedance_matrix(network, freq, ports, cap=0., terminations=None):
     cap = np.broadcast_to(np.asarray(cap, dtype=float), (num,))
 
     valid = np.all(network.z0[:, ks].real > 0, axis=1)
-    if not np.all(valid[np.argmax(valid):len(valid) - np.argmax(valid[::-1])]):
+    if not _contiguous(valid):
         raise ValueError("The frequencies where the ports have positive reference impedances must be contiguous")
     fv = network.freq[valid]
     if fv.size < 2:
@@ -2300,14 +2308,14 @@ def _reduce(s, internal, conn, c=None, c_src=None):
     return s_red, c_red
 
 
-def _renormalize(s, z_old, z_new, return_t=False):
+def _renormalize(s, z_old, z_new):
     """Change the reference impedances (power waves).
 
     Each port's new waves are linear combinations of its old waves,
     ``a' = alpha a + beta b`` and ``b' = gamma a + delta b``, so
     ``S' = (gamma + delta S) (alpha + beta S)^-1``. Noise waves
-    (``b = S a + b_n``) become ``b_n' = (delta - S' beta) b_n``; with
-    ``return_t``, the function also returns ``T = delta - S' beta``.
+    (``b = S a + b_n``) become ``b_n' = (delta - S' beta) b_n``. Returns
+    ``S'`` and ``T = delta - S' beta``.
 
     """
 
@@ -2327,9 +2335,6 @@ def _renormalize(s, z_old, z_new, return_t=False):
     num = gamma[:, :, None] * np.eye(s.shape[1])[None] + delta[:, :, None] * s
     den = alpha[:, :, None] * np.eye(s.shape[1])[None] + beta[:, :, None] * s
     s_new = np.linalg.solve(den.transpose(0, 2, 1), num.transpose(0, 2, 1)).transpose(0, 2, 1)
-    if not return_t:
-        return s_new
-
     # Noise waves: b' = S' a' + (delta - S' beta) b_n
     t = delta[:, :, None] * np.eye(s.shape[1])[None] - s_new * beta[:, None, :]
 

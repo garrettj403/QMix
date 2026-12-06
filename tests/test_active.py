@@ -101,3 +101,28 @@ def test_hemt(name):
             hemt(name, FREQ, bond_wires=False)
     with pytest.raises(AssertionError):
         hemt('unknown', FREQ)
+
+
+def test_nodal_short_to_ground():
+    """A zero impedance to ground merges the node into ground, whichever
+    order the nodes are given in."""
+
+    from qmix.active import _Nodal
+
+    y1, y2 = 0.02 + 0.01j, 0.03 - 0.02j
+    expected = y1 * y2 / (y1 + y2)  # y1 and y2 in series from the port to ground
+    for nodes in ((-1, 2), (2, -1)):
+        nodal = _Nodal(3, FREQ)
+        nodal.admittance(0, 1, y1)
+        nodal.impedance(*nodes, 0.)
+        nodal.admittance(1, 2, y2)
+        assert nodal._find(2) == -1
+        y, _ = nodal.ports(1)
+        np.testing.assert_allclose(y[:, 0, 0], expected, rtol=1e-12)
+
+    # A port shorted to ground is an error
+    nodal = _Nodal(2, FREQ)
+    nodal.admittance(0, 1, y1)
+    nodal.impedance(-1, 0, 0.)
+    with pytest.raises(AssertionError):
+        nodal.ports(1)

@@ -952,3 +952,61 @@ def test_noise_parameters(tmp_path):
     np.testing.assert_allclose(data.s, amp.s, rtol=1e-12)
     np.testing.assert_allclose(data.c[:2], amp.c[:2], rtol=1e-10, atol=1e-10)
     assert np.all(np.isnan(data.c[2]))  # outside the noise data
+
+
+def test_noise_matrix_broadcast():
+    """One noise correlation matrix is used at every frequency."""
+
+    ntwk = _random_network(2)
+    c = np.array([[10., 1j], [-1j, 20.]])
+    new = Network(ntwk.freq, ntwk.s, 50., c)
+    assert new.c.shape == (ntwk.freq.size, 2, 2)
+    np.testing.assert_array_equal(new.c, np.broadcast_to(c, new.c.shape))
+    new.c[0, 0, 0] = 0.  # a copy, not a view of the same matrix
+    assert new.c[1, 0, 0] == 10.
+
+
+def test_read_touchstone_version_2(tmp_path):
+    path = tmp_path / 'test.s1p'
+    path.write_text('# GHz S RI R 50\n[Version] 2.0\n1.0 0.1 0.2\n')
+    with pytest.raises(ValueError, match="version 1"):
+        read_touchstone(str(path))
+
+
+def test_reference_impedance_checks():
+    """Ports whose reference impedance has no positive real part (e.g., a
+    waveguide below cutoff) over a band that isn't contiguous, or at the
+    requested frequency, are rejected."""
+
+    ntwk = _random_network(3)
+    f_mid = ntwk.freq[2]
+
+    # Source port with a gap in the middle of its valid band
+    z0 = np.full((ntwk.freq.size, 3), 50., dtype=complex)
+    z0[2, 2] = 300j
+    gap = Network(ntwk.freq, ntwk.s, z0)
+    with pytest.raises(ValueError, match="contiguous"):
+        thevenin(gap, f_mid, port=1, source_port=3, power=1e-9)
+    with pytest.raises(ValueError, match="contiguous"):
+        thevenin(gap, f_mid, port=[1, 2], source_port=3, power=1e-9)
+
+    # Source port below cutoff at the lowest frequencies
+    z0 = np.full((ntwk.freq.size, 3), 50., dtype=complex)
+    z0[:2, 2] = 300j
+    cutoff = Network(ntwk.freq, ntwk.s, z0)
+    with pytest.raises(ValueError, match="no positive reference"):
+        thevenin(cutoff, ntwk.freq[0], port=[1, 2], source_port=3, power=1e-9)
+    vt, zt = thevenin(cutoff, ntwk.freq[3], port=[1, 2], source_port=3, power=1e-9)
+    assert np.all(np.isfinite(vt)) and np.abs(vt).max() > 0
+    z0[:, 2] = 300j  # below cutoff everywhere
+    with pytest.raises(ValueError, match="no positive reference"):
+        thevenin(Network(ntwk.freq, ntwk.s, z0), f_mid, port=1, source_port=3, power=1e-9)
+
+    # Junction ports (impedance_matrix)
+    z0 = np.full((ntwk.freq.size, 3), 50., dtype=complex)
+    z0[2, 0] = 300j
+    with pytest.raises(ValueError, match="contiguous"):
+        impedance_matrix(Network(ntwk.freq, ntwk.s, z0), f_mid, [1, 2])
+    z0[:, 0] = 300j
+    with pytest.raises(ValueError, match="positive real part"):
+        impedance_matrix(Network(ntwk.freq, ntwk.s, z0), f_mid, [1, 2])

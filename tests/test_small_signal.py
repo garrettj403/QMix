@@ -464,6 +464,61 @@ def test_network_input_checks():
         sideband_networks(np.eye(3), np.eye(2), np.eye(3))
 
 
+def test_network_gain_same_sideband():
+    """Gain from the external port back to itself (m_in == m_out, which adds
+    the direct path through the termination): with no frequency conversion
+    (Y diagonal in the sidebands), it is the power a unit source delivers to
+    the external port's termination, 4 R^2 / |z_in + z_ext|^2, where z_in is
+    the impedance of the network with the junctions (1 / Y) at its junction
+    ports."""
+
+    cct, vj = _lo_state_multi()
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    dim = y.shape[1]
+    y_diag = y * np.eye(dim)[None, :, :, None]
+    z_if = np.array([[0.8, 0.5, 0.7], [0.5, 0.8, 0.7], [0.7, 0.7, 0.8]])
+    z_usb = np.array([[0.35 - 0.3j, 0.1, 0.3], [0.1, 0.35 - 0.3j, 0.3j], [0.3, 0.3j, 0.4]])
+    z_lsb = np.array([[0.2 + 0.1j, 0.05, 0.2], [0.05, 0.3, 0.1j], [0.2, 0.1j, 0.5 - 0.2j]])
+    z_net = sideband_networks(z_if, z_usb, z_lsb)
+    z_ext = sideband_impedances(1.0, 0.8, 0.6)
+    num_sb = (dim - 1) // 2
+
+    for m, z in ((0, z_if), (1, z_usb)):
+        idx = m + num_sb
+        expected = []
+        for i in range(y.shape[-1]):
+            z_j = np.diag(1 / y[:, idx, idx, i])
+            z_in = z[2, 2] - z[2, :2] @ np.linalg.solve(z[:2, :2] + z_j, z[:2, 2])
+            expected.append(4 * z_ext[idx].real ** 2 / np.abs(z_in + z_ext[idx]) ** 2)
+        np.testing.assert_allclose(network_gain(y_diag, z_net, z_ext, m, m), expected, rtol=1e-10)
+
+    # Without the junctions (Y = 0), the external port only sees z_xx
+    gain = network_gain(np.zeros_like(y), z_net, z_ext, 0, 0)
+    np.testing.assert_allclose(gain, 4 * z_ext[num_sb].real ** 2 / np.abs(z_if[2, 2] + z_ext[num_sb]) ** 2)
+
+
+def test_noise_matrix_vgap_default():
+    """noise_matrix takes the gap voltage from the circuit if not given."""
+
+    cct, vj = _lo_state()
+    expected = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    with pytest.raises(AssertionError):
+        noise_matrix(vj, cct, RESP, F_IF, 4.2, num_b=20)  # cct.vgap is None
+    cct.vgap = VGAP
+    np.testing.assert_array_equal(noise_matrix(vj, cct, RESP, F_IF, 4.2, num_b=20), expected)
+
+
+def test_response_function_range_warning():
+    """Too many Bessel functions need the response function beyond v_max."""
+
+    cct, vj = _lo_state()
+    num_b = int(RESP.v_max / F_LO) + 1
+    with pytest.warns(UserWarning, match="only defined"):
+        admittance_matrix(vj, cct, RESP, F_IF, num_b=num_b)
+    with pytest.warns(UserWarning, match="only defined"):
+        noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=num_b)
+
+
 # The mixer in a circuit: IF chain ------------------------------------------------
 
 def test_receiver_noise_temperature():

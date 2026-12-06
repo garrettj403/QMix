@@ -22,6 +22,12 @@ Functionality Changes
 - ``qmix.exp.PumpedData.mixer_noise`` now refers the simulated mixer gain to the reference plane of the measured gain (``rn``; the shot noise calibration ignores the IF mismatch): ``g_cal = g_mix / (1 - |G|^2)``, ``G = (z_if - rn) / (z_if + rn)``, is fitted to the measured gain instead of ``g_mix``. This changes the results whenever ``z_if != rn``: the fitted ``g_rf`` is smaller by ``1 - |G|^2``, so the mixer's share of the receiver noise (``t_mix / g_rf``) is larger. For the example data with the default ``z_if`` of 50 ohms, ``g_rf`` changes from 0.51 to 0.35 and ``t_rf`` from 21 K to 18 K; with the HFSS IF impedance of the device (7.4 - 17.1j ohms), ``g_rf`` is ~0.77 (previously > 1). In the LO power sweep (Example #5), the simulated noise temperature vs LO power now follows the measurements more closely. ``if_mismatch=False`` gives the previous results; ``MixerNoise`` has two new fields, ``if_factor`` and ``g_cal``.
 - Added ``qmix.dsm`` for distributed SIS junctions and distributed SIS frequency multipliers (DSMs), moved from the author's DSM repository. The junction is modeled as a lossy superconducting transmission line cut into segments, with the non-linear tunneling current injected at each node. ``solve_dsj`` solves for the voltage and current along the line, the DC tunneling current and the power delivered to the load at the second harmonic (and, with ``num_p``, higher harmonics), with Newton's method. ``solve_dsj_sweep`` runs several solves in parallel. Unlike the rest of QMix, this module uses SI units. Two new example notebooks use it: ``dsm-linear-model.ipynb`` and ``dsm-frequency-doubler.ipynb``.
 
+Bug Fixes
+---------
+
+- ``qmix.exp.PumpedData``: the deprecated ``cut_low`` and ``cut_high`` keywords were silently ignored (the default ``fit_range`` always took precedence), and ``fit_range=None`` raised a ``TypeError``. They now set the fit range of the impedance recovery (with a ``DeprecationWarning``; ``fit_range`` still takes precedence), and ``fit_range=None`` uses the default.
+- ``qmix.network.thevenin``, ``set_thevenin`` and ``impedance_matrix``: a port with no positive reference impedance at any frequency (e.g., a waveguide below cutoff over the whole band) now gives the error that says so, instead of one about the frequencies not being contiguous.
+
 Packaging
 ---------
 
