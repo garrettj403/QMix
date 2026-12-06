@@ -5,7 +5,7 @@ Superconducting Transmission Lines
 
 The tuning circuits of SIS mixers are usually made from superconducting microstrip: e.g., a Nb strip on a thin SiO\ :sub:`2` dielectric above a Nb ground plane. Below the gap frequency of the films, the films have very little loss, but they have a large *kinetic inductance*: the supercurrent penetrates the films to a depth :math:`\lambda` (~80 nm for Nb films), and the kinetic energy of the Cooper pairs adds to the inductance of the line. When the dielectric is only a few penetration depths thick, the waves are slowed down by ~20%, which shifts the frequency at which a tuning circuit resonates by the same amount. Above the gap frequency (~700 GHz for Nb), photons break Cooper pairs and the films become lossy.
 
-QMix models these lines in three steps: the complex conductivity of the films (Mattis-Bardeen theory), the surface impedance of a film of finite thickness, and the microstrip line with these surface impedances. The functions are in :mod:`qmix.superconductor` (films) and :mod:`qmix.network` (lines). The conductivity, the energy gap and the film impedance are calculated by the `Mattis-Bardeen <https://github.com/garrettj403/Mattis-Bardeen>`_ package (``mattisbardeen``), which :mod:`qmix.superconductor` wraps. The model is the same as in SuperMix (Ward et al., 1999), and the results agree with it (see the end of this page).
+QMix models these lines in three steps: the complex conductivity of the films (Mattis-Bardeen theory), the surface impedance of a film of finite thickness, and the transmission line (microstrip, coplanar waveguide or stripline) with these surface impedances. The functions are in :mod:`qmix.superconductor` (films) and :mod:`qmix.network` (lines). The conductivity, the energy gap and the film impedance are calculated by the `Mattis-Bardeen <https://github.com/garrettj403/Mattis-Bardeen>`_ package (``mattisbardeen``), which :mod:`qmix.superconductor` wraps. The model is the same as in SuperMix (Ward et al., 1999), and the results agree with it (see the end of this page).
 
 Unlike the rest of QMix, the values here are not normalized: frequencies are in Hz, temperatures in K, lengths in m and impedances in ohms. Complex values use the engineering convention :math:`e^{+j\omega t}`, as for the impedances in the rest of QMix: inductive reactances are positive.
 
@@ -36,13 +36,13 @@ In the local (dirty) limit, i.e., when the mean free path of the electrons is mu
 
    \frac{\sigma_2}{\sigma_n} = \frac{1}{\Omega} \int_{\max(1 - \Omega, -1)}^{1} \frac{[1 - 2 f(x + \Omega)] \, g(x)}{\sqrt{1 - x^2} \sqrt{(x + \Omega)^2 - 1}} \, \mathrm{d}x,
 
-with :math:`g(x) = x^2 + \Omega x + 1`, the Fermi function :math:`f(x) = 1 / (e^{x / \tau} + 1)`, and the normal-state conductivity :math:`\sigma_n = 1 / \rho_n`. The first term of :math:`\sigma_1` is the absorption by thermally excited quasiparticles, and the second term (only for :math:`h f > 2 \Delta`) is pair breaking. :func:`qmix.superconductor.mattis_bardeen` evaluates the integrals with adaptive quadrature: the inverse square-root singularities at the ends of the intervals are handled with algebraic weights (or the substitution :math:`x = 1 + s^2`), so the integrals converge to ~1e-12, also at the gap edge. Checks:
+with :math:`g(x) = x^2 + \Omega x + 1`, the Fermi function :math:`f(x) = 1 / (e^{x / \tau} + 1)`, and the normal-state conductivity :math:`\sigma_n = 1 / \rho_n`. The first term of :math:`\sigma_1` is the absorption by thermally excited quasiparticles, and the second term (only for :math:`h f > 2 \Delta`) is pair breaking. :func:`qmix.superconductor.mattis_bardeen` evaluates the integrals with a fixed tanh-sinh (double-exponential) rule, which handles the inverse square-root singularities at the ends of the intervals, also at the gap edge. Checks:
 
 * At :math:`T = 0`, the integrals have a closed form in terms of complete elliptic integrals (Mattis and Bardeen, 1958), which QMix matches to ~1e-13.
 * At low frequencies, :math:`\sigma_2 / \sigma_n \to (\pi \Delta / h f) \tanh(\Delta / 2 k_B T)`, which gives the London penetration depth in the local limit, :math:`\lambda = \sqrt{\hbar \rho_n / (\pi \mu_0 \Delta \tanh(\Delta / 2 k_B T))}` (:meth:`qmix.superconductor.SuperconductingFilm.penetration_depth`).
 * At high frequencies, :math:`\sigma \to \sigma_n`, and above :math:`T_c`, :math:`\sigma = \sigma_n`.
 
-The integrals are evaluated with a fixed tanh-sinh (double-exponential) rule, vectorized over frequency (~30 us per frequency), and :class:`qmix.superconductor.SuperconductingFilm` caches the values.
+The rule is vectorized over frequency (~30 us per frequency), and :class:`qmix.superconductor.SuperconductingFilm` caches the values.
 
 Surface impedance of a film
 ---------------------------
@@ -69,6 +69,54 @@ This is a film with fields on one side (the dielectric of a microstrip line). A 
    Z_s^\mathrm{sym} = Z_1 \coth(j k_1 t / 2), \qquad Z_s^\mathrm{anti} = Z_1 \tanh(j k_1 t / 2).
 
 For a thick film, both equal the one-sided :math:`Z_s`. For a film much thinner than the penetration depth, :math:`Z_s^\mathrm{sym} \approx 2 / (\sigma t)`: each face carries half of the current, so each sees twice the sheet impedance (for a superconductor, twice the sheet kinetic inductance :math:`\mu_0 \lambda^2 / t`). Stacks of films have only the one-sided form.
+
+Transmission lines
+------------------
+
+A transmission line is described by its series impedance :math:`Z'` and shunt admittance :math:`Y'` per unit length, which give its characteristic impedance and propagation constant,
+
+.. math::
+
+   Z_c = \sqrt{Z' / Y'}, \qquad \gamma = \alpha + j \beta = \sqrt{Z' \, Y'},
+
+with waves that vary as :math:`e^{-\gamma z}`. For all three lines in QMix, the lossless line (perfect conductors) gives :math:`Z' = j k Z_0` and :math:`Y' = j k / Z_0`, with :math:`k = \omega \sqrt{\epsilon_\mathrm{eff}} / c`, the effective permittivity :math:`\epsilon_\mathrm{eff}` and the characteristic impedance :math:`Z_0` of the geometry. The conductors add their surface impedances, weighted by *geometric factors* :math:`g` (in 1/m) that describe how the current is distributed over the width of each conductor:
+
+.. math::
+
+   Z' = j k Z_0 + \sum_\mathrm{conductors} g \, Z_s.
+
+The real part of :math:`Z_s` gives the conductor loss, and its imaginary part (the kinetic inductance of a superconductor, :math:`\approx j \omega \mu_0 \lambda` for a thick film) adds to the inductance of the line. For small losses, both the propagation constant and the characteristic impedance increase by the same factor,
+
+.. math::
+
+   \frac{\beta}{\beta_0} \approx \frac{Z_c}{Z_0} \approx \sqrt{1 + \frac{\sum g \, \mathrm{Im}(Z_s)}{k Z_0}},
+
+i.e., the waves are slower and the line has a higher impedance. The factors :math:`g` are roughly one over the effective width of each conductor, so narrow lines on thin dielectrics are affected most. Dielectric loss enters :math:`Y'` through the loss tangent.
+
+The three lines differ in their geometry, and so in :math:`\epsilon_\mathrm{eff}`, :math:`Z_0` and the geometric factors:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 30 30 22
+
+   * - Line
+     - Lossless line
+     - Geometric factors
+     - Films
+   * - Microstrip (:func:`~qmix.network.microstrip`)
+     - Hammerstad-Jensen, with Kirschning-Jansen dispersion
+     - Yassin-Withington (conformal mapping)
+     - One-sided (fields on the dielectric side)
+   * - Coplanar waveguide (:func:`~qmix.network.cpw`)
+     - Bahl-Bhartia (conformal mapping), as SuperMix
+     - Collin (thin CPW, edge cutoff set by the thickness)
+     - Two-sided (both faces carry current)
+   * - Stripline (:func:`~qmix.network.stripline`)
+     - Wheeler (1978)
+     - Wheeler's incremental inductance rule
+     - Strip two-sided, ground planes one-sided
+
+The microstrip model is SuperMix's, and the lossless CPW too; the conductor losses of the CPW and the stripline go beyond SuperMix. The sections below give the details of each line.
 
 Microstrip lines
 ----------------
@@ -118,6 +166,28 @@ Stripline
    \qquad m = \frac{w'}{b - t},
 
 where the effective width :math:`w'` includes the thickness of the strip; it is within 0.5% of the exact result for :math:`t = 0` (Cohn, :math:`Z_0 = 30 \pi K(k) / (\sqrt{\epsilon_r} K(k'))`, :math:`k = \mathrm{sech}(\pi w / 2 b)`). The conductors add :math:`Z' = j k Z_0 + g_s Z_{s,\mathrm{strip}}^\mathrm{sym} + g_g Z_{s,\mathrm{ground}}` (both faces of the strip carry the same current; the ground planes have fields on one side), with geometric factors from Wheeler's incremental inductance rule, :math:`g = \mu_0^{-1} \, \partial L' / \partial n`: the change of the inductance per unit length when the surfaces of the strip (:math:`w \to w - 2 \, dn`, :math:`t \to t - 2 \, dn`) or of the ground planes (:math:`b \to b + 2 \, dn`) recede. The derivatives of Wheeler's formula are calculated exactly (complex step). The rule holds when the fields penetrate much less than the dimensions of the line; for copper at 10 GHz, it reproduces Pozar's closed-form conductor loss to 0.05%. A loss tangent adds :math:`Y' = j (k / Z_0)(1 - j \tan\delta)`. SuperMix has no stripline.
+
+Using the lines in a circuit
+----------------------------
+
+Each line has a function for its characteristic impedance and propagation constant (:func:`~qmix.network.microstrip`, :func:`~qmix.network.cpw`, :func:`~qmix.network.stripline`; useful for designing, e.g., finding the width for a given impedance) and a function for a section of line as a 2-port :class:`~qmix.network.Network` (``microstrip_line``, ``cpw_line``, ``stripline_line``). The sections are connected with the other elements of :mod:`qmix.network` into the embedding circuit of the junctions::
+
+    nb = SuperconductingFilm(vgap=2.8e-3, tc=9.2, rho_n=5e-8, thickness=300e-9)
+    line = microstrip_line(freq, length, width, 250e-9, 3.8, strip=nb, ground=nb, temp=4.2)
+    stub = radial_stub(freq, 60e-6, np.radians(70), 10e-6, width, 250e-9, 3.8, strip=nb, ground=nb, temp=4.2)
+    circuit = line.connect(2, stub.terminate(2, np.inf), 1)  # ...
+
+The resulting network gives the embedding impedance seen by a junction (:func:`~qmix.network.embedding_impedance`), the Thevenin equivalent circuit for the harmonic balance (:func:`~qmix.network.thevenin`, :func:`~qmix.network.set_thevenin`, also for several junctions), and the impedance matrices of the small-signal analysis (:func:`~qmix.network.impedance_matrix`). Example #6 (:doc:`multi-junction-mixer`) designs a twin-junction tuning circuit from Nb microstrip this way, and shows that ignoring the kinetic inductance would move the resonance from 230 GHz to ~180 GHz.
+
+The films' temperature (``temp``) sets their surface impedance. The lines' thermal *noise* is a separate, optional property: ``line.passive_noise(T)`` gives a section the thermal noise of its loss at the physical temperature :math:`T` (Bosma's theorem; see :ref:`noise`), and the noise is carried through the connections. Superconducting lines below the gap frequency are almost lossless, so they add very little noise; normal-metal lines, lossy dielectrics and lines above the gap frequency add more.
+
+Regimes and limits
+------------------
+
+- **Below the gap frequency** (:math:`h f < 2 \Delta`, ~700 GHz for Nb): the loss is set by thermally excited quasiparticles (:math:`\propto e^{-\Delta / k_B T}`), which is tiny at 4 K and below, and the kinetic inductance dominates. For a film much thicker than :math:`\lambda`, :math:`Z_s \approx j \omega \mu_0 \lambda`; for a film much thinner, :math:`Z_s \approx j \omega \mu_0 \lambda^2 / t` (one-sided, the sheet kinetic inductance; twice this per face for two-sided excitation).
+- **Above the gap frequency**: photons break Cooper pairs, :math:`\sigma_1` rises, and the films approach their normal-state surface impedance (the skin effect of the normal metal). Lines become lossy.
+- **The local (dirty) limit**: the Mattis-Bardeen conductivity is local, which holds when the mean free path is much shorter than :math:`\lambda` (sputtered Nb and NbTiN films). Clean films (anomalous skin effect) are not modelled.
+- **Quasi-static line models**: the characteristic impedances and the geometric factors come from static field distributions (conformal mapping), which hold while the cross section of the line is much smaller than a wavelength, as it is for SIS tuning circuits. Radiation and higher-order modes are not included, and the geometric factors of the CPW assume :math:`t \ll w, s`.
 
 Other circuit elements
 ----------------------

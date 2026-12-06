@@ -166,39 +166,10 @@ The output noise temperature is :math:`T_\mathrm{out} = \mathrm{Re}\, z_{x,m'} \
 
 These equations are checked in the test suite in four ways. One junction behind a lossless network gives the same gain and noise as the single-junction functions. Two identical junctions in parallel give the same results as one junction of twice the area. A multi-junction, multi-tone harmonic balance with a weak RF signal gives the same gain to about :math:`10^{-6}`. In thermal equilibrium (unpumped junctions at zero bias, a lossy network and the terminations all at one temperature), the noise delivered to the IF load is :math:`k_B T_{cw} (1 - |\Gamma|^2)`, where :math:`\Gamma` is the reflection coefficient at the IF port. This holds in the quantum regime too, as the fluctuation-dissipation theorem requires.
 
-Noise in networks and the IF amplifier
---------------------------------------
+The IF amplifier
+----------------
 
-The embedding networks above have one temperature each. More generally, every element of a circuit has its own noise, as in SuperMix: a :class:`qmix.network.Network` can carry the correlation matrix of the noise waves that leave its ports,
-
-.. math::
-
-   \mathbf{b} = \mathbf{S} \mathbf{a} + \mathbf{b}_n, \qquad
-   \mathbf{C} = \langle \mathbf{b}_n \mathbf{b}_n^\dagger \rangle / k_B \quad \text{(per unit bandwidth, in K)},
-
-with power waves :math:`\mathbf{a}, \mathbf{b}` (``net.c``). A passive network at the physical temperature :math:`T` has :math:`\mathbf{C} = T_\mathrm{CW} (\mathbf{1} - \mathbf{S} \mathbf{S}^\dagger)` (Bosma's theorem; :meth:`~qmix.network.Network.passive_noise`), and a load with the reflection coefficient :math:`\Gamma` emits a noise wave with :math:`T_\mathrm{CW} (1 - |\Gamma|^2)`. When ports are connected or terminated, the waves entering the internal ports are :math:`\mathbf{a}_c = \boldsymbol{\Gamma} \mathbf{b}_c + \mathbf{a}_n` (:math:`\boldsymbol{\Gamma}` connects the ports, or holds the reflection coefficients of the loads, which emit :math:`\mathbf{a}_n`), so the noise waves of the remaining ports are
-
-.. math::
-
-   \mathbf{b}_{n,e}' = \mathbf{b}_{n,e} + \mathbf{G} (\boldsymbol{\Gamma} \mathbf{b}_{n,c} + \mathbf{a}_n),
-   \qquad \mathbf{G} = \mathbf{S}_{ec} (\mathbf{1} - \boldsymbol{\Gamma} \mathbf{S}_{cc})^{-1},
-
-and :math:`\mathbf{C}' = \mathbf{A} \mathbf{C} \mathbf{A}^\dagger + \mathbf{G} \langle \mathbf{a}_n \mathbf{a}_n^\dagger \rangle \mathbf{G}^\dagger`, with :math:`\mathbf{A} = [\mathbf{1}, \mathbf{G} \boldsymbol{\Gamma}]`. A change of the reference impedances transforms the noise waves as the outgoing waves, :math:`\mathbf{b}_n' = (\boldsymbol{\delta} - \mathbf{S}' \boldsymbol{\beta}) \mathbf{b}_n` (with :math:`\mathbf{a}' = \boldsymbol{\alpha} \mathbf{a} + \boldsymbol{\beta} \mathbf{b}`, :math:`\mathbf{b}' = \boldsymbol{\gamma} \mathbf{a} + \boldsymbol{\delta} \mathbf{b}` at each port).
-
-**Two-ports.** With a source of reflection coefficient :math:`\Gamma_s` at port 1, the noise temperature of a two-port is
-
-.. math::
-
-   T(\Gamma_s) = \frac{Q + 2 \, \mathrm{Re}(\Gamma_s^* X) + P |\Gamma_s|^2}{1 - |\Gamma_s|^2}
-   = T_\mathrm{min} + \frac{4 T_0 R_n}{Z_0} \frac{|\Gamma_s - \Gamma_\mathrm{opt}|^2}{(1 - |\Gamma_s|^2) |1 + \Gamma_\mathrm{opt}|^2},
-
-with :math:`P = \mathbf{p}^\dagger \mathbf{C} \mathbf{p}`, :math:`Q = \mathbf{q}^\dagger \mathbf{C} \mathbf{q}`, :math:`X = \mathbf{q}^\dagger \mathbf{C} \mathbf{p}`, :math:`\mathbf{p} = (1, -S_{11}^* / S_{21}^*)`, :math:`\mathbf{q} = (0, 1 / S_{21}^*)` and :math:`T_0 = 290` K. Comparing the two forms gives the noise parameters (:func:`qmix.network.noise_parameters`): with :math:`u = [(P + Q) + \sqrt{(P + Q)^2 - 4 |X|^2}] / 2`, :math:`T_\mathrm{min} = u - P`, :math:`\Gamma_\mathrm{opt} = -X / u` and :math:`R_n = u Z_0 |1 + \Gamma_\mathrm{opt}|^2 / 4 T_0`. :func:`qmix.network.amplifier` goes the other way (data sheets, Touchstone files with noise parameters).
-
-**Transistors.** :func:`qmix.active.fet` is a FET in common source with Pospieszalski's noise model: the gate resistance :math:`r_{gs}` at the gate temperature (about the ambient temperature) and the output resistance :math:`r_{ds}` at the drain temperature (several hundred K even for a cryogenic device), on top of the usual parasitics at the ambient temperature. The circuit is solved by nodal analysis, with the thermal noise currents of the resistors (:math:`4 k_B T_\mathrm{CW} \, \mathrm{Re}(Y)`). For the intrinsic device, :math:`T_\mathrm{min}` equals Pospieszalski's closed form. :func:`qmix.active.hemt` has SuperMix's ready-made transistors (e.g., the Fujitsu FHX13X), with the same dependence of the drain temperature on the ambient temperature.
-
-**The mixer with an IF chain.** Seen from its IF port, with the RF sidebands terminated, the mixer is a source with an output impedance :math:`z_\mathrm{out}` (:func:`qmix.small_signal.if_output`). The current in a load is :math:`V_T / (z_\mathrm{out} + z_L)` for any source, so two loads give :math:`z_\mathrm{out}` exactly. The output impedance of an SIS mixer can have a negative real part, so the Thevenin voltages (signal from the source at the input sideband, and noise) are used directly instead of available powers. :func:`qmix.small_signal.receiver_noise_temperature` connects this source to port 1 of an IF chain (a noisy two-port network, port 2 into a matched load): the power wave into the chain per unit Thevenin voltage is :math:`\sqrt{Z_0} / (z_\mathrm{out} + Z_0)`, it reaches port 2 with :math:`S_{21} / (1 - S_{11} \Gamma_s)`, and the noise of the chain is that of the chain terminated by the (noiseless) output impedance of the mixer. This includes the mismatch between the mixer and the chain, and the noise that the chain sends back into the mixer. A noisy attenuator in the IF chain gives the same result as the attenuator folded into the IF network of the mixer at its temperature.
-
-All of this agrees with SuperMix: the noise of connected and terminated passive elements at different temperatures, and of SuperMix's HEMTs, to ~1e-14 (``profile/supermix/compare_noise_networks.py``), and the IF output port of the mixer with the RF sidebands terminated (``mixer::get_term_data()``): the output impedance to ~1e-14 and the noise to ~1e-8, limited by SuperMix's volt-to-frequency constant.
+The noise temperatures above are those of the mixer alone. :ref:`noise` describes how QMix calculates the noise of the IF chain (and of any other circuit with noise: passive elements at different temperatures, amplifiers, transistors), and how the mixer and its IF chain combine into the noise temperature of a receiver (:func:`qmix.small_signal.receiver_noise_temperature`).
 
 Limits of the small-signal analysis
 -----------------------------------
