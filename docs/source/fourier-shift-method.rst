@@ -183,3 +183,5 @@ The number of modes is set by ``num_modes`` (default ``qmix.qtcurrent.NUM_MODES`
 
    v = np.linspace(-1, 3, 1001)
    error = np.abs(fresp.resp(v) - resp(v)).max()
+
+:doc:`many-tones` compares the two methods on three- and five-tone simulations (speed, memory and accuracy).
