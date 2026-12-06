@@ -37,6 +37,7 @@ Contents
    multi-junction-mixer
    series-array
    many-tones
+   dsm-linear-model
    references
 
 Indices and tables

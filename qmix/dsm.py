@@ -233,7 +233,7 @@ def solve_dsj(dciv, resp, freq1, Vb, dV=1e-6, num_it=5, output='dBm',
         max_error (float): maximum allowable relative error
         num_b (int): number of Bessel functions to include (see QMix docs).
             The truncation error is negligible (<1e-12) when num_b exceeds
-            the largest pump level, alpha = |V_1| / V_ph, by ~12; a warning
+            the largest pump level, ``alpha = |V_1| / V_ph``, by ~12; a warning
             is raised if the solution gets within 10 of it.
         V0 (tuple): initial guess for the AC voltage at the open-circuit end
             (index 0), as (fundamental, second harmonic, ...) in [V]. Each
