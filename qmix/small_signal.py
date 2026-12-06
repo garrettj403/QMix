@@ -60,6 +60,15 @@ Description:
         tn = network_noise_temperature(y, h, z_net, z_ext, vgap, f_lo, f_if, 1,
                                        temp=temp, temp_ext=temp)
 
+    **The mixer in a circuit.** ``if_output`` gives the Thevenin
+    equivalent of the mixer at its IF port (output impedance, signal and
+    noise), and ``receiver_noise_temperature`` connects it to an IF chain
+    with noise (a ``qmix.network.Network``, e.g., an isolator and a HEMT
+    amplifier from ``qmix.active``), including the mismatch between the two::
+
+        tn, gain = receiver_noise_temperature(y, h, z_net, z_ext, vgap, rn,
+                                              f_lo, f_if, 1, if_chain)
+
 Note:
 
     **Phasors at negative frequencies.** For m < 0, the frequency
@@ -82,6 +91,8 @@ Note:
 import numpy as np
 import scipy.constants as sc
 
+import qmix.network as qn
+from qmix.network import _callen_welton
 from qmix.qtcurrent import calculate_phase_factor_coeff, junction_resp, _is_multi, _natural_indices
 
 
@@ -468,17 +479,6 @@ def embedding_noise(zt, temp, f_lo, f_if, vgap):
     return 4 * sc.k * t_cw * zt.real / (sc.e * vgap)
 
 
-def _callen_welton(freq, temp):
-    """Callen-Welton temperature (h f / 2 k) coth(h f / 2 k T), in [K], at
-    frequency freq [Hz] (T at f = 0, h f / 2 k at T = 0)."""
-
-    x = sc.h * freq / (2 * sc.k)
-    with np.errstate(divide='ignore', invalid='ignore'):
-        t_cw = np.where(temp > 0, x / np.tanh(x / np.maximum(temp, 1e-300)), x)  # T -> 0: h f / 2 k
-
-    return np.where(freq == 0, temp, t_cw)
-
-
 def output_noise(y, h, zt, vgap, m_out=0, v_noise=None, exclude=None):
     """Noise power delivered to the embedding impedance at sideband m_out
     (default: the IF), per unit bandwidth and in units of the Boltzmann
@@ -687,6 +687,16 @@ def network_gain(y, z_net, z_ext, m_in, m_out=0):
 
     """
 
+    num_sb = (z_ext.size - 1) // 2
+    i_load = _load_current(y, z_net, z_ext, m_in, m_out)
+
+    return 4 * z_ext[m_in + num_sb].real * z_ext[m_out + num_sb].real * np.abs(i_load) ** 2
+
+
+def _load_current(y, z_net, z_ext, m_in, m_out):
+    """Current in the load at the external port at m_out, for a unit source
+    voltage in series with the termination of the external port at m_in."""
+
     _, ry, k, d, num_j, dim = _network_response(y, z_net, z_ext, m_out)
     num_sb = (dim - 1) // 2
     i_in = m_in + num_sb
@@ -694,7 +704,7 @@ def network_gain(y, z_net, z_ext, m_in, m_out=0):
     if m_in == m_out:
         i_load = i_load + 1 / d[i_in]
 
-    return 4 * z_ext[i_in].real * z_ext[m_out + num_sb].real * np.abs(i_load) ** 2
+    return i_load
 
 
 def network_output_noise(y, h, z_net, z_ext, vgap, f_lo, f_if, m_out=0, temp=None, temp_ext=None, exclude=None):
@@ -796,3 +806,130 @@ def network_noise_temperature(y, h, z_net, z_ext, vgap, f_lo, f_if, m_in, m_out=
     noise = network_output_noise(y, h, z_net, z_ext, vgap, f_lo, f_if, m_out, temp, temp_ext, exclude=[m_in, m_out])
 
     return noise / network_gain(y, z_net, z_ext, m_in, m_out)
+
+
+# The mixer in a circuit: IF output port and IF chain ---------------------------
+
+def if_output(y, h, z_net, z_ext, vgap, f_lo, f_if, m_in, m_out=0, temp=None, temp_ext=None):
+    """The mixer as a source at its output port (the external port at sideband
+    m_out, default: the IF): its Thevenin equivalent, with the other
+    sidebands terminated by ``z_ext``.
+
+    The output impedance follows from the load current at two different
+    loads (the current is ``V_T / (z_out + z_load)`` for any source). The
+    Thevenin voltages are given as ``|V_T|^2`` per unit available power of
+    the input source at m_in (signal), and as the noise power that the mixer
+    would deliver to a load ``z_load``, ``|V_T|^2 Re(z_load) / |z_out +
+    z_load|^2``, in [K] (noise; from the junctions, the network if ``temp``
+    is given and the terminations if ``temp_ext`` is given, except at m_in).
+    For a mixer with a positive output resistance, the available gain is
+    ``v2_signal / (4 Re z_out)`` and the available noise temperature
+    ``v2_noise / (4 Re z_out)``; the output resistance of an SIS mixer can
+    be negative, though, so these are not used here.
+
+    With ``z_net=None``, one junction is connected directly to the
+    sideband terminations ``z_ext`` (its embedding impedances, as for
+    ``noise_temperature``; ``temp`` is not used).
+
+    Args:
+        y, h, z_net, z_ext, vgap, f_lo, f_if, m_out, temp, temp_ext: see
+            ``network_output_noise``
+        m_in (int): Input sideband (e.g., 1 for the USB)
+
+    Returns:
+        tuple: ``z_out`` (normalized to Rn), ``v2_signal`` and ``v2_noise``
+        (in [K] times Rn), at each bias voltage
+
+    """
+
+    num_sb = (z_ext.size - 1) // 2
+    i_out = m_out + num_sb
+    z_a = z_ext[i_out]
+    assert z_a.real > 0, "The termination of the output port must have a positive real part"
+    z_b = z_ext.copy()
+    z_b[i_out] = 2 * z_a + 1
+
+    if z_net is None:  # one junction, terminated by z_ext
+        assert temp is None, "temp is for the network; with z_net=None, use temp_ext"
+        vt = np.zeros(z_ext.size, dtype=complex)
+        vt[m_in + num_sb] = 1.
+        i_a = solve_sidebands(y, z_ext, vt)[1][i_out]
+        i_b = solve_sidebands(y, z_b, vt)[1][i_out]
+        gain = conversion_gain(y, z_ext, m_in, m_out)
+        v_noise = None if temp_ext is None else embedding_noise(z_ext, temp_ext, f_lo, f_if, vgap)
+        noise = output_noise(y, h, z_ext, vgap, m_out, v_noise=v_noise, exclude=[m_in, m_out])
+    else:
+        i_a = _load_current(y, z_net, z_ext, m_in, m_out)
+        i_b = _load_current(y, z_net, z_b, m_in, m_out)
+        gain = network_gain(y, z_net, z_ext, m_in, m_out)
+        noise = network_output_noise(y, h, z_net, z_ext, vgap, f_lo, f_if, m_out, temp, temp_ext,
+                                     exclude=[m_in, m_out])
+    ratio = i_a / i_b  # (z_out + z_b) / (z_out + z_a)
+    z_out = (z_b[i_out] - ratio * z_a) / (ratio - 1)
+    scale = np.abs(z_out + z_a) ** 2 / z_a.real
+
+    return z_out, gain * scale, noise * scale
+
+
+def receiver_noise_temperature(y, h, z_net, z_ext, vgap, rn, f_lo, f_if, m_in, if_chain, m_out=0, temp=None,
+                               temp_ext=None):
+    """Noise temperature and gain of a receiver: the mixer, with its output
+    port (at m_out, default: the IF) connected to port 1 of an IF chain (a
+    2-port ``qmix.network.Network`` with noise, e.g., an isolator and an
+    amplifier from ``qmix.active.hemt``), whose port 2 drives a matched load.
+
+    The mixer is described by its Thevenin equivalent at the output port
+    (``if_output``). The noise of the IF chain is that of the chain with port
+    1 terminated by the (noiseless) output impedance of the mixer, so the
+    mismatch between the mixer and the chain, and the noise that the chain
+    sends back into the mixer and that is reflected, are included. The
+    noise of the mixer's termination at m_in (the source) is not included
+    (SSB noise temperature, as ``network_noise_temperature``).
+
+    Args:
+        y, h, z_net, z_ext, vgap, f_lo, f_if, m_out, temp, temp_ext: see
+            ``network_output_noise`` (the termination of the output port in
+            ``z_ext`` is only used internally; the IF chain is the load);
+            ``z_net=None`` for one junction terminated directly by ``z_ext``
+            (see ``if_output``)
+        rn (float): Normal-state resistance, in [ohms] (to convert the
+            mixer's output impedance for the IF chain)
+        m_in (int): Input sideband (e.g., 1 for the USB)
+        if_chain (Network): IF chain, port 1 = input, port 2 = output; at
+            the output frequency (``|m_out f_lo + f_if|``, in [Hz]), or over
+            a range of frequencies that contains it (interpolated)
+
+    Returns:
+        tuple: receiver noise temperature (SSB, referred to m_in), in [K],
+        and receiver gain (from the available power of the source at m_in
+        to the power delivered by the IF chain into its matched load), at
+        each bias voltage
+
+    """
+
+    assert if_chain.num_ports == 2, "The IF chain must be a 2-port network"
+    f_out = abs(m_out * f_lo + f_if) * sc.e * vgap / sc.h  # in [Hz]
+    if not (if_chain.freq.size == 1 and np.isclose(if_chain.freq[0], f_out, rtol=1e-12)):
+        if_chain = if_chain.interpolate([f_out])
+    z_out, v2_signal, v2_noise = if_output(y, h, z_net, z_ext, vgap, f_lo, f_if, m_in, m_out, temp, temp_ext)
+
+    # Mixer (Thevenin source, in ohms) into port 1 of the chain, port 2 matched
+    npts = z_out.size
+    z_s = z_out * rn
+    s = if_chain.s[0]
+    r_ref = if_chain.z0[0, 0]
+    assert abs(r_ref.imag) < 1e-12 * abs(r_ref), "Need a real reference impedance at port 1 of the IF chain"
+    r_ref = r_ref.real
+    g_s = (z_s - r_ref) / (z_s + r_ref)
+    # Power wave into port 1 per unit Thevenin voltage, and the power leaving port 2
+    transfer = np.abs(s[1, 0] * np.sqrt(r_ref) / (z_s + r_ref) / (1 - s[0, 0] * g_s)) ** 2 * rn
+    gain = transfer * v2_signal
+    out_mixer = transfer * v2_noise
+
+    # Noise of the chain, with port 1 terminated by the (noiseless) mixer output impedance
+    chain = qn.Network(np.full(npts, f_out), np.broadcast_to(s, (npts, 2, 2)),
+                       np.broadcast_to(if_chain.z0[0], (npts, 2)),
+                       None if if_chain.c is None else np.broadcast_to(if_chain.c[0], (npts, 2, 2)))
+    out_chain = chain.terminate(1, z_s)._c()[:, 0, 0].real
+
+    return (out_mixer + out_chain) / gain, gain

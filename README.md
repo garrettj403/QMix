@@ -25,6 +25,7 @@ Capabilities
 **Mixer analysis**
 - Small-signal (Tucker) analysis: conversion gain, shot noise (including its thermal and quantum limits) and noise temperature, at any IF frequency, including an IF of zero.
 - Thermal noise of the embedding circuit (Callen-Welton), and of lossy embedding networks.
+- Receiver noise with the IF chain in the circuit (e.g., an isolator and a HEMT amplifier), including the mismatch between the mixer's IF output and the amplifier.
 
 **Several junctions**
 - Twin-junction circuits and series arrays, coupled through a multi-port embedding network.
@@ -34,6 +35,7 @@ Capabilities
 **Embedding circuits**
 - S-parameter networks: read Touchstone files (e.g., from HFSS), connect and terminate networks, and get Thevenin equivalent circuits from them.
 - Circuit elements: transmission lines, microstrip, stripline, coplanar waveguide, rectangular waveguide, radial stubs, lumped elements, and ideal components (transformers, hybrids, circulators, attenuators, antennas, de-embedding).
+- Noise in any circuit: every element can have its own temperature, and noise is carried through every connection (noise wave correlation matrices, as in SuperMix); amplifiers from noise parameters or Touchstone data, and transistor models (Pospieszalski FET, SuperMix's HEMTs).
 - Superconducting films: Mattis-Bardeen conductivity and surface impedance, including the kinetic inductance and loss of superconducting microstrip, stripline and coplanar waveguide.
 
 **Experimental data**
@@ -51,8 +53,8 @@ Limitations
 - Harmonic balance finds one solution per bias point, so hysteresis in series arrays (e.g., up/down bias sweeps) cannot be followed.
 
 **Embedding circuits**
-- The thermal noise of a lossy network is calculated at one temperature; elements don't have their own temperatures.
-- There are no active devices (e.g., IF amplifiers): the IF chain is described by its noise temperature only.
+- In the small-signal analysis, the embedding network between the junctions and the external ports (RF input, IF output) has one temperature per sideband; elements at different temperatures can be used in the IF chain, not inside this network.
+- Active devices are linear (small-signal) models: no amplifier compression or other nonlinearity outside the junctions.
 - The conductor losses of coplanar waveguide and stripline use approximate geometric factors (a thin coplanar waveguide; Wheeler's incremental inductance rule), with no SuperMix reference to check them against. Coplanar waveguide with a conducting backing is lossless only.
 
 **Numerics**
@@ -75,13 +77,13 @@ QMix vs SuperMix
 | Passive circuit elements | Yes (SuperMix's set) | Yes |
 | Superconducting films (Mattis-Bardeen) | Yes | Yes |
 | Superconducting stripline and lossy coplanar waveguide | Yes | No |
-| Noise temperature of each circuit element | No (one temperature per network) | Yes |
-| Active devices (e.g., HEMT amplifiers) | No | Yes |
+| Noise temperature of each circuit element | Yes | Yes |
+| Active devices (e.g., HEMT amplifiers) | Yes (FET/HEMT models, noise parameters) | Yes |
 | Optimizer, Monte Carlo, parameter sweeps | No (use SciPy) | Yes |
 | Analysis of experimental data (I-V curves, IF spectra) | Yes | No |
 | Speed (single-tone harmonic balance) | Slower | Faster |
 
-With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix's physical constants, which are older CODATA values), passive circuit elements to ~1e-14, and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix's numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04).
+With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix's physical constants, which are older CODATA values), passive circuit elements to ~1e-14, noise in networks (elements at different temperatures, HEMTs) to ~1e-14, and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix's numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04).
 
 Getting Started
 ---------------

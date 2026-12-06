@@ -1,6 +1,7 @@
 """ Test the S-parameter networks (qmix.network) against analytic circuits."""
 
 import numpy as np
+import scipy.constants as sc
 import pytest
 
 from qmix.circuit import EmbeddingCircuit, MultiJunctionCircuit
@@ -798,3 +799,156 @@ def test_ideal_line():
     one_wl = qn.ideal_line(np.array([230e9]), 50., 2 * np.pi, 230e9, loss=0.1)
     np.testing.assert_allclose(np.abs(one_wl.s[0, 1, 0]) ** 2, 0.9, rtol=1e-14)
     np.testing.assert_allclose(np.angle(qn.ideal_line(np.array([230e9]), 50., 1.0, 230e9).s[0, 1, 0]), -1.0)
+
+
+# Noise -----------------------------------------------------------------------
+
+def _passive_network(n, seed=3, nf=4, z0=50.):
+    """Random passive network: S = U diag(sigma) V^dagger with sigma < 1."""
+    rng = np.random.default_rng(seed)
+    s = np.empty((nf, n, n), dtype=complex)
+    for k in range(nf):
+        u, _ = np.linalg.qr(rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n)))
+        v, _ = np.linalg.qr(rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n)))
+        s[k] = u @ np.diag(rng.uniform(0.2, 0.95, n)) @ v.conj().T
+    return Network(np.linspace(1e9, 4e9, nf), s, z0)
+
+
+def _bosma(net, temp):
+    t_cw = qn._callen_welton(net.freq, temp)[:, None, None]
+    return t_cw * (np.eye(net.num_ports)[None] - net.s @ np.conj(net.s).transpose(0, 2, 1))
+
+
+def test_passive_noise():
+    """Thermal noise of passive networks (Bosma): a matched attenuator at T
+    has T (L - 1) referred to its input; noiseless networks have no noise;
+    the Callen-Welton temperature includes the zero-point fluctuations."""
+
+    f = np.array([1e9, 10e9, 100e9])
+    att = qn.attenuator(f, 3.).passive_noise(300.)
+    loss = 10 ** 0.3
+    t_cw = qn._callen_welton(f, 300.)
+    np.testing.assert_allclose(att.noise_temperature(2, 1), t_cw * (loss - 1), rtol=1e-12)
+    np.testing.assert_allclose(att.c[:, 1, 1], t_cw * (1 - 1 / loss), rtol=1e-12)
+    assert np.allclose(qn.attenuator(f, 3.).noise_temperature(), 0) and not qn.attenuator(f, 3.).noisy
+    assert np.allclose(qn.time_delay(f, 1e-9).passive_noise(300.).c, 0, atol=1e-12)  # lossless
+    np.testing.assert_allclose(qn._callen_welton(f, 0.), sc.h * f / (2 * sc.k), rtol=1e-14)
+    np.testing.assert_allclose(qn._callen_welton(1e3, 4.), 4., rtol=1e-9)
+    np.testing.assert_allclose(qn._callen_welton(0., 4.), 4.)
+
+
+def test_noise_connect_and_terminate():
+    """Noise through connections: cascaded matched attenuators at different
+    temperatures follow Friis; a passive network in thermal equilibrium
+    (network and loads at the same temperature) stays in equilibrium after
+    any connection, termination or renormalization (Bosma for the result);
+    the order of the reductions doesn't matter."""
+
+    f = np.array([1e9, 5e9])
+    a1 = qn.attenuator(f, 2.).passive_noise(20.)
+    a2 = qn.attenuator(f, 6.).passive_noise(300.)
+    l1, l2 = 10 ** 0.2, 10 ** 0.6
+    t1, t2 = qn._callen_welton(f, 20.), qn._callen_welton(f, 300.)
+    cascade = a1.connect(2, a2, 1)
+    np.testing.assert_allclose(cascade.noise_temperature(2, 1), t1 * (l1 - 1) + t2 * (l2 - 1) * l1, rtol=1e-12)
+    # Only one network noisy
+    half = a1.connect(2, qn.attenuator(f, 6.), 1)
+    np.testing.assert_allclose(half.noise_temperature(2, 1), t1 * (l1 - 1), rtol=1e-12)
+
+    # Equilibrium at T: Bosma for any result
+    temp = 77.
+    net = _passive_network(4).passive_noise(temp)
+    other = _passive_network(3, seed=5, z0=30.).passive_noise(temp)
+    np.testing.assert_allclose(net.c, _bosma(net, temp), atol=1e-12 * temp)
+    joined = net.connect(2, other, 1)
+    np.testing.assert_allclose(joined.c, _bosma(joined, temp), atol=1e-10 * temp)
+    ended = joined.terminate(3, 20. + 15j, temp=temp).terminate(1, np.inf, temp=temp)
+    np.testing.assert_allclose(ended.c, _bosma(ended, temp), atol=1e-10 * temp)
+    renorm = joined.renormalize([10., 75., 20. + 5j, 50., 100.])
+    np.testing.assert_allclose(renorm.c, _bosma(renorm, temp), atol=1e-10 * temp)
+    # A noiseless load on a noisy network: less noise than equilibrium
+    cold = net.terminate(1, 20., temp=0.)
+    warm = net.terminate(1, 20., temp=temp)
+    assert np.all(np.diagonal(cold.c, axis1=1, axis2=2).real < np.diagonal(warm.c, axis1=1, axis2=2).real)
+
+    # Order of the reductions
+    x = net.connect(1, other, 2).terminate(1, 30., temp=10.)  # port 1 of the result = port 2 of net
+    y = net.terminate(2, 30., temp=10.).connect(1, other, 2)
+    np.testing.assert_allclose(x.s, y.s, atol=1e-12)
+    np.testing.assert_allclose(x.c, y.c, atol=1e-10 * temp)
+
+    # Noise is carried by copy and interpolate; noiseless networks stay noiseless
+    np.testing.assert_allclose(net.copy().c, net.c)
+    assert net.interpolate(net.freq[1:3]).c.shape == (2, 4, 4)
+    assert _passive_network(3).connect(1, _passive_network(2), 1).c is None
+    assert _passive_network(3).terminate(1, 50.).c is None
+    assert _passive_network(3).terminate(1, 50., temp=4.).noisy
+
+
+def test_noise_parameters(tmp_path):
+    """Two-port noise parameters: round trip from noise parameters to the
+    noise correlation matrix and back; the noise temperature for any source
+    follows the standard formula, equals the result of terminating port 1
+    with the (noiseless) source, and is t_min at gamma_opt; a matched
+    attenuator at T has t_min = T (L - 1); Touchstone noise data."""
+
+    f = np.array([2e9, 4e9, 6e9])
+    s = np.array([[0.3 - 0.2j, 0.05 + 0.01j], [4. + 2.j, 0.4 + 0.1j]])
+    t_min, r_n, g_opt = np.array([3., 4., 6.]), np.array([5., 8., 12.]), np.array([0.3 + 0.2j, 0.4j, -0.2 + 0.1j])
+    amp = qn.amplifier(f, s, t_min, r_n, g_opt)
+    t_min2, r_n2, g_opt2 = qn.noise_parameters(amp)
+    np.testing.assert_allclose(t_min2, t_min, rtol=1e-12)
+    np.testing.assert_allclose(r_n2, r_n, rtol=1e-12)
+    np.testing.assert_allclose(g_opt2, g_opt, rtol=1e-12)
+    # c is Hermitian and positive semidefinite
+    np.testing.assert_allclose(amp.c, np.conj(amp.c).transpose(0, 2, 1), atol=1e-12)
+    assert np.all(np.linalg.eigvalsh(amp.c) > -1e-9)
+
+    for z_s in [50., 20. - 30j, 120. + 40j]:
+        g_s = (z_s - 50.) / (z_s + 50.)
+        expected = t_min + 4 * 290. * r_n / 50. * np.abs(g_s - g_opt) ** 2 / ((1 - abs(g_s) ** 2) *
+                                                                         np.abs(1 + g_opt) ** 2)
+        np.testing.assert_allclose(qn.noise_temperature_source(amp, z_s), expected, rtol=1e-12)
+        # Terminate port 1 with the noiseless source: output noise / transducer gain into a matched load
+        out = amp.terminate(1, z_s)
+        gain = np.abs(s[1, 0]) ** 2 * (1 - abs(g_s) ** 2) / np.abs(1 - s[0, 0] * g_s) ** 2
+        np.testing.assert_allclose(out.c[:, 0, 0].real / gain, expected, rtol=1e-12)
+    z_opt = 50. * (1 + g_opt) / (1 - g_opt)
+    np.testing.assert_allclose(qn.noise_temperature_source(amp, z_opt), t_min, rtol=1e-12)
+    np.testing.assert_allclose(qn.noise_temperature_source(amp, 50.), amp.noise_temperature(2, 1), rtol=1e-12)
+
+    att = qn.attenuator(f, 3.).passive_noise(290.)
+    t_att, _, g_att = qn.noise_parameters(att)
+    np.testing.assert_allclose(t_att, qn._callen_welton(f, 290.) * (10 ** 0.3 - 1), rtol=1e-12)
+    np.testing.assert_allclose(g_att, 0, atol=1e-12)
+    np.testing.assert_allclose(qn.available_gain(att, 50.), 10 ** -0.3, rtol=1e-12)
+    g_s = (10. + 20j - 50.) / (60. + 20j)  # mismatched source, reflected back through the attenuator
+    loss = 10 ** 0.3
+    np.testing.assert_allclose(qn.available_gain(att, 10. + 20j),
+                               (1 - abs(g_s) ** 2) / loss / (1 - abs(g_s) ** 2 / loss ** 2), rtol=1e-12)
+    assert np.all(qn.stability_k(att) > 1)
+    # Available gain = transducer gain for a conjugate-matched load
+    g_s = (30. - 50.) / 80.
+    g_out = s[1, 1] + s[0, 1] * s[1, 0] * g_s / (1 - s[0, 0] * g_s)
+    g_l = np.conj(g_out)
+    g_t = (np.abs(s[1, 0]) ** 2 * (1 - g_s ** 2) * (1 - np.abs(g_l) ** 2) /
+           np.abs((1 - s[0, 0] * g_s) * (1 - s[1, 1] * g_l) - s[0, 1] * s[1, 0] * g_s * g_l) ** 2)
+    np.testing.assert_allclose(qn.available_gain(amp, 30.), g_t, rtol=1e-12)
+    assert np.all(qn.stability_k(amp) > 0)
+
+    # Touchstone file with noise parameters (MA, R 50): frequency, NFmin (dB), |gopt|, angle, rn
+    lines = ["# GHZ S MA R 50"]
+    for k, fk in enumerate(f):
+        lines.append("{} {} {} {} {} {} {} {} {}".format(
+            fk / 1e9, abs(s[0, 0]), np.degrees(np.angle(s[0, 0])), abs(s[1, 0]), np.degrees(np.angle(s[1, 0])),
+            abs(s[0, 1]), np.degrees(np.angle(s[0, 1])), abs(s[1, 1]), np.degrees(np.angle(s[1, 1]))))
+    lines.append("! noise parameters")
+    for fk, tm, rn, go in zip(f[:2], t_min[:2], r_n[:2], g_opt[:2]):
+        lines.append("{} {!r} {!r} {!r} {!r}".format(fk / 1e9, 10 * np.log10(1 + tm / 290.), abs(go),
+                                                    np.degrees(np.angle(go)), rn / 50.))
+    path = tmp_path / 'amp.s2p'
+    path.write_text("\n".join(lines) + "\n")
+    data = qn.read_touchstone(str(path))
+    np.testing.assert_allclose(data.s, amp.s, rtol=1e-12)
+    np.testing.assert_allclose(data.c[:2], amp.c[:2], rtol=1e-10, atol=1e-10)
+    assert np.all(np.isnan(data.c[2]))  # outside the noise data

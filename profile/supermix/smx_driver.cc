@@ -11,14 +11,15 @@
 //
 // Input (whitespace separated):
 //
-//   mode                 "current", "balance", "smallsignal" or "mixernoise"
+//   mode                 "current", "balance", "smallsignal", "mixernoise" or
+//                        "mixerport"
 //   vn_mV rn_ohm         normalizing voltage and resistance
 //   idc_file ikk_file    I-V curve and KK transform (normalized)
 //   flo num_p npts       LO frequency, number of harmonics, bias points
 //   tol                  balance/smallsignal: Newton tolerance (normalized
 //                        voltage)
 //   fif                  smallsignal/mixernoise: IF frequency (normalized)
-//   temp_K z0_ohm        mixernoise only: physical temperature and the
+//   temp_K z0_ohm        mixernoise/mixerport: physical temperature and the
 //                        normalizing impedance of the mixer ports
 //   num_p x (vt_re vt_im zt_re zt_im)   balance/smallsignal: Thevenin
 //                                       circuit at each LO harmonic
@@ -43,6 +44,12 @@
 // ports m, n = -num_p..num_p, each as re im pairs, row by row. The last
 // column is the IF noise temperature (in K) with the RF port terminated by the
 // Thevenin terminators, which have thermal noise (Callen-Welton) at temp_K.
+//
+// In mixerport mode, the line continues with S11 (re im) and C11 (in K) of the
+// mixer's IF port with all RF sideband ports terminated by the (noisy,
+// Callen-Welton) Thevenin terminators (mixer::get_term_data(), normalized to
+// Z0): the IF output impedance of the mixer and the noise it delivers to a Z0
+// load.
 //
 // where status is 0 for success (current mode always 0) and iterations is
 // the number of Newton iterations (0 in current mode). The final line is
@@ -106,7 +113,8 @@ int main()
   int num_p, npts;
 
   cin >> mode >> vn_mV >> rn_ohm >> idc_file >> ikk_file >> flo_norm >> num_p >> npts;
-  if (!cin || (mode != "current" && mode != "balance" && mode != "smallsignal" && mode != "mixernoise")) {
+  if (!cin || (mode != "current" && mode != "balance" && mode != "smallsignal" && mode != "mixernoise" &&
+                mode != "mixerport")) {
     cerr << "smx_driver: bad input header" << endl;
     return 1;
   }
@@ -157,8 +165,8 @@ int main()
   else {  // balance, smallsignal or mixernoise
     double tol, fif_norm = 0.0, temp_K = 0.0, z0_ohm = 50.0;
     cin >> tol;
-    if (mode == "smallsignal" || mode == "mixernoise") cin >> fif_norm;
-    if (mode == "mixernoise") {
+    if (mode == "smallsignal" || mode == "mixernoise" || mode == "mixerport") cin >> fif_norm;
+    if (mode == "mixernoise" || mode == "mixerport") {
       cin >> temp_K >> z0_ohm;
       device::T = temp_K * Kelvin;
       device::Z0 = z0_ohm * Ohm;
@@ -219,6 +227,14 @@ int main()
             Complex y = Y.read(mm, nn) * Rn;
             cout << " " << y.real << " " << y.imaginary;
           }
+      }
+      if (mode == "mixerport") {
+        double t1 = now();
+        device::f = fIF;
+        const sdata & st = m.get_term_data();
+        t_total += now() - t1;
+        Complex s11 = st.S.read(1, 1);
+        cout << " " << s11.real << " " << s11.imaginary << " " << st.C.read(1, 1).real / Kelvin;
       }
       if (mode == "mixernoise") {
         double t1 = now();

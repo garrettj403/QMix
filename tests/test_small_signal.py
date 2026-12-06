@@ -462,3 +462,77 @@ def test_network_input_checks():
         network_gain(y, sideband_networks(np.eye(2), np.eye(2), np.eye(2)), sideband_impedances(1, 1, 1), 1)
     with pytest.raises(AssertionError):
         sideband_networks(np.eye(3), np.eye(2), np.eye(3))
+
+
+# The mixer in a circuit: IF chain ------------------------------------------------
+
+def test_receiver_noise_temperature():
+    """A mixer with an IF chain: a noiseless matched chain changes nothing
+    (network_noise_temperature with that IF load); a noisy attenuator in
+    the IF chain is the same as the attenuator folded into the mixer's IF
+    network at its temperature (exact, incl. the mismatch and the noise the
+    attenuator sends back into the mixer); with a cryogenic HEMT, the
+    receiver is noisier than the mixer alone. The output impedance of the
+    mixer reproduces the load current at any IF load."""
+
+    import qmix.network as qn
+    from qmix.active import hemt
+    from qmix.small_signal import _load_current, if_output, receiver_noise_temperature
+
+    rn = 14.
+    f_if_hz = F_IF * qmix.small_signal.sc.e * VGAP / qmix.small_signal.sc.h
+    cct, vj = _lo_state()
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    h = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    nets = {'if': _t_network(0.2j, -1.5j, 0.4j), 'usb': _t_network(0.3j, -0.8j, -0.2j),
+            'lsb': _t_network(-0.1j, -0.7j, 0.5j)}
+    r_if = 1.2
+    z_net = sideband_networks(nets['if'], nets['usb'], nets['lsb'])
+    z_ext = sideband_impedances(r_if, 0.7, 0.9)
+    args = (VGAP, rn, F_LO, F_IF, 1)
+
+    # Output impedance: the load current at another load
+    z_out, v2_sig, _ = if_output(y, h, z_net, z_ext, VGAP, F_LO, F_IF, 1)
+    z_other = z_ext.copy()
+    z_other[1] = 0.3 - 0.2j
+    ratio = _load_current(y, z_net, z_other, 1, 0) / _load_current(y, z_net, z_ext, 1, 0)
+    np.testing.assert_allclose(ratio, (z_out + r_if) / (z_out + z_other[1]), rtol=1e-10)
+
+    # Noiseless matched IF chain
+    through = qn.attenuator([f_if_hz], 0., r_if * rn)
+    tn, gain = receiver_noise_temperature(y, h, z_net, z_ext, *args, through, temp_ext=4.2)
+    np.testing.assert_allclose(gain, network_gain(y, z_net, z_ext, 1), rtol=1e-10)
+    np.testing.assert_allclose(tn, network_noise_temperature(y, h, z_net, z_ext, VGAP, F_LO, F_IF, 1, temp_ext=4.2),
+                               rtol=1e-10)
+
+    # Attenuator at 300 K in the IF chain = folded into the IF network
+    att = qn.attenuator([f_if_hz], 3., r_if * rn).passive_noise(300.)
+    tn_att, gain_att = receiver_noise_temperature(y, h, z_net, z_ext, *args, att, temp_ext=4.2)
+    z_ohm = nets['if'] * rn
+    s_if = (z_ohm - 50 * np.eye(2)) @ np.linalg.inv(z_ohm + 50 * np.eye(2))
+    folded = qn.Network([f_if_hz], s_if, 50.).connect(2, qn.attenuator([f_if_hz], 3., r_if * rn), 1)
+    sq = np.diag(np.sqrt(folded.z0[0].real))  # real references: Z = sqrt(R) (1 + S) (1 - S)^-1 sqrt(R)
+    z_folded = sq @ (np.eye(2) + folded.s[0]) @ np.linalg.inv(np.eye(2) - folded.s[0]) @ sq / rn
+    z_net_f = sideband_networks(z_folded, nets['usb'], nets['lsb'])
+    temps = np.array([0., 300., 0.])  # the other sidebands' networks are lossless
+    np.testing.assert_allclose(gain_att, network_gain(y, z_net_f, z_ext, 1), rtol=1e-9)
+    np.testing.assert_allclose(tn_att, network_noise_temperature(y, h, z_net_f, z_ext, VGAP, F_LO, F_IF, 1,
+                                                                 temp=temps, temp_ext=4.2), rtol=1e-9)
+    assert np.all(tn_att > tn)
+
+    # One junction terminated directly by its sideband impedances (z_net=None)
+    zt = sideband_impedances(r_if, 0.4 - 0.3j, 0.6 + 0.2j)
+    v_noise = embedding_noise(zt, 4.2, F_LO, F_IF, VGAP)
+    tn_1, gain_1 = receiver_noise_temperature(y, h, None, zt, *args, through, temp_ext=4.2)
+    np.testing.assert_allclose(gain_1, conversion_gain(y, zt, 1), rtol=1e-10)
+    np.testing.assert_allclose(tn_1, noise_temperature(y, h, zt, VGAP, 1, v_noise=v_noise), rtol=1e-10)
+    with pytest.raises(AssertionError):
+        if_output(y, h, None, zt, VGAP, F_LO, F_IF, 1, temp=4.2)
+
+    # Cryogenic HEMT
+    amp = hemt('fhx13x', np.array([f_if_hz * 0.9, f_if_hz * 1.1]), temp=4.)
+    tn_amp, gain_amp = receiver_noise_temperature(y, h, z_net, z_ext, *args, amp, temp_ext=4.2)
+    ok = np.isfinite(tn_amp) & (gain_amp > 0)
+    assert ok.sum() > len(VBIAS) // 2
+    with pytest.raises(AssertionError):
+        receiver_noise_temperature(y, h, z_net, z_ext, *args, qn.tee([f_if_hz]))

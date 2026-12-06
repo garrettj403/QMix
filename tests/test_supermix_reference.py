@@ -288,8 +288,10 @@ def test_noise(case, monkeypatch):
     embedding impedances: the IF output noise including the embedding
     noise."""
 
+    import qmix.network
     import qmix.small_signal as ss
     monkeypatch.setattr(ss, 'sc', SUPERMIX_CONSTANTS)
+    monkeypatch.setattr(qmix.network, 'sc', SUPERMIX_CONSTANTS)  # Callen-Welton temperature
 
     num_p = int(_get(case, 'num_p'))
     cct = _circuit(case, num_p)
@@ -464,3 +466,109 @@ def test_passive_element(case, monkeypatch):
     else:
         np.testing.assert_allclose(out.z0, z0, rtol=0, atol=1e-12)
         np.testing.assert_allclose(out.s, ref, rtol=0, atol=1e-13)
+
+
+# Noise in networks: passive elements at different temperatures, transistors ---
+
+def qmix_noise_network(job, z0, params, freq):
+    """QMix's version of a SuperMix circuit with noise (the cases of
+    profile/supermix/compare_noise_networks.py, which imports this
+    function): returns the Network (with ``c``)."""
+
+    import qmix.active as qa
+    import qmix.network as qn
+
+    p = [float(x) for x in params]
+    if job == 'chain':
+        t1, db, t2, zc, theta, f_ref, loss, t3, r = p
+        att = qn.attenuator(freq, db, z0).passive_noise(t1)
+        line = qn.ideal_line(freq, zc, theta, f_ref, loss, z0=z0).passive_noise(t2)
+        shunt = qn.resistor(freq, r, shunt=True, z0=z0).passive_noise(t3)
+        return att.connect(2, line, 1).connect(2, shunt, 1)
+    if job == 'tee':
+        t1, db1, t2, db2, t3, z_re, z_im = p
+        a1 = qn.attenuator(freq, db1, z0).passive_noise(t1)
+        a2 = qn.attenuator(freq, db2, z0).passive_noise(t2)
+        net = a1.connect(2, qn.tee(freq, z0, 3), 1).connect(2, a2, 1)  # ports: a1.1, tee.3, a2.2
+        return net.terminate(2, z_re + 1j * z_im, temp=t3)
+    if job.startswith('hemt_'):
+        temp, bond = p
+        return qa.hemt(job[5:], freq, temp, bond_wires=bool(bond), z0=z0)
+    raise ValueError(job)
+
+
+NOISE_NETWORKS = np.load(os.path.join(os.path.dirname(__file__), 'supermix-data', 'supermix_noise.npz'))
+NOISE_NETWORK_CASES = [str(name) for name in NOISE_NETWORKS['names']]
+
+
+@pytest.mark.parametrize('case', NOISE_NETWORK_CASES,
+                         ids=['{}-{}'.format(c, NOISE_NETWORKS[c + '_job']) for c in NOISE_NETWORK_CASES])
+def test_noise_network(case, monkeypatch):
+    """S-parameters and noise correlation matrices of circuits with noise
+    (passive elements at different temperatures, connected and terminated;
+    SuperMix's HEMTs) vs SuperMix (``profile/supermix/compare_noise_networks.py``),
+    with SuperMix's physical constants."""
+
+    import qmix.network
+
+    monkeypatch.setattr(qmix.network, 'sc', SimpleNamespace(e=1.60217733e-19, k=1.380658e-23, h=6.6260755e-34,
+                                                            mu_0=4e-7 * np.pi, c=299792458.))
+    job = str(NOISE_NETWORKS[case + '_job'])
+    z0, params, freq = float(NOISE_NETWORKS[case + '_z0']), NOISE_NETWORKS[case + '_params'], \
+        NOISE_NETWORKS[case + '_freq']
+    net = qmix_noise_network(job, z0, params, freq)
+    np.testing.assert_allclose(net.s, NOISE_NETWORKS[case + '_s'], rtol=0, atol=1e-12)
+    c_ref = NOISE_NETWORKS[case + '_c']
+    np.testing.assert_allclose(net.c, c_ref, rtol=0, atol=1e-12 * np.abs(c_ref).max())
+
+
+def qmix_mixer_port(vj_lo, vb, f_lo, f_if, zt_lo, temp, z0, vgap, resp=None):
+    """QMix's version of SuperMix's mixer IF port with the RF sidebands
+    terminated by the LO embedding impedances (``mixer::get_term_data()``;
+    the cases of profile/supermix/compare_noise_networks.py): S11 at the
+    reference z0 (normalized) and the noise delivered to a z0 load, in [K]."""
+
+    import qmix.small_signal as ss
+    from qmix.circuit import EmbeddingCircuit
+    from qmix.qtcurrent import suggest_num_b
+
+    resp = RESP if resp is None else resp
+    num_p = len(zt_lo)
+    cct = EmbeddingCircuit(1, num_p, vb_min=vb[0], vb_max=vb[-1], vb_npts=len(vb))
+    cct.vb = np.array(vb, dtype=float)
+    cct.freq[1] = f_lo
+    vj = cct.initialize_vj()
+    vj[1, 1:] = vj_lo[1:]
+    num_b = suggest_num_b(vj, cct, tol=1e-15, max_b=60)[0]
+    y = ss.admittance_matrix(vj, cct, resp, f_if, num_b=num_b)
+    h = ss.noise_matrix(vj, cct, resp, f_if, temp, vgap=vgap, num_b=num_b)
+    zt = ss.sideband_impedances(z0, list(zt_lo), list(zt_lo))
+    # m_in = 0: no termination excluded but the IF load (SuperMix includes them all)
+    z_out, _, v2_noise = ss.if_output(y, h, None, zt, vgap, f_lo, f_if, 0, temp_ext=temp)
+    s11 = (z_out - z0) / (z_out + z0)
+    c11 = v2_noise * z0 / np.abs(z_out + z0) ** 2
+    return s11, c11
+
+
+MIXER_PORT_CASES = [str(name) for name in NOISE_NETWORKS['mixer_names']] if 'mixer_names' in NOISE_NETWORKS else []
+
+
+@pytest.mark.parametrize('case', MIXER_PORT_CASES)
+def test_mixer_port(case, monkeypatch):
+    """The mixer's IF output port with the RF sidebands terminated by the
+    (noisy) LO embedding impedances: its reflection coefficient (output
+    impedance) and output noise vs SuperMix's ``mixer::get_term_data()``,
+    with SuperMix's LO state and physical constants. This is the source that
+    ``receiver_noise_temperature`` connects to the IF chain."""
+
+    import qmix.network
+    import qmix.small_signal as ss
+    monkeypatch.setattr(ss, 'sc', SUPERMIX_CONSTANTS)
+    monkeypatch.setattr(qmix.network, 'sc', SUPERMIX_CONSTANTS)
+
+    d = {k[len(case) + 1:]: NOISE_NETWORKS[k] for k in NOISE_NETWORKS.files if k.startswith(case + '_')}
+    s11, c11 = qmix_mixer_port(d['vj_lo'], d['vb'], float(d['flo']), float(d['fif']), d['zt_lo'], float(d['temp']),
+                               float(d['z0']), float(d['vgap']))
+    np.testing.assert_allclose(s11, d['s11'], rtol=0, atol=1e-9)
+    # (SuperMix's volt-to-frequency constant limits the embedding noise to ~1e-9, as in test_noise)
+    np.testing.assert_allclose(c11, d['c11'], rtol=1e-7)

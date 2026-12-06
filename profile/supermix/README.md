@@ -72,6 +72,7 @@ python compare.py --plot                             # also save plots to work/
 
 ./build.sh smx_lines.cc && python compare_lines.py   # films and microstrip
 ./build.sh smx_elements.cc && python compare_elements.py   # passive elements
+./build.sh smx_noise.cc && python compare_noise_networks.py  # noise in networks, HEMTs, mixer IF port
 ```
 
 SuperMix's own tests can be run against their stored outputs (e.g.,
@@ -94,6 +95,20 @@ I-V curve, order 50):
 | balance, 1 harmonic | 4.5e-07 | 1.0e-08 | 1.0e-12 |
 | balance, 3 harmonics | 1.0e-06 | 3.7e-07 | 2.0e-10 |
 
+- `smx_noise.cc` and `compare_noise_networks.py`: noise in networks. Circuits
+  of passive elements at different temperatures (`attenuator`, lossy `trline`,
+  shunt `resistor`, `branch`, a `zterm` termination), connected and
+  terminated, and SuperMix's HEMTs (`hemt.h`: fhx13x, fhr02x, kukje,
+  jpltrw160/300, at 4-297 K, with and without bond wires) vs `qmix.network` /
+  `qmix.active`: S-parameters and noise wave correlation matrices (in K). The
+  script also runs `smx_driver_tight` in `mixerport` mode: the mixer's IF port
+  with the RF sidebands terminated by the noisy LO terminators
+  (`mixer::get_term_data()`), whose S11 (output impedance) and output noise
+  are compared with `qmix.small_signal.if_output`. The QMix sides are
+  `qmix_noise_network` and `qmix_mixer_port` in
+  `tests/test_supermix_reference.py`; `--save` writes
+  `tests/supermix-data/supermix_noise.npz` (`test_noise_network`,
+  `test_mixer_port`).
 - With the tight build, the tunneling currents agree to machine precision and
   the harmonic balance to QMix's stopping tolerance. The two codes use the same
   phasor and phase conventions.
@@ -148,3 +163,8 @@ I-V curve, order 50):
 - Passive elements (`compare_elements.py`, 38 cases): all S-parameters agree
   to round-off, max |QMix - SuperMix| = 1.8e-14 (de-embedding; most elements
   are ~1e-16, the waveguide, CPW and radial stub ~1e-14).
+- Noise in networks (`compare_noise_networks.py`, 16 cases): S agrees to
+  <= 1.6e-13 (HEMTs, |S21| ~5; passive circuits ~1e-15) and the noise
+  correlation matrices to <= 4e-14 relative. The mixer's IF port (3 cases):
+  S11 to ~7e-15, the output noise to ~8e-9 (SuperMix's volt-to-frequency
+  constant, as for `compare_noise.py`).

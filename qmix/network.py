@@ -61,10 +61,27 @@ Note:
     ``twin_slot_antenna``), plus ``deembed``. Two lines go beyond
     SuperMix: ``stripline_line`` (with superconducting or normal-metal
     conductors), and the conductor and dielectric losses of ``cpw_line``
-    (SuperMix's CPW is lossless). Unlike in SuperMix, elements
-    don't have their own temperatures: the thermal noise of a lossy network
-    (``qmix.small_signal``) is calculated from its impedance matrix at one
-    temperature.
+    (SuperMix's CPW is lossless).
+
+    **Noise.** A network can carry the correlation matrix of its noise waves
+    (``Network.c``, in [K], as SuperMix's ``C``; ``None`` = noiseless). Each
+    element can have its own temperature: ``passive_noise(temp)`` gives a
+    passive network its thermal noise (Bosma), and ``terminate(port, z,
+    temp=...)`` adds the noise of a load. ``connect``, ``terminate``,
+    ``renormalize`` and ``interpolate`` carry the noise through, so the noise
+    of any circuit follows, e.g., an IF chain::
+
+        isolator = circulator(freq).terminate(3, 50., temp=4.)
+        chain = isolator.connect(2, qmix.active.hemt('fhx13x', freq, 4.), 1)
+        chain.noise_temperature(2, 1)               # matched source, in [K]
+
+    Two-ports: ``noise_parameters`` (t_min, r_n, gamma_opt),
+    ``noise_temperature_source`` (for any source impedance),
+    ``available_gain``, ``stability_k``, and ``amplifier`` (a network from
+    S-parameters and noise parameters, e.g., a data sheet;
+    ``read_touchstone`` reads the noise parameters of ``.s2p`` files).
+    ``qmix.small_signal.receiver_noise_temperature`` connects a mixer to
+    such an IF chain.
 
 """
 
@@ -89,10 +106,13 @@ class Network(object):
         z0 (complex or ndarray, optional): Reference impedances, in [ohms]: a
             scalar, one value per port, or one value per frequency and port
             (``z0[k, i]``); default is 50
+        c (ndarray, optional): Noise correlation matrices of the waves leaving
+            the ports, ``c[k, i, j] = <b_i b_j^*> / k_B`` per unit bandwidth,
+            in [K] (as SuperMix's ``C``); default is None (noiseless)
 
     """
 
-    def __init__(self, freq, s, z0=50.):
+    def __init__(self, freq, s, z0=50., c=None):
 
         self.freq = np.atleast_1d(np.asarray(freq, dtype=float))
         self.s = np.asarray(s, dtype=complex)
@@ -106,6 +126,23 @@ class Network(object):
             assert z0.size == n, "Need one reference impedance per port"
             z0 = z0[None, :]
         self.z0 = np.array(np.broadcast_to(z0, (nf, n)))
+        if c is not None:
+            c = np.asarray(c, dtype=complex)
+            if c.ndim == 2:
+                c = c[None]
+            c = np.array(np.broadcast_to(c, (nf, n, n)))
+        self.c = c
+
+    @property
+    def noisy(self):
+        """True if the network has a noise correlation matrix."""
+        return self.c is not None
+
+    def _c(self):
+        """Noise correlation matrices (zeros if noiseless)."""
+        if self.c is None:
+            return np.zeros_like(self.s)
+        return self.c
 
     @property
     def num_ports(self):
@@ -118,7 +155,7 @@ class Network(object):
 
     def copy(self):
         """Copy of the network."""
-        return Network(self.freq.copy(), self.s.copy(), self.z0.copy())
+        return Network(self.freq.copy(), self.s.copy(), self.z0.copy(), None if self.c is None else self.c.copy())
 
     def interpolate(self, freq):
         """Network at other frequencies, by cubic-spline interpolation of the
@@ -137,8 +174,9 @@ class Network(object):
         _check_freq_range(self.freq, freq)
         s = _spline(self.freq, self.s, freq)
         z0 = _spline(self.freq, self.z0, freq) if np.any(self.z0 != self.z0[:1]) else self.z0[:1]
+        c = None if self.c is None else _spline(self.freq, self.c, freq)
 
-        return Network(freq, s, np.broadcast_to(z0, (freq.size, self.num_ports)))
+        return Network(freq, s, np.broadcast_to(z0, (freq.size, self.num_ports)), c)
 
     def renormalize(self, z0):
         """Network with new reference impedances.
@@ -153,17 +191,22 @@ class Network(object):
         """
 
         new = Network(self.freq, self.s, z0)
-        new.s = _renormalize(self.s, self.z0, new.z0)
+        new.s, t = _renormalize(self.s, self.z0, new.z0, return_t=True)
+        if self.c is not None:
+            new.c = t @ self.c @ np.conj(t).transpose(0, 2, 1)
 
         return new
 
-    def terminate(self, port, z_load):
+    def terminate(self, port, z_load, temp=None):
         """Network with one port terminated by a load impedance.
 
         Args:
             port (int): Port to terminate (starting from 1)
             z_load (complex or ndarray): Load impedance, in [ohms]; a scalar
                 or one value per frequency (``np.inf`` for an open circuit)
+            temp (float, optional): Physical temperature of the load, in
+                [K]; its thermal noise (Callen-Welton) is added to the noise
+                of the network. Default is None (a noiseless load).
 
         Returns:
             Network: network without this port (the other ports keep their
@@ -175,10 +218,15 @@ class Network(object):
         gamma = _reflection(np.broadcast_to(np.asarray(z_load, dtype=complex), self.freq.shape),
                             self.z0[:, k])
         conn = gamma[:, None, None]
-        s = _reduce(self.s, [k], conn)
         keep = [i for i in range(self.num_ports) if i != k]
+        if self.c is None and temp is None:
+            return Network(self.freq, _reduce(self.s, [k], conn), self.z0[:, keep])
+        src = None
+        if temp is not None:
+            src = (_callen_welton(self.freq, temp) * (1 - np.abs(gamma) ** 2))[:, None, None]
+        s, c = _reduce(self.s, [k], conn, self._c(), src)
 
-        return Network(self.freq, s, self.z0[:, keep])
+        return Network(self.freq, s, self.z0[:, keep], c)
 
     def connect(self, port, other, other_port):
         """Connect a port of this network to a port of another network.
@@ -209,6 +257,11 @@ class Network(object):
         s = np.zeros((self.freq.size, n1 + n2, n1 + n2), dtype=complex)
         s[:, :n1, :n1] = self.s
         s[:, n1:, n1:] = other.s
+        noisy = self.c is not None or other.c is not None
+        if noisy:
+            c = np.zeros_like(s)
+            c[:, :n1, :n1] = self._c()
+            c[:, n1:, n1:] = other._c()
         z0 = np.concatenate((self.z0, other.z0), axis=1)
         # (where a reference is not a valid power-wave reference, e.g., a waveguide port below cutoff with an
         # imaginary port impedance, the waves are connected directly, i.e., the references are assumed equal)
@@ -217,15 +270,63 @@ class Network(object):
         z0_new = z0.copy()
         z0_new[:, k] = np.where(valid, z_conn, z0[:, k])
         z0_new[:, m] = np.where(valid, z_conn, z0[:, m])
-        s = _renormalize(s, z0, z0_new)
+        s, t = _renormalize(s, z0, z0_new, return_t=True)
 
         # Connection: the wave leaving one port enters the other
         conn = np.zeros((self.freq.size, 2, 2), dtype=complex)
         conn[:, 0, 1] = conn[:, 1, 0] = 1.
-        s = _reduce(s, [k, m], conn)
         keep = [i for i in range(n1 + n2) if i not in (k, m)]
+        if not noisy:
+            return Network(self.freq, _reduce(s, [k, m], conn), z0[:, keep])
+        c = t @ c @ np.conj(t).transpose(0, 2, 1)
+        s, c = _reduce(s, [k, m], conn, c)
 
-        return Network(self.freq, s, z0[:, keep])
+        return Network(self.freq, s, z0[:, keep], c)
+
+    def passive_noise(self, temp):
+        """Network with the thermal noise of a passive network at a
+        physical temperature (Bosma's theorem, as SuperMix's
+        ``passive_noise``): ``c = T_cw (1 - S S^dagger)``, with the
+        Callen-Welton temperature ``T_cw = (h f / 2 k) coth(h f / 2 k T)``.
+
+        Every element of a circuit can have its own temperature this way,
+        e.g., ``attenuator(freq, 3.).passive_noise(300.)``; the noise is then
+        carried through ``connect`` and ``terminate``. A lossless network
+        has no noise.
+
+        Args:
+            temp (float): Physical temperature, in [K]
+
+        Returns:
+            Network: copy of the network with its noise correlation matrix
+
+        """
+
+        assert temp >= 0, "The temperature must not be negative"
+        eye = np.eye(self.num_ports)[None]
+        c = _callen_welton(self.freq, temp)[:, None, None] * (eye - self.s @ np.conj(self.s).transpose(0, 2, 1))
+
+        return Network(self.freq, self.s, self.z0, c)
+
+    def noise_temperature(self, out_port=2, in_port=1):
+        """Noise temperature referred to an input port, with all ports
+        matched (terminated by their reference impedances, noiseless): the
+        noise power leaving ``out_port`` over the power gain from
+        ``in_port`` (as SuperMix's ``tn``), ``c[out, out] / |S_out,in|^2``.
+
+        Args:
+            out_port (int, optional): Output port, default is 2
+            in_port (int, optional): Input port, default is 1
+
+        Returns:
+            ndarray: Noise temperature at each frequency, in [K]
+
+        """
+
+        o = _port_index(out_port, self.num_ports)
+        i = _port_index(in_port, self.num_ports)
+
+        return self._c()[:, o, o].real / np.abs(self.s[:, o, i]) ** 2
 
     def impedance(self, port=1, terminations=None):
         """Impedance seen looking into one port, with the other ports
@@ -1862,6 +1963,159 @@ def _microstrip_permittivity(freq, width, height, thickness, eps_r, tan_d, eps_u
     return eps_eff * eps_up, tan_eff
 
 
+# Two-port noise parameters ----------------------------------------------------
+
+T0_NOISE = 290.
+"""Standard noise temperature (for the noise resistance and noise figures), in [K]."""
+
+
+def noise_parameters(net):
+    """Noise parameters of a two-port network (e.g., an amplifier): the
+    minimum noise temperature ``t_min``, the noise resistance ``r_n`` and
+    the optimum source reflection coefficient ``gamma_opt`` (with respect to
+    the reference impedance of port 1), so that the noise temperature with a
+    source of reflection coefficient ``gamma_s`` is::
+
+        T = t_min + 4 T0 r_n / z0 |gamma_s - gamma_opt|^2 / ((1 - |gamma_s|^2) |1 + gamma_opt|^2)
+
+    with ``T0 = 290 K`` (see ``noise_temperature_source``). Calculated from
+    the S-parameters and the noise correlation matrix of the network, as
+    SuperMix's ``ampdata``.
+
+    Args:
+        net (Network): Two-port network with noise (``net.c``), with a real
+            reference impedance at port 1
+
+    Returns:
+        tuple: ``t_min`` in [K], ``r_n`` in [ohms] and ``gamma_opt``, one
+        value per frequency
+
+    """
+
+    p, x, q = _noise_quadratic(net)
+    z0 = net.z0[:, 0].real
+    u = 0.5 * ((q + p) + np.sqrt(np.maximum((q + p) ** 2 - 4 * np.abs(x) ** 2, 0)))
+    gamma_opt = -x / u
+    t_min = u - p
+    r_n = u * z0 * np.abs(1 + gamma_opt) ** 2 / (4 * T0_NOISE)
+
+    return t_min, r_n, gamma_opt
+
+
+def noise_temperature_source(net, z_source):
+    """Noise temperature of a two-port network (e.g., an amplifier) for a
+    given source impedance at port 1 (the output load doesn't matter).
+
+    Args:
+        net (Network): Two-port network with noise (``net.c``)
+        z_source (complex or ndarray): Source impedance, in [ohms] (scalar
+            or one value per frequency)
+
+    Returns:
+        ndarray: Noise temperature at each frequency, in [K]
+
+    """
+
+    p, x, q = _noise_quadratic(net)
+    g_s = _reflection(np.broadcast_to(np.asarray(z_source, dtype=complex), net.freq.shape), net.z0[:, 0])
+    return (q + 2 * (np.conj(g_s) * x).real + p * np.abs(g_s) ** 2) / (1 - np.abs(g_s) ** 2)
+
+
+def _noise_quadratic(net):
+    """Coefficients of the noise temperature of a two-port as a function of
+    the source reflection coefficient g: the output noise is
+    ``|S21 / (1 - g S11)|^2 w^dagger C w`` with
+    ``w = conj([g, (1 - g S11) / S21]) = g^* p + q``, so
+    ``T (1 - |g|^2) = w^dagger C w = Q + 2 Re(g^* X) + P |g|^2``."""
+
+    assert net.num_ports == 2, "Need a two-port network"
+    assert np.allclose(net.z0[:, 0].imag, 0), "Need a real reference impedance at port 1"
+    s11, s21 = net.s[:, 0, 0], net.s[:, 1, 0]
+    c = net._c()
+    vp = np.stack((np.ones_like(s11), -np.conj(s11 / s21)), axis=1)   # p
+    vq = np.stack((np.zeros_like(s11), np.conj(1 / s21)), axis=1)     # q
+    p = np.einsum('ki,kij,kj->k', np.conj(vp), c, vp).real
+    q = np.einsum('ki,kij,kj->k', np.conj(vq), c, vq).real
+    x = np.einsum('ki,kij,kj->k', np.conj(vq), c, vp)
+    return p, x, q
+
+
+def amplifier(freq, s, t_min, r_n, gamma_opt, z0=50.):
+    """Two-port network (e.g., an amplifier from its data sheet) from its
+    S-parameters and noise parameters (see ``noise_parameters``).
+
+    Args:
+        freq (ndarray): Frequencies, in [Hz]
+        s (ndarray): S-parameters, shape (2, 2) or one matrix per frequency
+        t_min (float or ndarray): Minimum noise temperature, in [K]
+        r_n (float or ndarray): Noise resistance, in [ohms]
+        gamma_opt (complex or ndarray): Optimum source reflection
+            coefficient (with respect to ``z0``)
+        z0 (float, optional): Reference impedance (real), in [ohms], default
+            is 50
+
+    Returns:
+        Network: two-port network with its noise correlation matrix
+
+    """
+
+    freq, z0 = _element_inputs(freq, z0)
+    s = np.array(np.broadcast_to(np.asarray(s, dtype=complex), (freq.size, 2, 2)))
+    t_min = np.broadcast_to(np.asarray(t_min, dtype=float), freq.shape)
+    gamma_opt = np.broadcast_to(np.asarray(gamma_opt, dtype=complex), freq.shape)
+    u = 4 * T0_NOISE * np.asarray(r_n, dtype=float) / (z0 * np.abs(1 + gamma_opt) ** 2)
+    p, x, q = u - t_min, -u * gamma_opt, t_min + u * np.abs(gamma_opt) ** 2
+    m = np.empty((freq.size, 2, 2), dtype=complex)
+    m[:, 0, 0], m[:, 0, 1], m[:, 1, 0], m[:, 1, 1] = p, np.conj(x), x, q
+    # W^dagger C W = M, W = [p q] (columns)
+    s11, s21 = s[:, 0, 0], s[:, 1, 0]
+    w = np.zeros((freq.size, 2, 2), dtype=complex)
+    w[:, 0, 0], w[:, 1, 0], w[:, 1, 1] = 1., -np.conj(s11 / s21), np.conj(1 / s21)
+    w_inv = np.linalg.inv(w)
+    c = np.conj(w_inv).transpose(0, 2, 1) @ m @ w_inv
+
+    return Network(freq, s, z0, c)
+
+
+def available_gain(net, z_source):
+    """Available power gain of a two-port network from a source impedance at
+    port 1 (the ratio of the power available at port 2 to the power
+    available from the source).
+
+    Args:
+        net (Network): Two-port network
+        z_source (complex or ndarray): Source impedance, in [ohms]
+
+    Returns:
+        ndarray: Available gain at each frequency
+
+    """
+
+    assert net.num_ports == 2, "Need a two-port network"
+    g_s = _reflection(np.broadcast_to(np.asarray(z_source, dtype=complex), net.freq.shape), net.z0[:, 0])
+    s11, s12, s21, s22 = net.s[:, 0, 0], net.s[:, 0, 1], net.s[:, 1, 0], net.s[:, 1, 1]
+    g_out = s22 + s12 * s21 * g_s / (1 - s11 * g_s)
+    return np.abs(s21) ** 2 * (1 - np.abs(g_s) ** 2) / (np.abs(1 - s11 * g_s) ** 2 * (1 - np.abs(g_out) ** 2))
+
+
+def stability_k(net):
+    """Rollett stability factor of a two-port network; ``k > 1`` and
+    ``|det S| < 1`` for unconditional stability.
+
+    Args:
+        net (Network): Two-port network
+
+    Returns:
+        ndarray: k at each frequency
+
+    """
+
+    assert net.num_ports == 2, "Need a two-port network"
+    s11, s12, s21, s22 = net.s[:, 0, 0], net.s[:, 0, 1], net.s[:, 1, 0], net.s[:, 1, 1]
+    delta = s11 * s22 - s12 * s21
+    return (1 - np.abs(s11) ** 2 - np.abs(s22) ** 2 + np.abs(delta) ** 2) / (2 * np.abs(s12 * s21))
+
+
 # Touchstone files ------------------------------------------------------------
 
 def read_touchstone(filename, num_ports=None):
@@ -1872,6 +2126,14 @@ def read_touchstone(filename, num_ports=None):
     line has no ``R`` and the file has one ``! Port Impedance`` comment per
     frequency (as written by HFSS for files that are not renormalized), these
     port impedances are used as the reference impedances.
+
+    Two-port files may end with noise parameters (frequency, minimum noise
+    figure in dB, magnitude and angle of the optimum source reflection
+    coefficient, and the noise resistance normalized to the reference
+    impedance; the block starts where the frequency stops increasing). These
+    give the noise correlation matrix of the network (see ``amplifier``),
+    interpolated linearly to the frequencies of the S-parameters; outside
+    the frequency range of the noise data, the noise is NaN.
 
     Args:
         filename (str): File name; the extension (``.sNp``) gives the number
@@ -1925,6 +2187,15 @@ def read_touchstone(filename, num_ports=None):
             values.extend(float(x) for x in data.split())
 
     per_freq = 1 + 2 * n * n
+    noise = None
+    if n == 2:  # noise parameters after the S-parameters: the frequency stops increasing
+        k = per_freq
+        while k + per_freq <= len(values) and values[k] > values[k - per_freq]:
+            k += per_freq
+        if k < len(values):
+            noise, values = values[k:], values[:k]
+            assert len(noise) % 5 == 0, "Unexpected number of noise parameters"
+            noise = np.array(noise).reshape(-1, 5)
     assert len(values) % per_freq == 0, "Unexpected number of values for a {}-port network".format(n)
     data = np.array(values).reshape(-1, per_freq)
     freq = data[:, 0] * _FREQ_UNITS[unit]
@@ -1944,7 +2215,21 @@ def read_touchstone(filename, num_ports=None):
     else:
         z0 = 50. if r_ref is None else r_ref
 
-    return Network(freq, s, z0)
+    if noise is None:
+        return Network(freq, s, z0)
+
+    # Noise parameters, interpolated to the frequencies of the S-parameters
+    r0 = 50. if r_ref is None else r_ref
+    f_n = noise[:, 0] * _FREQ_UNITS[unit]
+    inside = (freq >= f_n.min()) & (freq <= f_n.max())
+    t_min = T0_NOISE * (10 ** (np.interp(freq, f_n, noise[:, 1]) / 10) - 1)
+    g_n = noise[:, 2] * np.exp(1j * np.deg2rad(noise[:, 3]))
+    gamma_opt = np.interp(freq, f_n, g_n.real) + 1j * np.interp(freq, f_n, g_n.imag)
+    r_n = np.interp(freq, f_n, noise[:, 4]) * r0
+    net = amplifier(freq, s, t_min, r_n, gamma_opt, r0)
+    net.c[~inside] = np.nan
+
+    return net
 
 
 # Helper functions ------------------------------------------------------------
@@ -1977,12 +2262,17 @@ def _reflection(z_load, z_ref):
     return np.where(np.isinf(z_load), 1., gamma)
 
 
-def _reduce(s, internal, conn):
+def _reduce(s, internal, conn, c=None, c_src=None):
     """Eliminate the internal ports of a network.
 
-    The waves entering the internal ports are ``a_c = conn b_c`` (``conn``:
-    connection matrix, per frequency); the result is the S-matrix of the
-    remaining ports: ``S_ee + S_ec (1 - conn S_cc)^-1 conn S_ce``.
+    The waves entering the internal ports are ``a_c = conn b_c + a_n``
+    (``conn``: connection matrix, per frequency; ``a_n``: noise waves of the
+    terminations, with correlation matrix ``c_src``); the result is the
+    S-matrix of the remaining ports: ``S_ee + S_ec (1 - conn S_cc)^-1 conn
+    S_ce``. With the noise correlation matrix ``c`` of the network (waves
+    ``b = S a + b_n``), the noise waves of the remaining ports are
+    ``b_n,e + S_ec M (conn b_n,c + a_n)``, ``M = (1 - conn S_cc)^-1``, and
+    the function returns ``(s, c)``.
 
     """
 
@@ -1994,15 +2284,30 @@ def _reduce(s, internal, conn):
     s_cc = s[:, internal][:, :, internal]
     eye = np.eye(len(internal))[None]
 
-    return s_ee + s_ec @ np.linalg.solve(eye - conn @ s_cc, conn @ s_ce)
+    if c is None:
+        return s_ee + s_ec @ np.linalg.solve(eye - conn @ s_cc, conn @ s_ce)
+
+    # Noise: b_e = b_n,e + G (conn b_n,c + a_n), G = S_ec M
+    g = np.linalg.solve((eye - conn @ s_cc).transpose(0, 2, 1), s_ec.transpose(0, 2, 1)).transpose(0, 2, 1)
+    s_red = s_ee + g @ conn @ s_ce
+    a = np.concatenate((np.broadcast_to(np.eye(len(ext))[None], s_ee.shape), g @ conn), axis=2)
+    order = ext + list(internal)
+    c_ord = c[:, order][:, :, order]
+    c_red = a @ c_ord @ np.conj(a).transpose(0, 2, 1)
+    if c_src is not None:
+        c_red = c_red + g @ c_src @ np.conj(g).transpose(0, 2, 1)
+
+    return s_red, c_red
 
 
-def _renormalize(s, z_old, z_new):
+def _renormalize(s, z_old, z_new, return_t=False):
     """Change the reference impedances (power waves).
 
     Each port's new waves are linear combinations of its old waves,
     ``a' = alpha a + beta b`` and ``b' = gamma a + delta b``, so
-    ``S' = (gamma + delta S) (alpha + beta S)^-1``.
+    ``S' = (gamma + delta S) (alpha + beta S)^-1``. Noise waves
+    (``b = S a + b_n``) become ``b_n' = (delta - S' beta) b_n``; with
+    ``return_t``, the function also returns ``T = delta - S' beta``.
 
     """
 
@@ -2021,5 +2326,24 @@ def _renormalize(s, z_old, z_new):
 
     num = gamma[:, :, None] * np.eye(s.shape[1])[None] + delta[:, :, None] * s
     den = alpha[:, :, None] * np.eye(s.shape[1])[None] + beta[:, :, None] * s
+    s_new = np.linalg.solve(den.transpose(0, 2, 1), num.transpose(0, 2, 1)).transpose(0, 2, 1)
+    if not return_t:
+        return s_new
 
-    return np.linalg.solve(den.transpose(0, 2, 1), num.transpose(0, 2, 1)).transpose(0, 2, 1)
+    # Noise waves: b' = S' a' + (delta - S' beta) b_n
+    t = delta[:, :, None] * np.eye(s.shape[1])[None] - s_new * beta[:, None, :]
+
+    return s_new, t
+
+
+def _callen_welton(freq, temp):
+    """Callen-Welton temperature (h f / 2 k) coth(h f / 2 k T), in [K], at
+    frequency freq [Hz] (T at f = 0, h f / 2 k at T = 0)."""
+
+    freq = np.asarray(freq, dtype=float)
+    temp = np.asarray(temp, dtype=float)
+    x = sc.h * freq / (2 * sc.k)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        t_cw = np.where(temp > 0, x / np.tanh(x / np.maximum(temp, 1e-300)), x)  # T -> 0: h f / 2 k
+
+    return np.where(freq == 0, temp, t_cw)
