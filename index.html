@@ -45,15 +45,19 @@
               <ul>
 <li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.html">3. Package API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="theory.html">4. Theory</a></li>
-<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">5. Example #1: Creating a simple 1 tone simulation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">6. Example #2: Simulating an SIS mixer</a></li>
-<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">7. Example #3: Analyzing experimental data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">8. Example #4: Embedding impedance from HFSS</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">9. Example #5: Power saturation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">10. Example #6: Multiple junctions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">11. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
 </ul>
 
         </div>
@@ -84,6 +88,15 @@
 <h1>QMix: Quantum Mixing Software<a class="headerlink" href="#qmix-quantum-mixing-software" title="Link to this heading"></a></h1>
 <p>QMix is a software package for simulating the quasiparticle tunneling currents in Superconductor/Insulator/Superconductor (SIS) junctions. In radio astronomy, these junctions are used for heterodyne mixing at millimeter and submillimeter wavelengths. QMix can be used to simulate and optimize the performance of SIS mixers, and analyze their experimental results.</p>
 <p>In order to calculate the quasiparticle tunneling currents, QMix uses <em>multi-tone spectral domain analysis</em> (see <a class="reference internal" href="references.html#references"><span class="std std-ref">References</span></a>). Among other applications, this makes QMix ideal for simulating power saturation, higher-order harmonics, sub-harmonic pumping and frequency multiplication.</p>
+<p>QMix also includes:</p>
+<ul class="simple">
+<li><p>the <strong>small-signal (Tucker) analysis</strong> of SIS mixers: conversion gain, shot noise and noise temperature at any IF frequency;</p></li>
+<li><p>circuits with <strong>several junctions</strong> (twin-junction mixers, series arrays with DC bias networks), with different areas, gap voltages and I-V curves;</p></li>
+<li><p><strong>embedding circuits</strong> from S-parameters (e.g., HFSS) and circuit elements, including <strong>superconducting transmission lines</strong> (Mattis-Bardeen films, microstrip, coplanar waveguide, stripline);</p></li>
+<li><p><strong>noise in any circuit</strong>, with every element at its own temperature, amplifiers and transistor (HEMT) models, and the receiver noise of a mixer with its IF chain;</p></li>
+<li><p>the <strong>analysis of experimental data</strong>: recovering the embedding circuit from measured I-V curves, and comparing the measured gain and noise with simulations.</p></li>
+</ul>
+<p>See <a class="reference internal" href="capabilities.html#capabilities-and-limitations"><span class="std std-ref">Capabilities and Limitations</span></a> for a summary, and the Theory section for how QMix works. Many of the results are checked against SuperMix, an independent C++ library for SIS mixers.</p>
 <p><strong>Repository:</strong> <a class="reference external" href="https://github.com/garrettj403/QMix/">https://github.com/garrettj403/QMix/</a></p>
 </section>
 <section id="contents">
@@ -101,28 +114,55 @@
 <li class="toctree-l2"><a class="reference internal" href="capabilities.html#qmix-vs-supermix">2.3. QMix vs SuperMix</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.html">3. Package API</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#subpackages">3.1. Subpackages</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="qmix.exp.html">3.1.1. qmix.exp package</a></li>
-<li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html">3.1.2. qmix.mathfn package</a></li>
-<li class="toctree-l3"><a class="reference internal" href="qmix.misc.html">3.1.3. qmix.misc package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#normalization">3.1. Normalization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#phasors-and-signs">3.2. Phasors and signs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#noise">3.3. Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#networks">3.4. Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#arrays">3.5. Arrays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conventions.html#frequencies">3.6. Frequencies</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#submodules">3.2. Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.circuit">3.3. qmix.circuit module</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#subpackages">4.1. Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.exp.html">4.1.1. qmix.exp package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html">4.1.2. qmix.mathfn package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.misc.html">4.1.3. qmix.misc package</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#submodules">4.2. Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.active">4.3. qmix.active module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.active.HEMT_MODELS"><code class="docutils literal notranslate"><span class="pre">HEMT_MODELS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.active.fet"><code class="docutils literal notranslate"><span class="pre">fet()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.active.hemt"><code class="docutils literal notranslate"><span class="pre">hemt()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.active.transconductance"><code class="docutils literal notranslate"><span class="pre">transconductance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.circuit">4.4. qmix.circuit module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.circuit.EmbeddingCircuit"><code class="docutils literal notranslate"><span class="pre">EmbeddingCircuit</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.circuit.MultiJunctionCircuit"><code class="docutils literal notranslate"><span class="pre">MultiJunctionCircuit</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.circuit.read_circuit"><code class="docutils literal notranslate"><span class="pre">read_circuit()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.harmonic_balance">3.4. qmix.harmonic_balance module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.dsm">4.5. qmix.dsm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.dsm.calculate_qtc"><code class="docutils literal notranslate"><span class="pre">calculate_qtc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.dsm.calculate_z_term"><code class="docutils literal notranslate"><span class="pre">calculate_z_term()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.dsm.initialize_cct"><code class="docutils literal notranslate"><span class="pre">initialize_cct()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.dsm.solve_dsj"><code class="docutils literal notranslate"><span class="pre">solve_dsj()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.dsm.solve_dsj_sweep"><code class="docutils literal notranslate"><span class="pre">solve_dsj_sweep()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.harmonic_balance">4.6. qmix.harmonic_balance module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.harmonic_balance.check_hb_error"><code class="docutils literal notranslate"><span class="pre">check_hb_error()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.harmonic_balance.harmonic_balance"><code class="docutils literal notranslate"><span class="pre">harmonic_balance()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.network">3.5. qmix.network module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.network">4.7. qmix.network module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.Network"><code class="docutils literal notranslate"><span class="pre">Network</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.T0_NOISE"><code class="docutils literal notranslate"><span class="pre">T0_NOISE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.amplifier"><code class="docutils literal notranslate"><span class="pre">amplifier()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.attenuator"><code class="docutils literal notranslate"><span class="pre">attenuator()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.available_gain"><code class="docutils literal notranslate"><span class="pre">available_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.capacitor"><code class="docutils literal notranslate"><span class="pre">capacitor()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.circulator"><code class="docutils literal notranslate"><span class="pre">circulator()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.cpw"><code class="docutils literal notranslate"><span class="pre">cpw()</span></code></a></li>
@@ -137,6 +177,8 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.load"><code class="docutils literal notranslate"><span class="pre">load()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.microstrip"><code class="docutils literal notranslate"><span class="pre">microstrip()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.microstrip_line"><code class="docutils literal notranslate"><span class="pre">microstrip_line()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.noise_parameters"><code class="docutils literal notranslate"><span class="pre">noise_parameters()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.noise_temperature_source"><code class="docutils literal notranslate"><span class="pre">noise_temperature_source()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.parallel_rlc"><code class="docutils literal notranslate"><span class="pre">parallel_rlc()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.power_divider"><code class="docutils literal notranslate"><span class="pre">power_divider()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.radial_stub"><code class="docutils literal notranslate"><span class="pre">radial_stub()</span></code></a></li>
@@ -150,6 +192,9 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.set_thevenin"><code class="docutils literal notranslate"><span class="pre">set_thevenin()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.shunt_impedance"><code class="docutils literal notranslate"><span class="pre">shunt_impedance()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.slot_antenna"><code class="docutils literal notranslate"><span class="pre">slot_antenna()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.stability_k"><code class="docutils literal notranslate"><span class="pre">stability_k()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.stripline"><code class="docutils literal notranslate"><span class="pre">stripline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.stripline_line"><code class="docutils literal notranslate"><span class="pre">stripline_line()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.tee"><code class="docutils literal notranslate"><span class="pre">tee()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.thevenin"><code class="docutils literal notranslate"><span class="pre">thevenin()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.time_delay"><code class="docutils literal notranslate"><span class="pre">time_delay()</span></code></a></li>
@@ -160,7 +205,7 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.network.waveguide_cutoff"><code class="docutils literal notranslate"><span class="pre">waveguide_cutoff()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.qtcurrent">3.6. qmix.qtcurrent module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.qtcurrent">4.8. qmix.qtcurrent module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.FourierResp"><code class="docutils literal notranslate"><span class="pre">FourierResp</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.calculate_phase_factor_coeff"><code class="docutils literal notranslate"><span class="pre">calculate_phase_factor_coeff()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.interpolate_respfn"><code class="docutils literal notranslate"><span class="pre">interpolate_respfn()</span></code></a></li>
@@ -171,7 +216,7 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.suggest_num_b"><code class="docutils literal notranslate"><span class="pre">suggest_num_b()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.respfn">3.7. qmix.respfn module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.respfn">4.9. qmix.respfn module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.respfn.GapScaledRespFn"><code class="docutils literal notranslate"><span class="pre">GapScaledRespFn</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.respfn.RespFn"><code class="docutils literal notranslate"><span class="pre">RespFn</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.respfn.RespFnExponential"><code class="docutils literal notranslate"><span class="pre">RespFnExponential</span></code></a></li>
@@ -180,10 +225,11 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.respfn.RespFnPolynomial"><code class="docutils literal notranslate"><span class="pre">RespFnPolynomial</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.small_signal">3.8. qmix.small_signal module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.small_signal">4.10. qmix.small_signal module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.admittance_matrix"><code class="docutils literal notranslate"><span class="pre">admittance_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.conversion_gain"><code class="docutils literal notranslate"><span class="pre">conversion_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.embedding_noise"><code class="docutils literal notranslate"><span class="pre">embedding_noise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.if_output"><code class="docutils literal notranslate"><span class="pre">if_output()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.lsb"><code class="docutils literal notranslate"><span class="pre">lsb()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.network_gain"><code class="docutils literal notranslate"><span class="pre">network_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.network_noise_temperature"><code class="docutils literal notranslate"><span class="pre">network_noise_temperature()</span></code></a></li>
@@ -191,13 +237,14 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.noise_matrix"><code class="docutils literal notranslate"><span class="pre">noise_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.noise_temperature"><code class="docutils literal notranslate"><span class="pre">noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.output_noise"><code class="docutils literal notranslate"><span class="pre">output_noise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.receiver_noise_temperature"><code class="docutils literal notranslate"><span class="pre">receiver_noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.sideband_impedances"><code class="docutils literal notranslate"><span class="pre">sideband_impedances()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.sideband_networks"><code class="docutils literal notranslate"><span class="pre">sideband_networks()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.sideband_voltages"><code class="docutils literal notranslate"><span class="pre">sideband_voltages()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.solve_sidebands"><code class="docutils literal notranslate"><span class="pre">solve_sidebands()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.superconductor">3.9. qmix.superconductor module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.superconductor">4.11. qmix.superconductor module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.superconductor.Multilayer"><code class="docutils literal notranslate"><span class="pre">Multilayer</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.superconductor.NormalFilm"><code class="docutils literal notranslate"><span class="pre">NormalFilm</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.superconductor.SuperconductingFilm"><code class="docutils literal notranslate"><span class="pre">SuperconductingFilm</span></code></a></li>
@@ -206,135 +253,191 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.superconductor.mattis_bardeen"><code class="docutils literal notranslate"><span class="pre">mattis_bardeen()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix">3.10. Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix">4.12. Module contents</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="theory.html">4. Theory</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="mtsda.html">4.1. Multi-Tone Spectral Domain Analysis</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-response-function">4.1.1. The response function</a></li>
-<li class="toctree-l3"><a class="reference internal" href="mtsda.html#one-tone">4.1.2. One tone</a></li>
-<li class="toctree-l3"><a class="reference internal" href="mtsda.html#one-tone-with-harmonics">4.1.3. One tone with harmonics</a></li>
-<li class="toctree-l3"><a class="reference internal" href="mtsda.html#multiple-tones">4.1.4. Multiple tones</a></li>
-<li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-tunneling-current">4.1.5. The tunneling current</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mtsda.html">5.1. Multi-Tone Spectral Domain Analysis</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-response-function">5.1.1. The response function</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#one-tone">5.1.2. One tone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#one-tone-with-harmonics">5.1.3. One tone with harmonics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#multiple-tones">5.1.4. Multiple tones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-tunneling-current">5.1.5. The tunneling current</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="harmonic-balance.html">4.2. Harmonic Balance</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-embedding-circuit">4.2.1. The embedding circuit</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-harmonic-balance-equations">4.2.2. The harmonic balance equations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#newton-s-method">4.2.3. Newton’s method</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-jacobian">4.2.4. The Jacobian</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#robustness">4.2.5. Robustness</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#convergence">4.2.6. Convergence</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#several-junctions">4.2.7. Several junctions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#dc-bias-network">4.2.8. DC bias network</a></li>
-<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#choosing-the-parameters">4.2.9. Choosing the parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="response-function.html">5.2. The Response Function</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="response-function.html#the-dc-i-v-curve">5.2.1. The DC I-V curve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="response-function.html#the-kramers-kronig-transform">5.2.2. The Kramers-Kronig transform</a></li>
+<li class="toctree-l3"><a class="reference internal" href="response-function.html#interpolation">5.2.3. Interpolation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="response-function.html#several-junctions">5.2.4. Several junctions</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="small-signal.html">4.3. Small-Signal Analysis</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="small-signal.html#sidebands">4.3.1. Sidebands</a></li>
-<li class="toctree-l3"><a class="reference internal" href="small-signal.html#the-admittance-matrix">4.3.2. The admittance matrix</a></li>
-<li class="toctree-l3"><a class="reference internal" href="small-signal.html#one-junction">4.3.3. One junction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="small-signal.html#several-junctions">4.3.4. Several junctions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="small-signal.html#limits-of-the-small-signal-analysis">4.3.5. Limits of the small-signal analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="harmonic-balance.html">5.3. Harmonic Balance</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-embedding-circuit">5.3.1. The embedding circuit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-harmonic-balance-equations">5.3.2. The harmonic balance equations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#newton-s-method">5.3.3. Newton’s method</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#the-jacobian">5.3.4. The Jacobian</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#robustness">5.3.5. Robustness</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#convergence">5.3.6. Convergence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#several-junctions">5.3.7. Several junctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#dc-bias-network">5.3.8. DC bias network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harmonic-balance.html#choosing-the-parameters">5.3.9. Choosing the parameters</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">4.4. Superconducting Transmission Lines</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#the-energy-gap">4.4.1. The energy gap</a></li>
-<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#the-mattis-bardeen-conductivity">4.4.2. The Mattis-Bardeen conductivity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#surface-impedance-of-a-film">4.4.3. Surface impedance of a film</a></li>
-<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#microstrip-lines">4.4.4. Microstrip lines</a></li>
-<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#comparison-with-supermix">4.4.5. Comparison with SuperMix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="small-signal.html">5.4. Small-Signal Analysis</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#sidebands">5.4.1. Sidebands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#the-admittance-matrix">5.4.2. The admittance matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#one-junction">5.4.3. One junction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#several-junctions">5.4.4. Several junctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#the-if-amplifier">5.4.5. The IF amplifier</a></li>
+<li class="toctree-l3"><a class="reference internal" href="small-signal.html#limits-of-the-small-signal-analysis">5.4.6. Limits of the small-signal analysis</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">4.5. The Fourier-Shift Method</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#the-sum-that-has-to-be-evaluated">4.5.1. The sum that has to be evaluated</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#factorizing-the-shift">4.5.2. Factorizing the shift</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#constructing-the-fourier-series">4.5.3. Constructing the Fourier series</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#accuracy">4.5.4. Accuracy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#cost">4.5.5. Cost</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#using-it">4.5.6. Using it</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">5.5. Noise</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#conventions">5.5.1. Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#noise-of-the-junctions">5.5.2. Noise of the junctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#thermal-noise-of-passive-circuits">5.5.3. Thermal noise of passive circuits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#noise-waves-in-networks">5.5.4. Noise waves in networks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#two-port-noise-parameters">5.5.5. Two-port noise parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#transistors">5.5.6. Transistors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#the-mixer-and-its-if-chain">5.5.7. The mixer and its IF chain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#measured-noise">5.5.8. Measured noise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="noise.html#comparison-with-supermix">5.5.9. Comparison with SuperMix</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#the-energy-gap">5.6.1. The energy gap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#the-mattis-bardeen-conductivity">5.6.2. The Mattis-Bardeen conductivity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#surface-impedance-of-a-film">5.6.3. Surface impedance of a film</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#transmission-lines">5.6.4. Transmission lines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#microstrip-lines">5.6.5. Microstrip lines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#coplanar-waveguide">5.6.6. Coplanar waveguide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#stripline">5.6.7. Stripline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#using-the-lines-in-a-circuit">5.6.8. Using the lines in a circuit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#regimes-and-limits">5.6.9. Regimes and limits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#other-circuit-elements">5.6.10. Other circuit elements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superconducting-lines.html#comparison-with-supermix">5.6.11. Comparison with SuperMix</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">5. Example #1: Creating a simple 1 tone simulation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Generate-the-response-function">5.1. Generate the response function</a></li>
-<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Define-embedding-circuit">5.2. Define embedding circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Calculate-desired-tunnelling-currents">5.3. Calculate desired tunnelling currents</a></li>
-<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Plot-the-pumped-I-V-curve">5.4. Plot the pumped I-V curve</a></li>
-<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Plot-the-AC-tunneling-currents">5.5. Plot the AC tunneling currents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experimental-data.html">5.7. Analysis of Experimental Data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="experimental-data.html#cleaning-the-i-v-data">5.7.1. Cleaning the I-V data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="experimental-data.html#junction-parameters">5.7.2. Junction parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="experimental-data.html#recovering-the-embedding-circuit">5.7.3. Recovering the embedding circuit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="experimental-data.html#if-power-gain-and-noise">5.7.4. IF power, gain and noise</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">6. Example #2: Simulating an SIS mixer</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Define-the-junction-properties">6.1. Define the junction properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Define-the-embedding-circuit">6.2. Define the embedding circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Generate-the-response-function">6.3. Generate the response function</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Perform-harmonic-balance">6.4. Perform harmonic balance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Calculate-tunnelling-currents">6.5. Calculate tunnelling currents</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="multi-tone-simulation.html#Calculate-mixer-gain">6.5.1. Calculate mixer gain</a></li>
-<li class="toctree-l3"><a class="reference internal" href="multi-tone-simulation.html#Calculate-noise-temperature">6.5.2. Calculate noise temperature</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Plot-Results">6.6. Plot Results</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">7. Example #3: Analyzing experimental data</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="analyze-experimental-data.html#Analyzing-DC-data">7.1. Analyzing DC data</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Properties-of-the-experimental-DC-data">7.1.1. Properties of the experimental DC data</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Importing-the-experimental-DC-data">7.1.2. Importing the experimental DC data</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="analyze-experimental-data.html#Analyzing-pumped-data-at-230-GHz">7.2. Analyzing pumped data at 230 GHz</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Properties-of-the-experimental-data">7.2.1. Properties of the experimental data</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Importing-the-experimental-data">7.2.2. Importing the experimental data</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Impedance-recovery">7.2.3. Impedance recovery</a></li>
-<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Comparing-the-noise-with-a-simulation-of-the-mixer">7.2.4. Comparing the noise with a simulation of the mixer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#the-sum-that-has-to-be-evaluated">5.8.1. The sum that has to be evaluated</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#factorizing-the-shift">5.8.2. Factorizing the shift</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#constructing-the-fourier-series">5.8.3. Constructing the Fourier series</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#accuracy">5.8.4. Accuracy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#cost">5.8.5. Cost</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#using-it">5.8.6. Using it</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">8. Example #4: Embedding impedance from HFSS</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Reading-the-S-parameters">8.1. Reading the S-parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Connecting-the-networks">8.2. Connecting the networks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#The-embedding-impedance">8.3. The embedding impedance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Comparing-with-the-recovered-impedances">8.4. Comparing with the recovered impedances</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Driving-the-harmonic-balance-with-the-S-parameters">8.5. Driving the harmonic balance with the S-parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Sideband-impedances-in-the-noise-model">8.6. Sideband impedances in the noise model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#The-embedding-impedance-at-the-sub-harmonic">8.7. The embedding impedance at the sub-harmonic</a></li>
-<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Simulating-the-broken-photon-step">8.8. Simulating the broken photon step</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Generate-the-response-function">6.1. Generate the response function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Define-embedding-circuit">6.2. Define embedding circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Calculate-desired-tunnelling-currents">6.3. Calculate desired tunnelling currents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Plot-the-pumped-I-V-curve">6.4. Plot the pumped I-V curve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-tone-simulation.html#Plot-the-AC-tunneling-currents">6.5. Plot the AC tunneling currents</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">9. Example #5: Power saturation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Part-1:-LO-power">9.1. Part 1: LO power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Importing-the-data">9.2. Importing the data</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#The-embedding-circuit">9.3. The embedding circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Gain-and-noise-vs-LO-power">9.4. Gain and noise vs LO power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Part-2:-RF-power">9.5. Part 2: RF power</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-embedding-circuits-of-the-two-sources">9.5.1. The embedding circuits of the two sources</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-measured-IF-output">9.5.2. The measured IF output</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-RF-power">9.5.3. The RF power</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#Gain-compression">9.5.4. Gain compression</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Define-the-junction-properties">7.1. Define the junction properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Define-the-embedding-circuit">7.2. Define the embedding circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Generate-the-response-function">7.3. Generate the response function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Perform-harmonic-balance">7.4. Perform harmonic balance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Calculate-tunnelling-currents">7.5. Calculate tunnelling currents</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="multi-tone-simulation.html#Calculate-mixer-gain">7.5.1. Calculate mixer gain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multi-tone-simulation.html#Calculate-noise-temperature">7.5.2. Calculate noise temperature</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="multi-tone-simulation.html#Plot-Results">7.6. Plot Results</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="analyze-experimental-data.html#Analyzing-DC-data">8.1. Analyzing DC data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Properties-of-the-experimental-DC-data">8.1.1. Properties of the experimental DC data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Importing-the-experimental-DC-data">8.1.2. Importing the experimental DC data</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="analyze-experimental-data.html#Analyzing-pumped-data-at-230-GHz">8.2. Analyzing pumped data at 230 GHz</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Properties-of-the-experimental-data">8.2.1. Properties of the experimental data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Importing-the-experimental-data">8.2.2. Importing the experimental data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Impedance-recovery">8.2.3. Impedance recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analyze-experimental-data.html#Comparing-the-noise-with-a-simulation-of-the-mixer">8.2.4. Comparing the noise with a simulation of the mixer</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">10. Example #6: Multiple junctions</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#The-junctions">10.1. The junctions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#The-twin-junction-tuning-circuit">10.2. The twin-junction tuning circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Pumping-the-junctions-with-the-LO">10.3. Pumping the junctions with the LO</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Small-signal-analysis:-gain-and-noise">10.4. Small-signal analysis: gain and noise</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Check:-multi-tone-simulation">10.5. Check: multi-tone simulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#A-lossy-tuning-circuit">10.6. A lossy tuning circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#A-superconducting-tuning-circuit">10.7. A superconducting tuning circuit</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Summary">10.8. Summary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Reading-the-S-parameters">9.1. Reading the S-parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Connecting-the-networks">9.2. Connecting the networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#The-embedding-impedance">9.3. The embedding impedance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Comparing-with-the-recovered-impedances">9.4. Comparing with the recovered impedances</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Driving-the-harmonic-balance-with-the-S-parameters">9.5. Driving the harmonic balance with the S-parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Sideband-impedances-in-the-noise-model">9.6. Sideband impedances in the noise model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#The-embedding-impedance-at-the-sub-harmonic">9.7. The embedding impedance at the sub-harmonic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hfss-embedding-impedance.html#Simulating-the-broken-photon-step">9.8. Simulating the broken photon step</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">11. References</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-qmix">11.1. References related to QMix</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-multi-tone-spectral-domain-analysis-mtsda">11.2. References related to multi-tone spectral domain analysis (MTSDA)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-the-small-signal-analysis">11.3. References related to the small-signal analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-superconducting-transmission-lines">11.4. References related to superconducting transmission lines</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#other-references">11.5. Other references</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Part-1:-LO-power">10.1. Part 1: LO power</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Importing-the-data">10.2. Importing the data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#The-embedding-circuit">10.3. The embedding circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Gain-and-noise-vs-LO-power">10.4. Gain and noise vs LO power</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lo-saturation.html#Part-2:-RF-power">10.5. Part 2: RF power</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-embedding-circuits-of-the-two-sources">10.5.1. The embedding circuits of the two sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-measured-IF-output">10.5.2. The measured IF output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#The-RF-power">10.5.3. The RF power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lo-saturation.html#Gain-compression">10.5.4. Gain compression</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#The-junctions">11.1. The junctions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#The-twin-junction-tuning-circuit">11.2. The twin-junction tuning circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Pumping-the-junctions-with-the-LO">11.3. Pumping the junctions with the LO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Small-signal-analysis:-gain-and-noise">11.4. Small-signal analysis: gain and noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Check:-multi-tone-simulation">11.5. Check: multi-tone simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#A-lossy-tuning-circuit">11.6. A lossy tuning circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#A-superconducting-tuning-circuit">11.7. A superconducting tuning circuit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#The-IF-amplifier">11.8. The IF amplifier</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi-junction-mixer.html#Summary">11.9. Summary</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="series-array.html#The-unpumped-array">12.1. The unpumped array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="series-array.html#A-bias-resistor">12.2. A bias resistor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="series-array.html#Pumping-the-array">12.3. Pumping the array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="series-array.html#Summary">12.4. Summary</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="many-tones.html#Three-tones:-two-LOs-and-their-beat">13.1. Three tones: two LOs and their beat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="many-tones.html#Five-tones:-a-saturating-mixer-with-an-interferer">13.2. Five tones: a saturating mixer with an interferer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="many-tones.html#Summary">13.3. Summary</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Measured-DC-I-V-curve-and-response-function">14.1. Measured DC I-V curve and response function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Linear-model">14.2. Linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Input-impedance-vs.-frequency">14.3. Input impedance vs. frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Line-properties-vs.-drive-level">14.4. Line properties vs. drive level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Drive-level-vs.-position">14.5. Drive level vs. position</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-qmix">15.1. References related to QMix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-multi-tone-spectral-domain-analysis-mtsda">15.2. References related to multi-tone spectral domain analysis (MTSDA)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-the-small-signal-analysis">15.3. References related to the small-signal analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-noise">15.4. References related to noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-superconducting-transmission-lines">15.5. References related to superconducting transmission lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#other-references">15.6. Other references</a></li>
 </ul>
 </li>
 </ul>

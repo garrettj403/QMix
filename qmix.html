@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3. Package API &mdash; QMix latest documentation</title>
+  <title>4. Package API &mdash; QMix latest documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
@@ -20,8 +20,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="3.1.1. qmix.exp package" href="qmix.exp.html" />
-    <link rel="prev" title="2. Capabilities and Limitations" href="capabilities.html" /> 
+    <link rel="next" title="4.1.1. qmix.exp package" href="qmix.exp.html" />
+    <link rel="prev" title="3. Conventions and Units" href="conventions.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -46,15 +46,23 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
 <li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">3. Package API</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#subpackages">3.1. Subpackages</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="qmix.exp.html">3.1.1. qmix.exp package</a></li>
-<li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html">3.1.2. qmix.mathfn package</a></li>
-<li class="toctree-l3"><a class="reference internal" href="qmix.misc.html">3.1.3. qmix.misc package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">4. Package API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#subpackages">4.1. Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.exp.html">4.1.1. qmix.exp package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html">4.1.2. qmix.mathfn package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.misc.html">4.1.3. qmix.misc package</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#submodules">3.2. Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.circuit">3.3. qmix.circuit module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#submodules">4.2. Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.active">4.3. qmix.active module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.active.HEMT_MODELS"><code class="docutils literal notranslate"><span class="pre">HEMT_MODELS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.active.fet"><code class="docutils literal notranslate"><span class="pre">fet()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.active.hemt"><code class="docutils literal notranslate"><span class="pre">hemt()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.active.transconductance"><code class="docutils literal notranslate"><span class="pre">transconductance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.circuit">4.4. qmix.circuit module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.circuit.EmbeddingCircuit"><code class="docutils literal notranslate"><span class="pre">EmbeddingCircuit</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.circuit.EmbeddingCircuit.freq"><code class="docutils literal notranslate"><span class="pre">EmbeddingCircuit.freq</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.circuit.EmbeddingCircuit.vt"><code class="docutils literal notranslate"><span class="pre">EmbeddingCircuit.vt</span></code></a></li>
@@ -110,24 +118,38 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.circuit.read_circuit"><code class="docutils literal notranslate"><span class="pre">read_circuit()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.harmonic_balance">3.4. qmix.harmonic_balance module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.dsm">4.5. qmix.dsm module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.dsm.calculate_qtc"><code class="docutils literal notranslate"><span class="pre">calculate_qtc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.dsm.calculate_z_term"><code class="docutils literal notranslate"><span class="pre">calculate_z_term()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.dsm.initialize_cct"><code class="docutils literal notranslate"><span class="pre">initialize_cct()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.dsm.solve_dsj"><code class="docutils literal notranslate"><span class="pre">solve_dsj()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.dsm.solve_dsj_sweep"><code class="docutils literal notranslate"><span class="pre">solve_dsj_sweep()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.harmonic_balance">4.6. qmix.harmonic_balance module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.harmonic_balance.check_hb_error"><code class="docutils literal notranslate"><span class="pre">check_hb_error()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.harmonic_balance.harmonic_balance"><code class="docutils literal notranslate"><span class="pre">harmonic_balance()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.network">3.5. qmix.network module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.network">4.7. qmix.network module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.Network"><code class="docutils literal notranslate"><span class="pre">Network</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.connect"><code class="docutils literal notranslate"><span class="pre">Network.connect()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.copy"><code class="docutils literal notranslate"><span class="pre">Network.copy()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.impedance"><code class="docutils literal notranslate"><span class="pre">Network.impedance()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.interpolate"><code class="docutils literal notranslate"><span class="pre">Network.interpolate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.noise_temperature"><code class="docutils literal notranslate"><span class="pre">Network.noise_temperature()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.noisy"><code class="docutils literal notranslate"><span class="pre">Network.noisy</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.num_ports"><code class="docutils literal notranslate"><span class="pre">Network.num_ports</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.passive_noise"><code class="docutils literal notranslate"><span class="pre">Network.passive_noise()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.reflection"><code class="docutils literal notranslate"><span class="pre">Network.reflection()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.renormalize"><code class="docutils literal notranslate"><span class="pre">Network.renormalize()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.terminate"><code class="docutils literal notranslate"><span class="pre">Network.terminate()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.T0_NOISE"><code class="docutils literal notranslate"><span class="pre">T0_NOISE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.amplifier"><code class="docutils literal notranslate"><span class="pre">amplifier()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.attenuator"><code class="docutils literal notranslate"><span class="pre">attenuator()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.available_gain"><code class="docutils literal notranslate"><span class="pre">available_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.capacitor"><code class="docutils literal notranslate"><span class="pre">capacitor()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.circulator"><code class="docutils literal notranslate"><span class="pre">circulator()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.cpw"><code class="docutils literal notranslate"><span class="pre">cpw()</span></code></a></li>
@@ -142,6 +164,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.load"><code class="docutils literal notranslate"><span class="pre">load()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.microstrip"><code class="docutils literal notranslate"><span class="pre">microstrip()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.microstrip_line"><code class="docutils literal notranslate"><span class="pre">microstrip_line()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.noise_parameters"><code class="docutils literal notranslate"><span class="pre">noise_parameters()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.noise_temperature_source"><code class="docutils literal notranslate"><span class="pre">noise_temperature_source()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.parallel_rlc"><code class="docutils literal notranslate"><span class="pre">parallel_rlc()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.power_divider"><code class="docutils literal notranslate"><span class="pre">power_divider()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.radial_stub"><code class="docutils literal notranslate"><span class="pre">radial_stub()</span></code></a></li>
@@ -155,6 +179,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.set_thevenin"><code class="docutils literal notranslate"><span class="pre">set_thevenin()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.shunt_impedance"><code class="docutils literal notranslate"><span class="pre">shunt_impedance()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.slot_antenna"><code class="docutils literal notranslate"><span class="pre">slot_antenna()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.stability_k"><code class="docutils literal notranslate"><span class="pre">stability_k()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.stripline"><code class="docutils literal notranslate"><span class="pre">stripline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.network.stripline_line"><code class="docutils literal notranslate"><span class="pre">stripline_line()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.tee"><code class="docutils literal notranslate"><span class="pre">tee()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.thevenin"><code class="docutils literal notranslate"><span class="pre">thevenin()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.time_delay"><code class="docutils literal notranslate"><span class="pre">time_delay()</span></code></a></li>
@@ -165,7 +192,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.network.waveguide_cutoff"><code class="docutils literal notranslate"><span class="pre">waveguide_cutoff()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.qtcurrent">3.6. qmix.qtcurrent module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.qtcurrent">4.8. qmix.qtcurrent module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.FourierResp"><code class="docutils literal notranslate"><span class="pre">FourierResp</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.qtcurrent.FourierResp.coeff"><code class="docutils literal notranslate"><span class="pre">FourierResp.coeff</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.qtcurrent.FourierResp.tau"><code class="docutils literal notranslate"><span class="pre">FourierResp.tau</span></code></a></li>
@@ -186,7 +213,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.suggest_num_b"><code class="docutils literal notranslate"><span class="pre">suggest_num_b()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.respfn">3.7. qmix.respfn module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.respfn">4.9. qmix.respfn module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.respfn.GapScaledRespFn"><code class="docutils literal notranslate"><span class="pre">GapScaledRespFn</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.respfn.GapScaledRespFn.didc"><code class="docutils literal notranslate"><span class="pre">GapScaledRespFn.didc()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.respfn.GapScaledRespFn.dikk"><code class="docutils literal notranslate"><span class="pre">GapScaledRespFn.dikk()</span></code></a></li>
@@ -219,10 +246,11 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.respfn.RespFnPolynomial"><code class="docutils literal notranslate"><span class="pre">RespFnPolynomial</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.small_signal">3.8. qmix.small_signal module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.small_signal">4.10. qmix.small_signal module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.admittance_matrix"><code class="docutils literal notranslate"><span class="pre">admittance_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.conversion_gain"><code class="docutils literal notranslate"><span class="pre">conversion_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.embedding_noise"><code class="docutils literal notranslate"><span class="pre">embedding_noise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.if_output"><code class="docutils literal notranslate"><span class="pre">if_output()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.lsb"><code class="docutils literal notranslate"><span class="pre">lsb()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.network_gain"><code class="docutils literal notranslate"><span class="pre">network_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.network_noise_temperature"><code class="docutils literal notranslate"><span class="pre">network_noise_temperature()</span></code></a></li>
@@ -230,13 +258,14 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.noise_matrix"><code class="docutils literal notranslate"><span class="pre">noise_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.noise_temperature"><code class="docutils literal notranslate"><span class="pre">noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.output_noise"><code class="docutils literal notranslate"><span class="pre">output_noise()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.receiver_noise_temperature"><code class="docutils literal notranslate"><span class="pre">receiver_noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.sideband_impedances"><code class="docutils literal notranslate"><span class="pre">sideband_impedances()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.sideband_networks"><code class="docutils literal notranslate"><span class="pre">sideband_networks()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.sideband_voltages"><code class="docutils literal notranslate"><span class="pre">sideband_voltages()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.solve_sidebands"><code class="docutils literal notranslate"><span class="pre">solve_sidebands()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix.superconductor">3.9. qmix.superconductor module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix.superconductor">4.11. qmix.superconductor module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.superconductor.Multilayer"><code class="docutils literal notranslate"><span class="pre">Multilayer</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.superconductor.Multilayer.thickness"><code class="docutils literal notranslate"><span class="pre">Multilayer.thickness</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.superconductor.Multilayer.zs"><code class="docutils literal notranslate"><span class="pre">Multilayer.zs()</span></code></a></li>
@@ -257,17 +286,20 @@
 <li class="toctree-l3"><a class="reference internal" href="#qmix.superconductor.mattis_bardeen"><code class="docutils literal notranslate"><span class="pre">mattis_bardeen()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-qmix">3.10. Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-qmix">4.12. Module contents</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="theory.html">4. Theory</a></li>
-<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">5. Example #1: Creating a simple 1 tone simulation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">6. Example #2: Simulating an SIS mixer</a></li>
-<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">7. Example #3: Analyzing experimental data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">8. Example #4: Embedding impedance from HFSS</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">9. Example #5: Power saturation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">10. Example #6: Multiple junctions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">11. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
 </ul>
 
         </div>
@@ -284,7 +316,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active"><span class="section-number">3. </span>Package API</li>
+      <li class="breadcrumb-item active"><span class="section-number">4. </span>Package API</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/qmix.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -295,14 +327,14 @@
            <div itemprop="articleBody">
              
   <section id="package-api">
-<h1><span class="section-number">3. </span>Package API<a class="headerlink" href="#package-api" title="Link to this heading"></a></h1>
+<h1><span class="section-number">4. </span>Package API<a class="headerlink" href="#package-api" title="Link to this heading"></a></h1>
 <section id="subpackages">
-<h2><span class="section-number">3.1. </span>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading"></a></h2>
+<h2><span class="section-number">4.1. </span>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading"></a></h2>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="qmix.exp.html">3.1.1. qmix.exp package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#submodules">3.1.1.1. Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.clean_data">3.1.1.2. qmix.exp.clean_data module</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="qmix.exp.html">4.1.1. qmix.exp package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#submodules">4.1.1.1. Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.clean_data">4.1.1.2. qmix.exp.clean_data module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.clean_data.clean_matrix"><code class="docutils literal notranslate"><span class="pre">clean_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.clean_data.clean_xy"><code class="docutils literal notranslate"><span class="pre">clean_xy()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.clean_data.matrix_to_xy"><code class="docutils literal notranslate"><span class="pre">matrix_to_xy()</span></code></a></li>
@@ -315,7 +347,7 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.clean_data.xy_to_matrix"><code class="docutils literal notranslate"><span class="pre">xy_to_matrix()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.exp_data">3.1.1.3. qmix.exp.exp_data module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.exp_data">4.1.1.3. qmix.exp.exp_data module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData"><code class="docutils literal notranslate"><span class="pre">DCData</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData.plot_all"><code class="docutils literal notranslate"><span class="pre">DCData.plot_all()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData.plot_dciv"><code class="docutils literal notranslate"><span class="pre">DCData.plot_dciv()</span></code></a></li>
@@ -326,10 +358,12 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise"><code class="docutils literal notranslate"><span class="pre">MixerNoise</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.fit_mask"><code class="docutils literal notranslate"><span class="pre">MixerNoise.fit_mask</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.g_cal"><code class="docutils literal notranslate"><span class="pre">MixerNoise.g_cal</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.g_mix"><code class="docutils literal notranslate"><span class="pre">MixerNoise.g_mix</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.g_rf"><code class="docutils literal notranslate"><span class="pre">MixerNoise.g_rf</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.gain_meas"><code class="docutils literal notranslate"><span class="pre">MixerNoise.gain_meas</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.gain_model"><code class="docutils literal notranslate"><span class="pre">MixerNoise.gain_model</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.if_factor"><code class="docutils literal notranslate"><span class="pre">MixerNoise.if_factor</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.t_if"><code class="docutils literal notranslate"><span class="pre">MixerNoise.t_if</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.t_mix"><code class="docutils literal notranslate"><span class="pre">MixerNoise.t_mix</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.t_rf"><code class="docutils literal notranslate"><span class="pre">MixerNoise.t_rf</span></code></a></li>
@@ -360,7 +394,7 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.plot_overall_results"><code class="docutils literal notranslate"><span class="pre">plot_overall_results()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.if_data">3.1.1.4. qmix.exp.if_data module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.if_data">4.1.1.4. qmix.exp.if_data module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.if_data.DCIFData"><code class="docutils literal notranslate"><span class="pre">DCIFData</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.if_data.DCIFData.corr"><code class="docutils literal notranslate"><span class="pre">DCIFData.corr</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.if_data.DCIFData.if_fit"><code class="docutils literal notranslate"><span class="pre">DCIFData.if_fit</span></code></a></li>
@@ -373,11 +407,11 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.if_data.if_data"><code class="docutils literal notranslate"><span class="pre">if_data()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.if_response">3.1.1.5. qmix.exp.if_response module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.if_response">4.1.1.5. qmix.exp.if_response module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.if_response.if_response"><code class="docutils literal notranslate"><span class="pre">if_response()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.iv_data">3.1.1.6. qmix.exp.iv_data module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.iv_data">4.1.1.6. qmix.exp.iv_data module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.iv_data.DCIVData"><code class="docutils literal notranslate"><span class="pre">DCIVData</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.iv_data.DCIVData.fgap"><code class="docutils literal notranslate"><span class="pre">DCIVData.fgap</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.exp.html#qmix.exp.iv_data.DCIVData.igap"><code class="docutils literal notranslate"><span class="pre">DCIVData.igap</span></code></a></li>
@@ -397,20 +431,20 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.iv_data.iv_curve"><code class="docutils literal notranslate"><span class="pre">iv_curve()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.parameters">3.1.1.7. qmix.exp.parameters module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp.parameters">4.1.1.7. qmix.exp.parameters module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.exp.html#qmix.exp.parameters.params"><code class="docutils literal notranslate"><span class="pre">params</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp">3.1.1.8. Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.exp.html#module-qmix.exp">4.1.1.8. Module contents</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.mathfn.html">3.1.2. qmix.mathfn package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#submodules">3.1.2.1. Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.filters">3.1.2.2. qmix.mathfn.filters module</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="qmix.mathfn.html">4.1.2. qmix.mathfn package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#submodules">4.1.2.1. Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.filters">4.1.2.2. qmix.mathfn.filters module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.filters.gauss_conv"><code class="docutils literal notranslate"><span class="pre">gauss_conv()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.ivcurve_models">3.1.2.3. qmix.mathfn.ivcurve_models module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.ivcurve_models">4.1.2.3. qmix.mathfn.ivcurve_models module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.ivcurve_models.expanded"><code class="docutils literal notranslate"><span class="pre">expanded()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.ivcurve_models.exponential"><code class="docutils literal notranslate"><span class="pre">exponential()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.ivcurve_models.perfect"><code class="docutils literal notranslate"><span class="pre">perfect()</span></code></a></li>
@@ -418,26 +452,26 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.ivcurve_models.polynomial"><code class="docutils literal notranslate"><span class="pre">polynomial()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.kktrans">3.1.2.4. qmix.mathfn.kktrans module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.kktrans">4.1.2.4. qmix.mathfn.kktrans module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.kktrans.kk_trans"><code class="docutils literal notranslate"><span class="pre">kk_trans()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.kktrans.kk_trans_trapz"><code class="docutils literal notranslate"><span class="pre">kk_trans_trapz()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.misc">3.1.2.5. qmix.mathfn.misc module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn.misc">4.1.2.5. qmix.mathfn.misc module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.misc.slope"><code class="docutils literal notranslate"><span class="pre">slope()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.misc.slope_span_n"><code class="docutils literal notranslate"><span class="pre">slope_span_n()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn">3.1.2.6. Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.mathfn.html#module-qmix.mathfn">4.1.2.6. Module contents</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.misc.html">3.1.3. qmix.misc package</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#submodules">3.1.3.1. Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc.progbar">3.1.3.2. qmix.misc.progbar module</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="qmix.misc.html">4.1.3. qmix.misc package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#submodules">4.1.3.1. Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc.progbar">4.1.3.2. qmix.misc.progbar module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.misc.html#qmix.misc.progbar.progress_bar"><code class="docutils literal notranslate"><span class="pre">progress_bar()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc.terminal">3.1.3.3. qmix.misc.terminal module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc.terminal">4.1.3.3. qmix.misc.terminal module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="qmix.misc.html#qmix.misc.terminal.cprint"><code class="docutils literal notranslate"><span class="pre">cprint()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.misc.html#qmix.misc.terminal.header"><code class="docutils literal notranslate"><span class="pre">header()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.misc.html#qmix.misc.terminal.print_intro"><code class="docutils literal notranslate"><span class="pre">print_intro()</span></code></a></li>
@@ -447,17 +481,185 @@
 <li class="toctree-l3"><a class="reference internal" href="qmix.misc.html#qmix.misc.terminal.title"><code class="docutils literal notranslate"><span class="pre">title()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc">3.1.3.4. Module contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qmix.misc.html#module-qmix.misc">4.1.3.4. Module contents</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </section>
 <section id="submodules">
-<h2><span class="section-number">3.2. </span>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+<h2><span class="section-number">4.2. </span>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-qmix.active">
+<span id="qmix-active-module"></span><h2><span class="section-number">4.3. </span>qmix.active module<a class="headerlink" href="#module-qmix.active" title="Link to this heading"></a></h2>
+<p>This module contains models of active devices (transistors), as
+<code class="docutils literal notranslate"><span class="pre">qmix.network.Network</span></code> objects with noise, e.g., for the IF amplifier of a
+mixer.</p>
+<p>Description:</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">fet</span></code> is a field-effect transistor (e.g., a HEMT) in a common-source
+configuration, with the small-signal equivalent circuit and the noise
+model of Pospieszalski (1989): the intrinsic gate resistance <code class="docutils literal notranslate"><span class="pre">rgs</span></code> is
+at the gate temperature (about the ambient temperature), and the
+output resistance <code class="docutils literal notranslate"><span class="pre">rds</span></code> at the (much higher) drain temperature; all
+other resistors are at the ambient temperature. The circuit is the same
+as SuperMix’s <code class="docutils literal notranslate"><span class="pre">fet</span></code> class, and <code class="docutils literal notranslate"><span class="pre">hemt</span></code> has SuperMix’s ready-made
+transistors (<code class="docutils literal notranslate"><span class="pre">hemt.h</span></code>), so that, e.g., <code class="docutils literal notranslate"><span class="pre">hemt('fhx13x',</span> <span class="pre">freq,</span> <span class="pre">4.)</span></code> is
+a Fujitsu FHX13X at 4 K:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">amp</span> <span class="o">=</span> <span class="n">hemt</span><span class="p">(</span><span class="s1">'fhx13x'</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">4.</span><span class="p">)</span>
+<span class="n">t_min</span><span class="p">,</span> <span class="n">r_n</span><span class="p">,</span> <span class="n">gamma_opt</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">network</span><span class="o">.</span><span class="n">noise_parameters</span><span class="p">(</span><span class="n">amp</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">transconductance</span></code> is SuperMix’s ideal (noiseless) voltage-controlled
+current source.</p>
+<p>The transistors are 2-ports (port 1: gate, port 2: drain), with real
+reference impedances, and can be connected with any other network (e.g.,
+matching circuits; see <code class="docutils literal notranslate"><span class="pre">qmix.network</span></code>). The noise is carried by the
+noise correlation matrix of the network (<code class="docutils literal notranslate"><span class="pre">Network.c</span></code>).</p>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Unlike most of QMix, the values here are not normalized: frequencies in
+[Hz], temperatures in [K], resistances in [ohms], capacitances in [F],
+inductances in [H] and transconductances in [S].</p>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="qmix.active.HEMT_MODELS">
+<span class="sig-prename descclassname"><span class="pre">qmix.active.</span></span><span class="sig-name descname"><span class="pre">HEMT_MODELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('fhx13x',</span> <span class="pre">'fhr02x',</span> <span class="pre">'kukje',</span> <span class="pre">'jpltrw160',</span> <span class="pre">'jpltrw300')</span></span><a class="headerlink" href="#qmix.active.HEMT_MODELS" title="Link to this definition"></a></dt>
+<dd><p>Names of the ready-made transistors for <code class="docutils literal notranslate"><span class="pre">hemt</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.active.fet">
+<span class="sig-prename descclassname"><span class="pre">qmix.active.</span></span><span class="sig-name descname"><span class="pre">fet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cgs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rgs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cgd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ld</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_gate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_drain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.active.fet" title="Link to this definition"></a></dt>
+<dd><p>Field-effect transistor (e.g., a HEMT) with the noise model of
+Pospieszalski, in a common-source configuration (as SuperMix’s <code class="docutils literal notranslate"><span class="pre">fet</span></code>).</p>
+<p>The circuit, from the gate (port 1) to the drain (port 2): the gate lead
+<code class="docutils literal notranslate"><span class="pre">lg</span></code>, <code class="docutils literal notranslate"><span class="pre">rg</span></code> and the pad capacitance <code class="docutils literal notranslate"><span class="pre">cpg</span></code> to ground; the intrinsic
+transistor between the internal gate, drain and source nodes (<code class="docutils literal notranslate"><span class="pre">rgs</span></code> in
+series with <code class="docutils literal notranslate"><span class="pre">cgs</span></code> from gate to source, the current
+<code class="docutils literal notranslate"><span class="pre">gm</span> <span class="pre">exp(-j</span> <span class="pre">w</span> <span class="pre">tau)</span> <span class="pre">V_cgs</span></code> from drain to source, <code class="docutils literal notranslate"><span class="pre">rds</span></code> and <code class="docutils literal notranslate"><span class="pre">cds</span></code> from
+drain to source, <code class="docutils literal notranslate"><span class="pre">cgd</span></code> from gate to drain); the source lead <code class="docutils literal notranslate"><span class="pre">rs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ls</span></code> from the internal source to ground; and the drain pad capacitance
+<code class="docutils literal notranslate"><span class="pre">cpd</span></code> to ground and the drain lead <code class="docutils literal notranslate"><span class="pre">rd</span></code>, <code class="docutils literal notranslate"><span class="pre">ld</span></code>.</p>
+<p>Noise (Pospieszalski, 1989): <code class="docutils literal notranslate"><span class="pre">rgs</span></code> is at the gate temperature
+<code class="docutils literal notranslate"><span class="pre">t_gate</span></code>, <code class="docutils literal notranslate"><span class="pre">rds</span></code> at the drain temperature <code class="docutils literal notranslate"><span class="pre">t_drain</span></code>, and <code class="docutils literal notranslate"><span class="pre">rg</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rs</span></code>, <code class="docutils literal notranslate"><span class="pre">rd</span></code> at the ambient temperature <code class="docutils literal notranslate"><span class="pre">temp</span></code>; each resistor has
+the thermal noise of its temperature (Callen-Welton). Elements with zero
+impedance (e.g., <code class="docutils literal notranslate"><span class="pre">lg</span> <span class="pre">=</span> <span class="pre">rg</span> <span class="pre">=</span> <span class="pre">0</span></code>) are short circuits; an infinite
+<code class="docutils literal notranslate"><span class="pre">rds</span></code> is an open circuit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>gm</strong> (<em>float</em>) – Transconductance, in [S]</p></li>
+<li><p><strong>cgs</strong> (<em>float</em>) – Gate-source capacitance, in [F]</p></li>
+<li><p><strong>rgs</strong> (<em>float</em>) – Gate-source (channel) resistance, in [ohms]</p></li>
+<li><p><strong>rds</strong> (<em>float</em>) – Drain-source (output) resistance, in [ohms]</p></li>
+<li><p><strong>tau</strong> (<em>float</em><em>, </em><em>optional</em>) – Transit time, in [s]</p></li>
+<li><p><strong>cgd</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate-drain capacitance, in [F]</p></li>
+<li><p><strong>cds</strong> (<em>float</em><em>, </em><em>optional</em>) – Drain-source capacitance, in [F]</p></li>
+<li><p><strong>rg</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain resistances, in
+[ohms]</p></li>
+<li><p><strong>rs</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain resistances, in
+[ohms]</p></li>
+<li><p><strong>rd</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain resistances, in
+[ohms]</p></li>
+<li><p><strong>lg</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain inductances, in
+[H]</p></li>
+<li><p><strong>ls</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain inductances, in
+[H]</p></li>
+<li><p><strong>ld</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate, source and drain inductances, in
+[H]</p></li>
+<li><p><strong>cpg</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate and drain pad capacitances, in [F]</p></li>
+<li><p><strong>cpd</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate and drain pad capacitances, in [F]</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Ambient (physical) temperature, in [K],
+default is 4</p></li>
+<li><p><strong>t_gate</strong> (<em>float</em><em>, </em><em>optional</em>) – Gate temperature, in [K]; default is
+<code class="docutils literal notranslate"><span class="pre">temp</span></code></p></li>
+<li><p><strong>t_drain</strong> (<em>float</em><em>, </em><em>optional</em>) – Drain temperature, in [K]; default is
+<code class="docutils literal notranslate"><span class="pre">temp</span></code> (usually much higher, e.g., several hundred K at 4 K)</p></li>
+<li><p><strong>z0</strong> (<em>float</em><em>, </em><em>optional</em>) – Reference impedance of the ports, in [ohms],
+default is 50</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>2-port network (gate, drain) with its noise correlation
+matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.active.hemt">
+<span class="sig-prename descclassname"><span class="pre">qmix.active.</span></span><span class="sig-name descname"><span class="pre">hemt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bond_wires</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.active.hemt" title="Link to this definition"></a></dt>
+<dd><p>One of SuperMix’s ready-made transistors (<code class="docutils literal notranslate"><span class="pre">hemt.h</span></code>), see <code class="docutils literal notranslate"><span class="pre">fet</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">'fhx13x'</span></code>, <code class="docutils literal notranslate"><span class="pre">'fhr02x'</span></code>: Fujitsu FHX13X and FHR02X HEMTs (fits of
+Pospieszalski’s model to the room-temperature data sheets, by J. Ward
+and J. Kooi)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'kukje'</span></code>: Kukje KH1032-C00 HEMT (S. Weinreb)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'jpltrw160'</span></code>, <code class="docutils literal notranslate"><span class="pre">'jpltrw300'</span></code>: TRW 160 x 0.1 um and 300 x 0.1 um
+chip transistors (D. Gallego), including gold bond wires on the gate,
+drain and source (<code class="docutils literal notranslate"><span class="pre">bond_wires=False</span></code> removes them, as SuperMix’s
+<code class="docutils literal notranslate"><span class="pre">remove_bond_wires</span></code>)</p></li>
+</ul>
+<p>The drain temperature depends on the ambient temperature as in
+SuperMix: constant (<code class="docutils literal notranslate"><span class="pre">td_min</span></code>, 500 K or 430 K) up to 5 K (12.5 K for
+the TRW devices), and rising linearly from <code class="docutils literal notranslate"><span class="pre">td_min</span></code> at 5 K to the
+room-temperature value at 297 K.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – Transistor, one of <code class="docutils literal notranslate"><span class="pre">HEMT_MODELS</span></code></p></li>
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Ambient temperature, in [K], default is 4</p></li>
+<li><p><strong>bond_wires</strong> (<em>bool</em><em>, </em><em>optional</em>) – Include the bond wires of the TRW
+devices, default is True</p></li>
+<li><p><strong>z0</strong> (<em>float</em><em>, </em><em>optional</em>) – Reference impedance, in [ohms], default is 50</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>2-port network (gate, drain) with its noise correlation
+matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.active.transconductance">
+<span class="sig-prename descclassname"><span class="pre">qmix.active.</span></span><span class="sig-name descname"><span class="pre">transconductance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.active.transconductance" title="Link to this definition"></a></dt>
+<dd><p>Ideal transconductance (a voltage-controlled current source): the
+current <code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">exp(-j</span> <span class="pre">w</span> <span class="pre">tau)</span> <span class="pre">V1</span></code> flows into port 2, and port 1 draws no
+current (SuperMix’s <code class="docutils literal notranslate"><span class="pre">transconductance</span></code>: <code class="docutils literal notranslate"><span class="pre">S11</span> <span class="pre">=</span> <span class="pre">S22</span> <span class="pre">=</span> <span class="pre">1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">S21</span> <span class="pre">=</span> <span class="pre">-2</span> <span class="pre">g</span> <span class="pre">z0</span> <span class="pre">exp(-j</span> <span class="pre">w</span> <span class="pre">tau)</span></code>). Noiseless.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>g</strong> (<em>float</em>) – Transconductance, in [S]</p></li>
+<li><p><strong>tau</strong> (<em>float</em><em>, </em><em>optional</em>) – Transit time, in [s], default is 0</p></li>
+<li><p><strong>z0</strong> (<em>float</em><em>, </em><em>optional</em>) – Reference impedance, in [ohms], default is 50</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>2-port network</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-qmix.circuit">
-<span id="qmix-circuit-module"></span><h2><span class="section-number">3.3. </span>qmix.circuit module<a class="headerlink" href="#module-qmix.circuit" title="Link to this heading"></a></h2>
+<span id="qmix-circuit-module"></span><h2><span class="section-number">4.4. </span>qmix.circuit module<a class="headerlink" href="#module-qmix.circuit" title="Link to this heading"></a></h2>
 <p>This module contains classes and functions to describe the embedding
 circuit.</p>
 <p><strong>Description:</strong></p>
@@ -1402,8 +1604,244 @@ based on a file previously generated by the
 </dd></dl>
 
 </section>
+<section id="module-qmix.dsm">
+<span id="qmix-dsm-module"></span><h2><span class="section-number">4.5. </span>qmix.dsm module<a class="headerlink" href="#module-qmix.dsm" title="Link to this heading"></a></h2>
+<p>This module contains functions for simulating distributed SIS junctions
+(DSJs) and distributed SIS frequency multipliers (DSMs).</p>
+<p>The distributed junction is treated as a lossy transmission line, cut into N
+segments, with the non-linear quasiparticle tunneling current (from
+<code class="docutils literal notranslate"><span class="pre">qmix.qtcurrent</span></code>) injected at each segment boundary. <code class="docutils literal notranslate"><span class="pre">solve_dsj</span></code> solves
+for the voltage and current along the line with Newton’s method, with the
+generator at the fundamental and the load at every higher harmonic.</p>
+<p>By default, the fundamental frequency and the second harmonic are simulated.
+Higher harmonics (e.g., the third harmonic, for frequency triplers) can be
+included with the <code class="docutils literal notranslate"><span class="pre">num_p</span></code> argument.</p>
+<p>Note: unlike the rest of QMix, the inputs and outputs of this module are in SI
+units. Voltages and currents are only normalized at the call to
+<code class="docutils literal notranslate"><span class="pre">qmix.qtcurrent.qtcurrent</span></code>. Arrays are indexed <code class="docutils literal notranslate"><span class="pre">[harmonic,</span> <span class="pre">segment,</span> <span class="pre">bias]</span></code>,
+with harmonic 1 being the fundamental (index 0 is unused).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.dsm.calculate_qtc">
+<span class="sig-prename descclassname"><span class="pre">qmix.dsm.</span></span><span class="sig-name descname"><span class="pre">calculate_qtc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cct</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vj1_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vj2_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp_matrix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vj_val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.dsm.calculate_qtc" title="Link to this definition"></a></dt>
+<dd><p>Calculate the quasiparticle tunneling currents.</p>
+<p>This includes the DC tunneling current, and the AC tunneling current at
+each harmonic of the embedding circuit (<code class="docutils literal notranslate"><span class="pre">cct.num_p</span></code>). They are all
+calculated in a single QMix call, so the phase factor coefficients are
+only calculated once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cct</strong> (<a class="reference internal" href="#qmix.circuit.EmbeddingCircuit" title="qmix.circuit.EmbeddingCircuit"><em>qmix.circuit.EmbeddingCircuit</em></a>) – instance of the embedding circuit
+class</p></li>
+<li><p><strong>resp</strong> (<em>qmix.resp.RespFn</em>) – instance of the response function class</p></li>
+<li><p><strong>vj1_val</strong> (<em>ndarray</em>) – AC voltage across the junction at the first
+harmonic, in units V</p></li>
+<li><p><strong>vj2_val</strong> (<em>ndarray</em>) – AC voltage across the junction at the second
+harmonic, in units V</p></li>
+<li><p><strong>num_b</strong> (<em>int</em>) – Number of Bessel functions to include in summation</p></li>
+<li><p><strong>resp_matrix</strong> (<em>ndarray</em>) – interpolated response function matrix from
+<code class="docutils literal notranslate"><span class="pre">qmix.qtcurrent.interpolate_respfn(cct,</span> <span class="pre">resp,</span> <span class="pre">num_b)</span></code>. It only
+depends on the circuit and num_b, so pass it when calling this
+function repeatedly. Calculated if not given.</p></li>
+<li><p><strong>vj_val</strong> (<em>sequence</em>) – AC voltage across the junction at every harmonic,
+<code class="docutils literal notranslate"><span class="pre">(fundamental,</span> <span class="pre">second</span> <span class="pre">harmonic,</span> <span class="pre">...)</span></code>, in units V. Harmonics
+that are left out are zero. Overrides <code class="docutils literal notranslate"><span class="pre">vj1_val</span></code> and
+<code class="docutils literal notranslate"><span class="pre">vj2_val</span></code> if given.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>tunneling currents (DC, then the AC current at each harmonic),
+i.e., <code class="docutils literal notranslate"><span class="pre">cct.num_p</span> <span class="pre">+</span> <span class="pre">1</span></code> values. By default this is (DC, fundamental,
+second harmonic).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.dsm.calculate_z_term">
+<span class="sig-prename descclassname"><span class="pre">qmix.dsm.</span></span><span class="sig-name descname"><span class="pre">calculate_z_term</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">W</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">di</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Vgap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Tc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">condn</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.dsm.calculate_z_term" title="Link to this definition"></a></dt>
+<dd><p>Calculate the impedance term of the DSJ transmission line model.</p>
+<p>This is all of the series components added together, i.e., the
+parallel-plate waveguide inductance and the surface impedance of the
+wiring and ground layers.</p>
+<p>The impedance term is linear, i.e., it does not change with DC or AC
+voltage magnitude.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – frequency, in units [Hz]</p></li>
+<li><p><strong>W</strong> (<em>float</em>) – DSJ width, in units [m]</p></li>
+<li><p><strong>di</strong> (<em>float</em>) – insulation barrier thickness, in units [m]</p></li>
+<li><p><strong>dw</strong> (<em>float</em>) – wiring layer thickness, in units [m]</p></li>
+<li><p><strong>dg</strong> (<em>float</em>) – ground layer thickness, in units [m]</p></li>
+<li><p><strong>T</strong> (<em>float</em>) – ambient temperature of the DSJ, in units [K]</p></li>
+<li><p><strong>Vgap</strong> (<em>float</em>) – gap voltage, in units [V]</p></li>
+<li><p><strong>Tc</strong> (<em>float</em>) – critical temperature, in units [K]</p></li>
+<li><p><strong>condn</strong> (<em>float</em>) – normal-state conductivity, in units [S/m]</p></li>
+<li><p><strong>**kw</strong> – other keyword arguments (ignored, so that parameter dicts can
+be passed in directly)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Note: all arguments after <code class="docutils literal notranslate"><span class="pre">freq</span></code> are required and keyword-only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Impedance term</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.dsm.initialize_cct">
+<span class="sig-prename descclassname"><span class="pre">qmix.dsm.</span></span><span class="sig-name descname"><span class="pre">initialize_cct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dciv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Vb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.dsm.initialize_cct" title="Link to this definition"></a></dt>
+<dd><p>Initialize the embedding circuit.</p>
+<p>Sets the number of harmonics, the frequency of the fundamental tone and
+the bias voltage sweep. The embedding circuit class is used by QMix to
+calculate the tunneling current.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dciv</strong> (<em>qmix.exp.DCData</em>) – instance of the DC I-V curve class</p></li>
+<li><p><strong>freq</strong> (<em>float</em>) – frequency in units Hz</p></li>
+<li><p><strong>Vb</strong> (<em>ndarray</em>) – bias voltage sweep, in units [V]. Must be evenly
+spaced. If not given, QMix’s default sweep is used (201 points
+from 0 to 2*Vgap).</p></li>
+<li><p><strong>num_p</strong> (<em>int</em>) – number of harmonics, including the fundamental
+(default 2: fundamental and second harmonic)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>embedding circuit</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.circuit.EmbeddingCircuit" title="qmix.circuit.EmbeddingCircuit">qmix.circuit.EmbeddingCircuit</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.dsm.solve_dsj">
+<span class="sig-prename descclassname"><span class="pre">qmix.dsm.</span></span><span class="sig-name descname"><span class="pre">solve_dsj</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dciv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Vb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dV</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_it</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dBm'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damp_coeff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">W</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">di</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">T</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Tc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">condn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Cs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ZL</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Vg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Zg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.dsm.solve_dsj" title="Link to this definition"></a></dt>
+<dd><p>Solve the DSJ transmission line.</p>
+<p>Solve for the AC voltage and current at each position along the DSJ. Also
+solve for the DC tunneling current and the power delivered to the load at
+each harmonic.</p>
+<p>The fundamental is driven by the generator (Vg, Zg) and every higher
+harmonic is terminated by the load (ZL).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dciv</strong> (<em>qmix.exp.DCData</em>) – DC I-V curve + metadata</p></li>
+<li><p><strong>resp</strong> (<em>qmix.resp.RespFn</em>) – instance of the response function class</p></li>
+<li><p><strong>freq1</strong> (<em>float</em>) – frequency of the fundamental tone, in [Hz]</p></li>
+<li><p><strong>Vb</strong> (<em>ndarray</em>) – bias voltage sweep, in [V] (must be evenly spaced)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Keyword Arguments<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>dV</strong> (<em>float</em>) – voltage perturbation, used in Newton method</p></li>
+<li><p><strong>num_it</strong> (<em>int</em>) – maximum number of iterations. Iteration stops early
+once every bias point has converged, and converged points are
+no longer updated.</p></li>
+<li><p><strong>output</strong> (<em>str</em>) – units for output power: ‘dBm’, ‘dBW’, ‘mW’ or ‘W’
+(case-insensitive). Zero power gives -inf in dBm/dBW.</p></li>
+<li><p><strong>verbose</strong> (<em>bool</em>) – print info to terminal?</p></li>
+<li><p><strong>damp_coeff</strong> (<em>float</em>) – dampening coefficient for optimization method</p></li>
+<li><p><strong>max_error</strong> (<em>float</em>) – maximum allowable relative error</p></li>
+<li><p><strong>num_b</strong> (<em>int</em>) – number of Bessel functions to include (see QMix docs).
+The truncation error is negligible (&lt;1e-12) when num_b exceeds
+the largest pump level, <code class="docutils literal notranslate"><span class="pre">alpha</span> <span class="pre">=</span> <span class="pre">|V_1|</span> <span class="pre">/</span> <span class="pre">V_ph</span></code>, by ~12; a warning
+is raised if the solution gets within 10 of it.</p></li>
+<li><p><strong>V0</strong> (<em>tuple</em>) – initial guess for the AC voltage at the open-circuit end
+(index 0), as (fundamental, second harmonic, …) in [V]. Each
+value may be a scalar or an array with one value per bias point.
+Harmonics that are left out use the default seed below, so the
+solution of a <code class="docutils literal notranslate"><span class="pre">num_p=2</span></code> solve can be used to start a
+<code class="docutils literal notranslate"><span class="pre">num_p=3</span></code> solve. If not given, the fundamental is estimated
+from the linear transmission line (tunneling current neglected)
+and harmonic p is seeded with 0.05^(p-1) times that value.</p></li>
+<li><p><strong>W</strong> (<em>float</em>) – DSJ width, in units [m]</p></li>
+<li><p><strong>L</strong> (<em>float</em>) – DSJ length, in units [m]</p></li>
+<li><p><strong>di</strong> (<em>float</em>) – insulation barrier thickness, in units [m]</p></li>
+<li><p><strong>dw</strong> (<em>float</em>) – wiring layer thickness, in units [m]</p></li>
+<li><p><strong>dg</strong> (<em>float</em>) – ground layer thickness, in units [m]</p></li>
+<li><p><strong>T</strong> (<em>float</em>) – temperature, in units [K]</p></li>
+<li><p><strong>Tc</strong> (<em>float</em>) – critical temperature, in units [K]</p></li>
+<li><p><strong>condn</strong> (<em>float</em>) – normal-state conductivity, in units [S/m]</p></li>
+<li><p><strong>N</strong> (<em>int</em>) – number of segments in DSJ model</p></li>
+<li><p><strong>Cs</strong> (<em>float</em>) – specific capacitance of the SIS junction, in units
+[F/m^2]</p></li>
+<li><p><strong>ZL</strong> (<em>complex</em><em> or </em><em>sequence</em>) – load impedance, in units [ohms]. Either a
+single value, used at every harmonic above the fundamental, or
+one value per harmonic, <code class="docutils literal notranslate"><span class="pre">(ZL</span> <span class="pre">at</span> <span class="pre">2f,</span> <span class="pre">ZL</span> <span class="pre">at</span> <span class="pre">3f,</span> <span class="pre">...)</span></code>.</p></li>
+<li><p><strong>Vg</strong> (<em>complex</em>) – generator voltage (fundamental), in units [V]</p></li>
+<li><p><strong>Zg</strong> (<em>complex</em>) – generator impedance (fundamental), in units [ohms]</p></li>
+<li><p><strong>num_p</strong> (<em>int</em>) – number of harmonics, including the fundamental (default
+2: fundamental and second harmonic; 3 adds the third harmonic)</p></li>
+<li><p><strong>**kw</strong> – other keyword arguments. <code class="docutils literal notranslate"><span class="pre">Vgap</span></code> (gap voltage of the films,
+in [V]) is used if given, otherwise <code class="docutils literal notranslate"><span class="pre">dciv.vgap</span></code>; the rest are
+ignored.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>AC voltage along the DSJ, AC current along the DSJ, DC
+tunneling current, power delivered to the load in specified units,
+and a boolean array denoting the converged values. Bias points where
+the Jacobian was singular are left at their last estimate and marked
+as not converged. For <code class="docutils literal notranslate"><span class="pre">num_p=2</span></code> the power is the power at the
+second harmonic, shape <code class="docutils literal notranslate"><span class="pre">(npts,)</span></code>. For <code class="docutils literal notranslate"><span class="pre">num_p</span> <span class="pre">&gt;</span> <span class="pre">2</span></code> it has shape
+<code class="docutils literal notranslate"><span class="pre">(num_p+1,</span> <span class="pre">npts)</span></code> and is indexed by harmonic like V and I (rows 0
+and 1 are NaN, since no power is delivered to the load there).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple</p>
+</dd>
+</dl>
+<p>Note: the tunneling current is distributed along the line with the
+trapezoidal rule, i.e., weight 1/N at each interior node and 1/(2N) at
+the two ends (index 0 and index N). The current at index N is the current
+delivered to the generator/load, after the junction current at that node.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.dsm.solve_dsj_sweep">
+<span class="sig-prename descclassname"><span class="pre">qmix.dsm.</span></span><span class="sig-name descname"><span class="pre">solve_dsj_sweep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dciv</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Vb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sweep</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">processes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.dsm.solve_dsj_sweep" title="Link to this definition"></a></dt>
+<dd><p>Run solve_dsj for several parameter sets in parallel.</p>
+<p>Each solve runs in its own process (one per core by default).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dciv</strong> – as for solve_dsj</p></li>
+<li><p><strong>resp</strong> – as for solve_dsj</p></li>
+<li><p><strong>freq1</strong> – as for solve_dsj</p></li>
+<li><p><strong>Vb</strong> – as for solve_dsj</p></li>
+<li><p><strong>sweep</strong> (<em>list</em><em> of </em><em>dict</em>) – keyword arguments that change between solves,
+e.g. <code class="docutils literal notranslate"><span class="pre">[{'ZL':</span> <span class="pre">1.},</span> <span class="pre">{'ZL':</span> <span class="pre">2.}]</span></code>. These override <code class="docutils literal notranslate"><span class="pre">**kw</span></code>.
+<code class="docutils literal notranslate"><span class="pre">freq1</span></code> can also be given here to sweep the frequency.</p></li>
+<li><p><strong>processes</strong> (<em>int</em>) – number of worker processes; default is the number
+of CPUs. <code class="docutils literal notranslate"><span class="pre">processes=1</span></code> runs serially in this process.</p></li>
+<li><p><strong>**kw</strong> – keyword arguments shared by every solve (see solve_dsj).
+<code class="docutils literal notranslate"><span class="pre">verbose</span></code> is forced to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the output of solve_dsj for each entry of <code class="docutils literal notranslate"><span class="pre">sweep</span></code>, in order</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-qmix.harmonic_balance">
-<span id="qmix-harmonic-balance-module"></span><h2><span class="section-number">3.4. </span>qmix.harmonic_balance module<a class="headerlink" href="#module-qmix.harmonic_balance" title="Link to this heading"></a></h2>
+<span id="qmix-harmonic-balance-module"></span><h2><span class="section-number">4.6. </span>qmix.harmonic_balance module<a class="headerlink" href="#module-qmix.harmonic_balance" title="Link to this heading"></a></h2>
 <p>This module contains functions to perform harmonic balance of non-linear
 SIS mixer circuits.</p>
 <p><strong>Description</strong></p>
@@ -1549,7 +1987,7 @@ junction voltage (e.g., <code class="docutils literal notranslate"><span class="
 
 </section>
 <section id="module-qmix.network">
-<span id="qmix-network-module"></span><h2><span class="section-number">3.5. </span>qmix.network module<a class="headerlink" href="#module-qmix.network" title="Link to this heading"></a></h2>
+<span id="qmix-network-module"></span><h2><span class="section-number">4.7. </span>qmix.network module<a class="headerlink" href="#module-qmix.network" title="Link to this heading"></a></h2>
 <p>This module contains a class for linear networks described by scattering
 parameters (S-parameters), e.g., from electromagnetic simulations (HFSS) or
 measurements (VNA), and functions to read them from Touchstone files.</p>
@@ -1607,14 +2045,33 @@ elements in series or shunt (<code class="docutils literal notranslate"><span cl
 <code class="docutils literal notranslate"><span class="pre">series_tee</span></code>) and terminations (<code class="docutils literal notranslate"><span class="pre">load</span></code>), and ideal components
 (<code class="docutils literal notranslate"><span class="pre">attenuator</span></code>, <code class="docutils literal notranslate"><span class="pre">time_delay</span></code>, <code class="docutils literal notranslate"><span class="pre">transformer</span></code>, <code class="docutils literal notranslate"><span class="pre">circulator</span></code>,
 <code class="docutils literal notranslate"><span class="pre">hybrid90</span></code>, <code class="docutils literal notranslate"><span class="pre">hybrid180</span></code>, <code class="docutils literal notranslate"><span class="pre">power_divider</span></code>, <code class="docutils literal notranslate"><span class="pre">slot_antenna</span></code>,
-<code class="docutils literal notranslate"><span class="pre">twin_slot_antenna</span></code>), plus <code class="docutils literal notranslate"><span class="pre">deembed</span></code>. Unlike in SuperMix, elements
-don’t have their own temperatures: the thermal noise of a lossy network
-(<code class="docutils literal notranslate"><span class="pre">qmix.small_signal</span></code>) is calculated from its impedance matrix at one
-temperature.</p>
+<code class="docutils literal notranslate"><span class="pre">twin_slot_antenna</span></code>), plus <code class="docutils literal notranslate"><span class="pre">deembed</span></code>. Two lines go beyond
+SuperMix: <code class="docutils literal notranslate"><span class="pre">stripline_line</span></code> (with superconducting or normal-metal
+conductors), and the conductor and dielectric losses of <code class="docutils literal notranslate"><span class="pre">cpw_line</span></code>
+(SuperMix’s CPW is lossless).</p>
+<p><strong>Noise.</strong> A network can carry the correlation matrix of its noise waves
+(<code class="docutils literal notranslate"><span class="pre">Network.c</span></code>, in [K], as SuperMix’s <code class="docutils literal notranslate"><span class="pre">C</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> = noiseless). Each
+element can have its own temperature: <code class="docutils literal notranslate"><span class="pre">passive_noise(temp)</span></code> gives a
+passive network its thermal noise (Bosma), and <code class="docutils literal notranslate"><span class="pre">terminate(port,</span> <span class="pre">z,</span>
+<span class="pre">temp=...)</span></code> adds the noise of a load. <code class="docutils literal notranslate"><span class="pre">connect</span></code>, <code class="docutils literal notranslate"><span class="pre">terminate</span></code>,
+<code class="docutils literal notranslate"><span class="pre">renormalize</span></code> and <code class="docutils literal notranslate"><span class="pre">interpolate</span></code> carry the noise through, so the noise
+of any circuit follows, e.g., an IF chain:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">isolator</span> <span class="o">=</span> <span class="n">circulator</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">terminate</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">50.</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">4.</span><span class="p">)</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">isolator</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">qmix</span><span class="o">.</span><span class="n">active</span><span class="o">.</span><span class="n">hemt</span><span class="p">(</span><span class="s1">'fhx13x'</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="mf">4.</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">noise_temperature</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>               <span class="c1"># matched source, in [K]</span>
+</pre></div>
+</div>
+<p>Two-ports: <code class="docutils literal notranslate"><span class="pre">noise_parameters</span></code> (t_min, r_n, gamma_opt),
+<code class="docutils literal notranslate"><span class="pre">noise_temperature_source</span></code> (for any source impedance),
+<code class="docutils literal notranslate"><span class="pre">available_gain</span></code>, <code class="docutils literal notranslate"><span class="pre">stability_k</span></code>, and <code class="docutils literal notranslate"><span class="pre">amplifier</span></code> (a network from
+S-parameters and noise parameters, e.g., a data sheet;
+<code class="docutils literal notranslate"><span class="pre">read_touchstone</span></code> reads the noise parameters of <code class="docutils literal notranslate"><span class="pre">.s2p</span></code> files).
+<code class="docutils literal notranslate"><span class="pre">qmix.small_signal.receiver_noise_temperature</span></code> connects a mixer to
+such an IF chain.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="qmix.network.Network">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">Network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">Network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Linear network described by its S-parameters.</p>
 <dl class="field-list simple">
@@ -1626,6 +2083,9 @@ temperature.</p>
 <li><p><strong>z0</strong> (<em>complex</em><em> or </em><em>ndarray</em><em>, </em><em>optional</em>) – Reference impedances, in [ohms]: a
 scalar, one value per port, or one value per frequency and port
 (<code class="docutils literal notranslate"><span class="pre">z0[k,</span> <span class="pre">i]</span></code>); default is 50</p></li>
+<li><p><strong>c</strong> (<em>ndarray</em><em>, </em><em>optional</em>) – Noise correlation matrices of the waves leaving
+the ports, <code class="docutils literal notranslate"><span class="pre">c[k,</span> <span class="pre">i,</span> <span class="pre">j]</span> <span class="pre">=</span> <span class="pre">&lt;b_i</span> <span class="pre">b_j^*&gt;</span> <span class="pre">/</span> <span class="pre">k_B</span></code> per unit bandwidth,
+in [K] (as SuperMix’s <code class="docutils literal notranslate"><span class="pre">C</span></code>); default is None (noiseless)</p></li>
 </ul>
 </dd>
 </dl>
@@ -1705,10 +2165,63 @@ current ones</p>
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.network.Network.noise_temperature">
+<span class="sig-name descname"><span class="pre">noise_temperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.noise_temperature" title="Link to this definition"></a></dt>
+<dd><p>Noise temperature referred to an input port, with all ports
+matched (terminated by their reference impedances, noiseless): the
+noise power leaving <code class="docutils literal notranslate"><span class="pre">out_port</span></code> over the power gain from
+<code class="docutils literal notranslate"><span class="pre">in_port</span></code> (as SuperMix’s <code class="docutils literal notranslate"><span class="pre">tn</span></code>), <code class="docutils literal notranslate"><span class="pre">c[out,</span> <span class="pre">out]</span> <span class="pre">/</span> <span class="pre">|S_out,in|^2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>out_port</strong> (<em>int</em><em>, </em><em>optional</em>) – Output port, default is 2</p></li>
+<li><p><strong>in_port</strong> (<em>int</em><em>, </em><em>optional</em>) – Input port, default is 1</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Noise temperature at each frequency, in [K]</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="qmix.network.Network.noisy">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">noisy</span></span><a class="headerlink" href="#qmix.network.Network.noisy" title="Link to this definition"></a></dt>
+<dd><p>True if the network has a noise correlation matrix.</p>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="qmix.network.Network.num_ports">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">num_ports</span></span><a class="headerlink" href="#qmix.network.Network.num_ports" title="Link to this definition"></a></dt>
 <dd><p>Number of ports.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.network.Network.passive_noise">
+<span class="sig-name descname"><span class="pre">passive_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">temp</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.passive_noise" title="Link to this definition"></a></dt>
+<dd><p>Network with the thermal noise of a passive network at a
+physical temperature (Bosma’s theorem, as SuperMix’s
+<code class="docutils literal notranslate"><span class="pre">passive_noise</span></code>): <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">T_cw</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">S</span> <span class="pre">S^dagger)</span></code>, with the
+Callen-Welton temperature <code class="docutils literal notranslate"><span class="pre">T_cw</span> <span class="pre">=</span> <span class="pre">(h</span> <span class="pre">f</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">k)</span> <span class="pre">coth(h</span> <span class="pre">f</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">k</span> <span class="pre">T)</span></code>.</p>
+<p>Every element of a circuit can have its own temperature this way,
+e.g., <code class="docutils literal notranslate"><span class="pre">attenuator(freq,</span> <span class="pre">3.).passive_noise(300.)</span></code>; the noise is then
+carried through <code class="docutils literal notranslate"><span class="pre">connect</span></code> and <code class="docutils literal notranslate"><span class="pre">terminate</span></code>. A lossless network
+has no noise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>temp</strong> (<em>float</em>) – Physical temperature, in [K]</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>copy of the network with its noise correlation matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -1739,7 +2252,7 @@ scalar, one value per port, or one value per frequency and port</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="qmix.network.Network.terminate">
-<span class="sig-name descname"><span class="pre">terminate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_load</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.terminate" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">terminate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_load</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.terminate" title="Link to this definition"></a></dt>
 <dd><p>Network with one port terminated by a load impedance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1747,6 +2260,9 @@ scalar, one value per port, or one value per frequency and port</p>
 <li><p><strong>port</strong> (<em>int</em>) – Port to terminate (starting from 1)</p></li>
 <li><p><strong>z_load</strong> (<em>complex</em><em> or </em><em>ndarray</em>) – Load impedance, in [ohms]; a scalar
 or one value per frequency (<code class="docutils literal notranslate"><span class="pre">np.inf</span></code> for an open circuit)</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Physical temperature of the load, in
+[K]; its thermal noise (Callen-Welton) is added to the noise
+of the network. Default is None (a noiseless load).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1759,6 +2275,39 @@ order)</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="qmix.network.T0_NOISE">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">T0_NOISE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">290.0</span></span><a class="headerlink" href="#qmix.network.T0_NOISE" title="Link to this definition"></a></dt>
+<dd><p>Standard noise temperature (for the noise resistance and noise figures), in [K].</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.amplifier">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">amplifier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_min</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma_opt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.amplifier" title="Link to this definition"></a></dt>
+<dd><p>Two-port network (e.g., an amplifier from its data sheet) from its
+S-parameters and noise parameters (see <code class="docutils literal notranslate"><span class="pre">noise_parameters</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>s</strong> (<em>ndarray</em>) – S-parameters, shape (2, 2) or one matrix per frequency</p></li>
+<li><p><strong>t_min</strong> (<em>float</em><em> or </em><em>ndarray</em>) – Minimum noise temperature, in [K]</p></li>
+<li><p><strong>r_n</strong> (<em>float</em><em> or </em><em>ndarray</em>) – Noise resistance, in [ohms]</p></li>
+<li><p><strong>gamma_opt</strong> (<em>complex</em><em> or </em><em>ndarray</em>) – Optimum source reflection
+coefficient (with respect to <code class="docutils literal notranslate"><span class="pre">z0</span></code>)</p></li>
+<li><p><strong>z0</strong> (<em>float</em><em>, </em><em>optional</em>) – Reference impedance (real), in [ohms], default
+is 50</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>two-port network with its noise correlation matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -1779,6 +2328,28 @@ order)</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.available_gain">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">available_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_source</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.available_gain" title="Link to this definition"></a></dt>
+<dd><p>Available power gain of a two-port network from a source impedance at
+port 1 (the ratio of the power available at port 2 to the power
+available from the source).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>net</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – Two-port network</p></li>
+<li><p><strong>z_source</strong> (<em>complex</em><em> or </em><em>ndarray</em>) – Source impedance, in [ohms]</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Available gain at each frequency</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1829,15 +2400,42 @@ order)</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.network.cpw">
-<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">cpw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.cpw" title="Link to this definition"></a></dt>
-<dd><p>Characteristic impedance and propagation constant of a lossless
-coplanar waveguide (SuperMix’s <code class="docutils literal notranslate"><span class="pre">cpw</span></code>).</p>
-<p>Quasi-static conformal mapping (Bahl &amp; Bhartia), on a substrate of
-finite thickness, without or with a conducting backing. The ratio of the
-complete elliptic integrals <code class="docutils literal notranslate"><span class="pre">K(k)</span> <span class="pre">/</span> <span class="pre">K'(k)</span></code> uses Hilberg’s
-approximation, and the free-space impedance is approximated as
-<code class="docutils literal notranslate"><span class="pre">120</span> <span class="pre">pi</span></code> ohms, as in SuperMix. Conductor and dielectric losses (and the
-kinetic inductance of superconductors) are not included.</p>
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">cpw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thickness</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ground</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tan_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.cpw" title="Link to this definition"></a></dt>
+<dd><p>Characteristic impedance and propagation constant of a coplanar
+waveguide, optionally including the surface impedance of its conductors
+(e.g., superconducting films) and dielectric loss.</p>
+<p>The lossless line is SuperMix’s <code class="docutils literal notranslate"><span class="pre">cpw</span></code>: a quasi-static conformal mapping
+(Bahl &amp; Bhartia), on a substrate of finite thickness, without or with a
+conducting backing. The ratio of the complete elliptic integrals
+<code class="docutils literal notranslate"><span class="pre">K(k)</span> <span class="pre">/</span> <span class="pre">K'(k)</span></code> uses Hilberg’s approximation, and the free-space
+impedance is approximated as <code class="docutils literal notranslate"><span class="pre">120</span> <span class="pre">pi</span></code> ohms, as in SuperMix.</p>
+<p>The surface impedances of the center conductor and the ground planes add
+to the series impedance per unit length,
+<code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">=</span> <span class="pre">j</span> <span class="pre">k</span> <span class="pre">Z0</span> <span class="pre">+</span> <span class="pre">g_c</span> <span class="pre">Zs_center</span> <span class="pre">+</span> <span class="pre">g_g</span> <span class="pre">Zs_ground</span></code>, which captures both the
+loss and the kinetic inductance of superconducting films. The geometric
+factors are those of a thin CPW (Collin, <em>Foundations for Microwave
+Engineering</em>, 2001; also used for the kinetic inductance of
+superconducting CPW resonators, e.g., Gao’s thesis, 2008):</p>
+<blockquote>
+<div><p>g_c = (pi + ln(4 pi w / t) - k ln((1 + k) / (1 - k))) / (4 w (1 - k^2) K(k)^2)
+g_g = k (pi + ln(4 pi (w + 2 s) / t) - ln((1 + k) / (1 - k)) / k) / (4 w (1 - k^2) K(k)^2)</p>
+</div></blockquote>
+<p>with <code class="docutils literal notranslate"><span class="pre">w</span></code> the width of the center conductor, <code class="docutils literal notranslate"><span class="pre">s</span></code> the gap,
+<code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">w</span> <span class="pre">/</span> <span class="pre">(w</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">s)</span></code> and <code class="docutils literal notranslate"><span class="pre">t</span></code> the thickness of the film (the center
+conductor’s in <code class="docutils literal notranslate"><span class="pre">g_c</span></code>, the ground planes’ in <code class="docutils literal notranslate"><span class="pre">g_g</span></code>). They come from the
+current distribution of a CPW of zero thickness (<code class="docutils literal notranslate"><span class="pre">~1</span> <span class="pre">/</span> <span class="pre">sqrt((a^2</span> <span class="pre">-</span> <span class="pre">x^2)</span>
+<span class="pre">(b^2</span> <span class="pre">-</span> <span class="pre">x^2))</span></code>, with the edge singularity cut off at a distance set by
+the thickness), so they assume <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">&lt;&lt;</span> <span class="pre">w,</span> <span class="pre">s</span></code> (and infinitely wide ground
+planes, and a substrate that doesn’t change the current distribution).
+Both faces of a thin film carry current, so the films’ surface
+impedances are calculated with fields on both sides
+(<code class="docutils literal notranslate"><span class="pre">zs(freq,</span> <span class="pre">temp,</span> <span class="pre">excitation='symmetric')</span></code>; for a thick film, this is
+the usual surface impedance, and for a film much thinner than the
+penetration depth, it gives twice the sheet impedance, which the factors
+above expect). Dielectric loss is included as a loss tangent of the
+substrate, weighted by the filling factor
+<code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">(eps_eff</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">(eps_r</span> <span class="pre">-</span> <span class="pre">1)</span></code>. Losses are not available with a
+conducting backing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1849,12 +2447,24 @@ planes, in [m]</p></li>
 <li><p><strong>eps_r</strong> (<em>float</em>) – Relative permittivity of the substrate</p></li>
 <li><p><strong>backed</strong> (<em>bool</em><em>, </em><em>optional</em>) – Conducting plane below the substrate,
 default is False</p></li>
+<li><p><strong>thickness</strong> (<em>float</em><em>, </em><em>optional</em>) – Thickness of the films, in [m], for
+the geometric factors; default is each film’s <code class="docutils literal notranslate"><span class="pre">thickness</span></code></p></li>
+<li><p><strong>center</strong> (<em>film</em><em>, </em><em>optional</em>) – Conductor of the center strip: an object
+with a method <code class="docutils literal notranslate"><span class="pre">zs(freq,</span> <span class="pre">temp,</span> <span class="pre">excitation)</span></code> returning the
+surface impedance in [ohms], e.g.,
+<code class="docutils literal notranslate"><span class="pre">qmix.superconductor.SuperconductingFilm</span></code>; default is a perfect
+conductor</p></li>
+<li><p><strong>ground</strong> (<em>film</em><em>, </em><em>optional</em>) – Conductor of the ground planes; default is
+a perfect conductor</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Temperature, in [K], passed to the films;
+default is 4.2</p></li>
+<li><p><strong>tan_d</strong> (<em>float</em><em>, </em><em>optional</em>) – Loss tangent of the substrate, default is 0</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><dl class="simple">
-<dt>characteristic impedance <code class="docutils literal notranslate"><span class="pre">zc</span></code> in [ohms] and propagation</dt><dd><p>constant <code class="docutils literal notranslate"><span class="pre">gamma</span></code> in [1/m], one value per frequency (scalars for
-a scalar <code class="docutils literal notranslate"><span class="pre">freq</span></code>)</p>
+<dt>characteristic impedance <code class="docutils literal notranslate"><span class="pre">zc</span></code> in [ohms] and propagation</dt><dd><p>constant <code class="docutils literal notranslate"><span class="pre">gamma</span></code> in [1/m] (waves vary as <code class="docutils literal notranslate"><span class="pre">exp(-gamma</span> <span class="pre">z)</span></code>),
+one value per frequency (scalars for a scalar <code class="docutils literal notranslate"><span class="pre">freq</span></code>)</p>
 </dd>
 </dl>
 </p>
@@ -1867,8 +2477,8 @@ a scalar <code class="docutils literal notranslate"><span class="pre">freq</span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.network.cpw_line">
-<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">cpw_line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.cpw_line" title="Link to this definition"></a></dt>
-<dd><p>Coplanar waveguide section (lossless; see <code class="docutils literal notranslate"><span class="pre">cpw</span></code>).</p>
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">cpw_line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">space</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.cpw_line" title="Link to this definition"></a></dt>
+<dd><p>Coplanar waveguide section (see <code class="docutils literal notranslate"><span class="pre">cpw</span></code> for the model).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1881,6 +2491,8 @@ a scalar <code class="docutils literal notranslate"><span class="pre">freq</span
 <li><p><strong>backed</strong> – see <code class="docutils literal notranslate"><span class="pre">cpw</span></code></p></li>
 <li><p><strong>z0</strong> (<em>complex</em><em> or </em><em>ndarray</em><em>, </em><em>optional</em>) – Reference impedances, see
 <code class="docutils literal notranslate"><span class="pre">transmission_line</span></code></p></li>
+<li><p><strong>kwargs</strong> – Other arguments of <code class="docutils literal notranslate"><span class="pre">cpw</span></code>: <code class="docutils literal notranslate"><span class="pre">thickness</span></code>, <code class="docutils literal notranslate"><span class="pre">center</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ground</span></code>, <code class="docutils literal notranslate"><span class="pre">temp</span></code>, <code class="docutils literal notranslate"><span class="pre">tan_d</span></code></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2192,6 +2804,57 @@ impedance</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.noise_parameters">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">noise_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.noise_parameters" title="Link to this definition"></a></dt>
+<dd><p>Noise parameters of a two-port network (e.g., an amplifier): the
+minimum noise temperature <code class="docutils literal notranslate"><span class="pre">t_min</span></code>, the noise resistance <code class="docutils literal notranslate"><span class="pre">r_n</span></code> and
+the optimum source reflection coefficient <code class="docutils literal notranslate"><span class="pre">gamma_opt</span></code> (with respect to
+the reference impedance of port 1), so that the noise temperature with a
+source of reflection coefficient <code class="docutils literal notranslate"><span class="pre">gamma_s</span></code> is:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">T</span> <span class="o">=</span> <span class="n">t_min</span> <span class="o">+</span> <span class="mi">4</span> <span class="n">T0</span> <span class="n">r_n</span> <span class="o">/</span> <span class="n">z0</span> <span class="o">|</span><span class="n">gamma_s</span> <span class="o">-</span> <span class="n">gamma_opt</span><span class="o">|^</span><span class="mi">2</span> <span class="o">/</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="o">|</span><span class="n">gamma_s</span><span class="o">|^</span><span class="mi">2</span><span class="p">)</span> <span class="o">|</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gamma_opt</span><span class="o">|^</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>with <code class="docutils literal notranslate"><span class="pre">T0</span> <span class="pre">=</span> <span class="pre">290</span> <span class="pre">K</span></code> (see <code class="docutils literal notranslate"><span class="pre">noise_temperature_source</span></code>). Calculated from
+the S-parameters and the noise correlation matrix of the network, as
+SuperMix’s <code class="docutils literal notranslate"><span class="pre">ampdata</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>net</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – Two-port network with noise (<code class="docutils literal notranslate"><span class="pre">net.c</span></code>), with a real
+reference impedance at port 1</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">t_min</span></code> in [K], <code class="docutils literal notranslate"><span class="pre">r_n</span></code> in [ohms] and <code class="docutils literal notranslate"><span class="pre">gamma_opt</span></code>, one
+value per frequency</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.noise_temperature_source">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">noise_temperature_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_source</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.noise_temperature_source" title="Link to this definition"></a></dt>
+<dd><p>Noise temperature of a two-port network (e.g., an amplifier) for a
+given source impedance at port 1 (the output load doesn’t matter).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>net</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – Two-port network with noise (<code class="docutils literal notranslate"><span class="pre">net.c</span></code>)</p></li>
+<li><p><strong>z_source</strong> (<em>complex</em><em> or </em><em>ndarray</em>) – Source impedance, in [ohms] (scalar
+or one value per frequency)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Noise temperature at each frequency, in [K]</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="qmix.network.parallel_rlc">
 <span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">parallel_rlc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">l</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shunt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.parallel_rlc" title="Link to this definition"></a></dt>
 <dd><p>Parallel RLC circuit, <code class="docutils literal notranslate"><span class="pre">Y</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">R</span> <span class="pre">+</span> <span class="pre">j</span> <span class="pre">w</span> <span class="pre">C</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">(j</span> <span class="pre">w</span> <span class="pre">L)</span></code>, in series
@@ -2290,6 +2953,13 @@ and the reference impedance from the option line (<code class="docutils literal 
 line has no <code class="docutils literal notranslate"><span class="pre">R</span></code> and the file has one <code class="docutils literal notranslate"><span class="pre">!</span> <span class="pre">Port</span> <span class="pre">Impedance</span></code> comment per
 frequency (as written by HFSS for files that are not renormalized), these
 port impedances are used as the reference impedances.</p>
+<p>Two-port files may end with noise parameters (frequency, minimum noise
+figure in dB, magnitude and angle of the optimum source reflection
+coefficient, and the noise resistance normalized to the reference
+impedance; the block starts where the frequency stops increasing). These
+give the noise correlation matrix of the network (see <code class="docutils literal notranslate"><span class="pre">amplifier</span></code>),
+interpolated linearly to the frequencies of the S-parameters; outside
+the frequency range of the noise data, the noise is NaN.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2585,6 +3255,119 @@ transformer from <code class="docutils literal notranslate"><span class="pre">z0
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.stability_k">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">stability_k</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">net</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.stability_k" title="Link to this definition"></a></dt>
+<dd><p>Rollett stability factor of a two-port network; <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">&gt;</span> <span class="pre">1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">|det</span> <span class="pre">S|</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> for unconditional stability.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>net</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – Two-port network</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>k at each frequency</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.stripline">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">stripline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thickness</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ground</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tan_d</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.stripline" title="Link to this definition"></a></dt>
+<dd><p>Characteristic impedance and propagation constant of a symmetric
+stripline, including the surface impedance of its conductors (e.g.,
+superconducting films) and dielectric loss.</p>
+<p>The strip (width <code class="docutils literal notranslate"><span class="pre">w</span></code>, thickness <code class="docutils literal notranslate"><span class="pre">t</span></code>) is centered between two ground
+planes a distance <code class="docutils literal notranslate"><span class="pre">b</span></code> (<code class="docutils literal notranslate"><span class="pre">spacing</span></code>) apart, in a homogeneous dielectric.
+The characteristic impedance of the lossless line is from Wheeler (1978;
+accurate to ~0.5% for any width and <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">/</span> <span class="pre">b</span></code> up to ~0.25 or more):</p>
+<blockquote>
+<div><p>Z0 = 30 / sqrt(eps_r) ln(1 + 4 / (pi m) (8 / (pi m) + sqrt((8 / (pi m))^2 + 6.27)))</p>
+</div></blockquote>
+<p>with <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">w'</span> <span class="pre">/</span> <span class="pre">(b</span> <span class="pre">-</span> <span class="pre">t)</span></code> and the effective width <code class="docutils literal notranslate"><span class="pre">w'</span></code> that accounts
+for the thickness of the strip. The surface impedances of the strip and
+the ground planes add to the series impedance per unit length,
+<code class="docutils literal notranslate"><span class="pre">Z</span> <span class="pre">=</span> <span class="pre">j</span> <span class="pre">k</span> <span class="pre">Z0</span> <span class="pre">+</span> <span class="pre">g_strip</span> <span class="pre">Zs_strip</span> <span class="pre">+</span> <span class="pre">g_ground</span> <span class="pre">Zs_ground</span></code>, which captures
+both the loss and the kinetic inductance of superconducting films. The
+geometric factors come from Wheeler’s incremental inductance rule,
+<code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">=</span> <span class="pre">(1</span> <span class="pre">/</span> <span class="pre">mu0)</span> <span class="pre">dL</span> <span class="pre">/</span> <span class="pre">dn</span></code>, the change of the inductance per unit length
+when the surfaces of the conductors recede by <code class="docutils literal notranslate"><span class="pre">dn</span></code> (the strip by
+<code class="docutils literal notranslate"><span class="pre">dn</span></code> on all sides, the ground planes each by <code class="docutils literal notranslate"><span class="pre">dn</span></code>); the derivatives
+of Wheeler’s formula are exact (complex step). The rule holds when the
+fields penetrate much less than the dimensions of the line (<code class="docutils literal notranslate"><span class="pre">t</span></code>,
+<code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">-</span> <span class="pre">t</span></code>), which is usually the case even for thin
+superconducting strips (penetration depth ~0.1 um).</p>
+<p>Both faces of the strip carry the same current, so its surface impedance
+is calculated with fields on both sides
+(<code class="docutils literal notranslate"><span class="pre">strip.zs(freq,</span> <span class="pre">temp,</span> <span class="pre">excitation='symmetric')</span></code>; this includes the
+coupling of the two faces of a strip that is not much thicker than the
+penetration depth). The ground planes have fields on one side only
+(<code class="docutils literal notranslate"><span class="pre">ground.zs(freq,</span> <span class="pre">temp)</span></code>). SuperMix has no stripline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>width</strong> (<em>float</em>) – Width of the strip, in [m]</p></li>
+<li><p><strong>spacing</strong> (<em>float</em>) – Distance between the ground planes, in [m]</p></li>
+<li><p><strong>eps_r</strong> (<em>float</em>) – Relative permittivity of the dielectric</p></li>
+<li><p><strong>thickness</strong> (<em>float</em><em>, </em><em>optional</em>) – Thickness of the strip, in [m]; default
+is the thickness of <code class="docutils literal notranslate"><span class="pre">strip</span></code> (or 0 for a perfect conductor
+strip, when no thickness is given)</p></li>
+<li><p><strong>strip</strong> (<em>film</em><em>, </em><em>optional</em>) – Conductor of the strip: an object with a
+method <code class="docutils literal notranslate"><span class="pre">zs(freq,</span> <span class="pre">temp,</span> <span class="pre">excitation)</span></code> returning the surface
+impedance in [ohms], e.g.,
+<code class="docutils literal notranslate"><span class="pre">qmix.superconductor.SuperconductingFilm</span></code>; default is a perfect
+conductor</p></li>
+<li><p><strong>ground</strong> (<em>film</em><em>, </em><em>optional</em>) – Conductor of the ground planes (a method
+<code class="docutils literal notranslate"><span class="pre">zs(freq,</span> <span class="pre">temp)</span></code>); default is a perfect conductor</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Temperature, in [K], passed to the films;
+default is 4.2</p></li>
+<li><p><strong>tan_d</strong> (<em>float</em><em>, </em><em>optional</em>) – Loss tangent of the dielectric, default is 0</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>characteristic impedance <code class="docutils literal notranslate"><span class="pre">zc</span></code> in [ohms] and propagation</dt><dd><p>constant <code class="docutils literal notranslate"><span class="pre">gamma</span></code> in [1/m] (waves vary as <code class="docutils literal notranslate"><span class="pre">exp(-gamma</span> <span class="pre">z)</span></code>),
+one value per frequency (scalars for a scalar <code class="docutils literal notranslate"><span class="pre">freq</span></code>)</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.network.stripline_line">
+<span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">stripline_line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps_r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.stripline_line" title="Link to this definition"></a></dt>
+<dd><p>Stripline section (see <code class="docutils literal notranslate"><span class="pre">stripline</span></code> for the model).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>ndarray</em>) – Frequencies, in [Hz]</p></li>
+<li><p><strong>length</strong> (<em>float</em>) – Length, in [m]</p></li>
+<li><p><strong>width</strong> (<em>float</em>) – Width of the strip, in [m]</p></li>
+<li><p><strong>spacing</strong> (<em>float</em>) – Distance between the ground planes, in [m]</p></li>
+<li><p><strong>eps_r</strong> (<em>float</em>) – Relative permittivity of the dielectric</p></li>
+<li><p><strong>z0</strong> (<em>complex</em><em> or </em><em>ndarray</em><em>, </em><em>optional</em>) – Reference impedances, see
+<code class="docutils literal notranslate"><span class="pre">transmission_line</span></code></p></li>
+<li><p><strong>kwargs</strong> – Other arguments of <code class="docutils literal notranslate"><span class="pre">stripline</span></code>: <code class="docutils literal notranslate"><span class="pre">thickness</span></code>, <code class="docutils literal notranslate"><span class="pre">strip</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ground</span></code>, <code class="docutils literal notranslate"><span class="pre">temp</span></code>, <code class="docutils literal notranslate"><span class="pre">tan_d</span></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>2-port network</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="qmix.network.tee">
 <span class="sig-prename descclassname"><span class="pre">qmix.network.</span></span><span class="sig-name descname"><span class="pre">tee</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_ports</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.tee" title="Link to this definition"></a></dt>
 <dd><p>Ideal junction of several ports at one node (e.g., a tee).</p>
@@ -2822,7 +3605,7 @@ warning is issued outside of the geometric ranges.</p>
 
 </section>
 <section id="module-qmix.qtcurrent">
-<span id="qmix-qtcurrent-module"></span><h2><span class="section-number">3.6. </span>qmix.qtcurrent module<a class="headerlink" href="#module-qmix.qtcurrent" title="Link to this heading"></a></h2>
+<span id="qmix-qtcurrent-module"></span><h2><span class="section-number">4.8. </span>qmix.qtcurrent module<a class="headerlink" href="#module-qmix.qtcurrent" title="Link to this heading"></a></h2>
 <p>This module contains functions to calculate the quasiparticle tunneling
 currents passing through an SIS junction.</p>
 <p>Description:</p>
@@ -3264,7 +4047,7 @@ is 50</p></li>
 
 </section>
 <section id="module-qmix.respfn">
-<span id="qmix-respfn-module"></span><h2><span class="section-number">3.7. </span>qmix.respfn module<a class="headerlink" href="#module-qmix.respfn" title="Link to this heading"></a></h2>
+<span id="qmix-respfn-module"></span><h2><span class="section-number">4.9. </span>qmix.respfn module<a class="headerlink" href="#module-qmix.respfn" title="Link to this heading"></a></h2>
 <p>This module contains classes to represent the response function of the
 SIS junction.</p>
 <p>There are several different types of response function classes:</p>
@@ -3918,7 +4701,7 @@ a Gaussian dist. with this std. dev.</p></li>
 
 </section>
 <section id="module-qmix.small_signal">
-<span id="qmix-small-signal-module"></span><h2><span class="section-number">3.8. </span>qmix.small_signal module<a class="headerlink" href="#module-qmix.small_signal" title="Link to this heading"></a></h2>
+<span id="qmix-small-signal-module"></span><h2><span class="section-number">4.10. </span>qmix.small_signal module<a class="headerlink" href="#module-qmix.small_signal" title="Link to this heading"></a></h2>
 <p>This module contains functions for the small-signal analysis of SIS
 mixers (Tucker theory).</p>
 <p>Description:</p>
@@ -3976,6 +4759,15 @@ loss of its tuning circuit):</p>
 <span class="n">gain</span> <span class="o">=</span> <span class="n">network_gain</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z_net</span><span class="p">,</span> <span class="n">z_ext</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">tn</span> <span class="o">=</span> <span class="n">network_noise_temperature</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">z_net</span><span class="p">,</span> <span class="n">z_ext</span><span class="p">,</span> <span class="n">vgap</span><span class="p">,</span> <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_if</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
                                <span class="n">temp</span><span class="o">=</span><span class="n">temp</span><span class="p">,</span> <span class="n">temp_ext</span><span class="o">=</span><span class="n">temp</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>The mixer in a circuit.</strong> <code class="docutils literal notranslate"><span class="pre">if_output</span></code> gives the Thevenin
+equivalent of the mixer at its IF port (output impedance, signal and
+noise), and <code class="docutils literal notranslate"><span class="pre">receiver_noise_temperature</span></code> connects it to an IF chain
+with noise (a <code class="docutils literal notranslate"><span class="pre">qmix.network.Network</span></code>, e.g., an isolator and a HEMT
+amplifier from <code class="docutils literal notranslate"><span class="pre">qmix.active</span></code>), including the mismatch between the two:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tn</span><span class="p">,</span> <span class="n">gain</span> <span class="o">=</span> <span class="n">receiver_noise_temperature</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">z_net</span><span class="p">,</span> <span class="n">z_ext</span><span class="p">,</span> <span class="n">vgap</span><span class="p">,</span> <span class="n">rn</span><span class="p">,</span>
+                                      <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_if</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">if_chain</span><span class="p">)</span>
 </pre></div>
 </div>
 </div></blockquote>
@@ -4087,6 +4879,62 @@ order)</p></li>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.small_signal.if_output">
+<span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">if_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_ext</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vgap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_if</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m_in</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m_out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp_ext</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.if_output" title="Link to this definition"></a></dt>
+<dd><p>The mixer as a source at its output port (the external port at sideband
+m_out, default: the IF): its Thevenin equivalent, with the other
+sidebands terminated by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>.</p>
+<p>The output impedance follows from the load current at two different
+loads (the current is <code class="docutils literal notranslate"><span class="pre">V_T</span> <span class="pre">/</span> <span class="pre">(z_out</span> <span class="pre">+</span> <span class="pre">z_load)</span></code> for any source). The
+Thevenin voltages are given as <code class="docutils literal notranslate"><span class="pre">|V_T|^2</span></code> per unit available power of
+the input source at m_in (signal), and as the noise power that the mixer
+would deliver to a load <code class="docutils literal notranslate"><span class="pre">z_load</span></code>, <code class="docutils literal notranslate"><span class="pre">|V_T|^2</span> <span class="pre">Re(z_load)</span> <span class="pre">/</span> <span class="pre">|z_out</span> <span class="pre">+</span>
+<span class="pre">z_load|^2</span></code>, in [K] (noise; from the junctions, the network if <code class="docutils literal notranslate"><span class="pre">temp</span></code>
+is given and the terminations if <code class="docutils literal notranslate"><span class="pre">temp_ext</span></code> is given, except at m_in).
+For a mixer with a positive output resistance, the available gain is
+<code class="docutils literal notranslate"><span class="pre">v2_signal</span> <span class="pre">/</span> <span class="pre">(4</span> <span class="pre">Re</span> <span class="pre">z_out)</span></code> and the available noise temperature
+<code class="docutils literal notranslate"><span class="pre">v2_noise</span> <span class="pre">/</span> <span class="pre">(4</span> <span class="pre">Re</span> <span class="pre">z_out)</span></code>; the output resistance of an SIS mixer can
+be negative, though, so these are not used here.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">z_net=None</span></code>, one junction is connected directly to the
+sideband terminations <code class="docutils literal notranslate"><span class="pre">z_ext</span></code> (its embedding impedances, as for
+<code class="docutils literal notranslate"><span class="pre">noise_temperature</span></code>; <code class="docutils literal notranslate"><span class="pre">temp</span></code> is not used).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>y</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>h</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>z_net</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>z_ext</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>vgap</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>f_lo</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>f_if</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>m_out</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>temp</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>temp_ext</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code></p></li>
+<li><p><strong>m_in</strong> (<em>int</em>) – Input sideband (e.g., 1 for the USB)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">z_out</span></code> (normalized to Rn), <code class="docutils literal notranslate"><span class="pre">v2_signal</span></code> and <code class="docutils literal notranslate"><span class="pre">v2_noise</span></code>
+(in [K] times Rn), at each bias voltage</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
 </dd>
 </dl>
 </dd></dl>
@@ -4324,6 +5172,93 @@ included, default is <code class="docutils literal notranslate"><span class="pre
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="qmix.small_signal.receiver_noise_temperature">
+<span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">receiver_noise_temperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_ext</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vgap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_if</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m_in</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_chain</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m_out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp_ext</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.receiver_noise_temperature" title="Link to this definition"></a></dt>
+<dd><p>Noise temperature and gain of a receiver: the mixer, with its output
+port (at m_out, default: the IF) connected to port 1 of an IF chain (a
+2-port <code class="docutils literal notranslate"><span class="pre">qmix.network.Network</span></code> with noise, e.g., an isolator and an
+amplifier from <code class="docutils literal notranslate"><span class="pre">qmix.active.hemt</span></code>), whose port 2 drives a matched load.</p>
+<p>The mixer is described by its Thevenin equivalent at the output port
+(<code class="docutils literal notranslate"><span class="pre">if_output</span></code>). The noise of the IF chain is that of the chain with port
+1 terminated by the (noiseless) output impedance of the mixer, so the
+mismatch between the mixer and the chain, and the noise that the chain
+sends back into the mixer and that is reflected, are included. The
+noise of the mixer’s termination at m_in (the source) is not included
+(SSB noise temperature, as <code class="docutils literal notranslate"><span class="pre">network_noise_temperature</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>y</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>h</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>z_net</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>z_ext</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>vgap</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>f_lo</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>f_if</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>m_out</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>temp</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>temp_ext</strong> – see
+<code class="docutils literal notranslate"><span class="pre">network_output_noise</span></code> (the termination of the output port in
+<code class="docutils literal notranslate"><span class="pre">z_ext</span></code> is only used internally; the IF chain is the load);
+<code class="docutils literal notranslate"><span class="pre">z_net=None</span></code> for one junction terminated directly by <code class="docutils literal notranslate"><span class="pre">z_ext</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">if_output</span></code>)</p></li>
+<li><p><strong>rn</strong> (<em>float</em>) – Normal-state resistance, in [ohms] (to convert the
+mixer’s output impedance for the IF chain)</p></li>
+<li><p><strong>m_in</strong> (<em>int</em>) – Input sideband (e.g., 1 for the USB)</p></li>
+<li><p><strong>if_chain</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – IF chain, port 1 = input, port 2 = output; at
+the output frequency (<code class="docutils literal notranslate"><span class="pre">|m_out</span> <span class="pre">f_lo</span> <span class="pre">+</span> <span class="pre">f_if|</span></code>, in [Hz]), or over
+a range of frequencies that contains it (interpolated)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>receiver noise temperature (SSB, referred to m_in), in [K],
+and receiver gain (from the available power of the source at m_in
+to the power delivered by the IF chain into its matched load), at
+each bias voltage</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="qmix.small_signal.sideband_impedances">
 <span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">sideband_impedances</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z_if</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_usb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_lsb</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.sideband_impedances" title="Link to this definition"></a></dt>
 <dd><p>Embedding impedances at all sidebands (for the small-signal analysis).</p>
@@ -4435,10 +5370,11 @@ order, with the complex conjugate for m &lt; 0)</p>
 
 </section>
 <section id="module-qmix.superconductor">
-<span id="qmix-superconductor-module"></span><h2><span class="section-number">3.9. </span>qmix.superconductor module<a class="headerlink" href="#module-qmix.superconductor" title="Link to this heading"></a></h2>
+<span id="qmix-superconductor-module"></span><h2><span class="section-number">4.11. </span>qmix.superconductor module<a class="headerlink" href="#module-qmix.superconductor" title="Link to this heading"></a></h2>
 <p>This module contains functions and classes for the surface impedance of
-superconducting and normal metal films, for use in transmission lines (e.g.,
-<code class="docutils literal notranslate"><span class="pre">qmix.network.microstrip</span></code>).</p>
+superconducting and normal metal films, for use in transmission lines
+(<code class="docutils literal notranslate"><span class="pre">qmix.network.microstrip</span></code>, <code class="docutils literal notranslate"><span class="pre">qmix.network.stripline</span></code> and
+<code class="docutils literal notranslate"><span class="pre">qmix.network.cpw</span></code>).</p>
 <p>Description:</p>
 <blockquote>
 <div><p>The tuning circuits of SIS mixers are usually made from superconducting
@@ -4501,13 +5437,16 @@ values of the individual films are not used)</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="qmix.superconductor.Multilayer.zs">
-<span class="sig-name descname"><span class="pre">zs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.superconductor.Multilayer.zs" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">zs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">excitation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'one-sided'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.superconductor.Multilayer.zs" title="Link to this definition"></a></dt>
 <dd><p>Surface impedance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>freq</strong> (<em>float</em><em> or </em><em>ndarray</em>) – Frequency, in [Hz]</p></li>
 <li><p><strong>temp</strong> (<em>float</em>) – Temperature, in [K]</p></li>
+<li><p><strong>excitation</strong> (<em>str</em><em>, </em><em>optional</em>) – Only ‘one-sided’ (the default) is
+possible for a stack of films (fields on both sides need a
+single layer)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -4652,7 +5591,7 @@ Changing <code class="docutils literal notranslate"><span class="pre">vgap</span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.superconductor.film_impedance">
-<span class="sig-prename descclassname"><span class="pre">qmix.superconductor.</span></span><span class="sig-name descname"><span class="pre">film_impedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_back</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.superconductor.film_impedance" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">qmix.superconductor.</span></span><span class="sig-name descname"><span class="pre">film_impedance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_back</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">excitation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'one-sided'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.superconductor.film_impedance" title="Link to this definition"></a></dt>
 <dd><p>Surface impedance of a film (or a stack of films) of finite thickness.</p>
 <p>Each layer is treated as a section of transmission line, with the wave
 impedance and wavenumber of a plane wave in the metal (local
@@ -4660,6 +5599,12 @@ conductivity, including the displacement current). The back of the
 stack is terminated by <code class="docutils literal notranslate"><span class="pre">z_back</span></code>; this models radiation from the back
 side, and only matters for films thinner than a few penetration depths.
 (<code class="docutils literal notranslate"><span class="pre">mattisbardeen.film_impedance</span></code>.)</p>
+<p>A single film with fields on both sides (no <code class="docutils literal notranslate"><span class="pre">z_back</span></code>) has the surface
+impedance <code class="docutils literal notranslate"><span class="pre">Z1</span> <span class="pre">coth(gamma</span> <span class="pre">d</span> <span class="pre">/</span> <span class="pre">2)</span></code> seen from either side for equal
+currents on the two faces (<code class="docutils literal notranslate"><span class="pre">excitation='symmetric'</span></code>, e.g., the center
+conductor of a stripline), and <code class="docutils literal notranslate"><span class="pre">Z1</span> <span class="pre">tanh(gamma</span> <span class="pre">d</span> <span class="pre">/</span> <span class="pre">2)</span></code> for opposite
+currents (<code class="docutils literal notranslate"><span class="pre">'antisymmetric'</span></code>), with <code class="docutils literal notranslate"><span class="pre">Z1</span></code> and <code class="docutils literal notranslate"><span class="pre">gamma</span></code> the wave
+impedance and propagation constant in the metal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -4671,6 +5616,9 @@ conductivity in [S/m] (scalar or one value per frequency) and
 <code class="docutils literal notranslate"><span class="pre">thickness</span></code> is in [m].</p></li>
 <li><p><strong>z_back</strong> (<em>complex</em><em>, </em><em>optional</em>) – Impedance behind the last layer, in
 [ohms]; default is the impedance of free space</p></li>
+<li><p><strong>excitation</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘one-sided’ (default), ‘symmetric’ or
+‘antisymmetric’ (fields on both sides of a single layer; no
+<code class="docutils literal notranslate"><span class="pre">z_back</span></code>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -4716,12 +5664,16 @@ the BCS ratio.</p>
 
 </section>
 <section id="module-qmix">
-<span id="module-contents"></span><h2><span class="section-number">3.10. </span>Module contents<a class="headerlink" href="#module-qmix" title="Link to this heading"></a></h2>
+<span id="module-contents"></span><h2><span class="section-number">4.12. </span>Module contents<a class="headerlink" href="#module-qmix" title="Link to this heading"></a></h2>
 <p>Quantum Mixing Software</p>
 <p>QMix is used to simulate Superconductor/Insulator/Superconductor (SIS) mixers.
 It uses multi-tone spectral domain analysis, which makes QMix ideal for
 simulating higher-order harmonics, power saturation and wide IF bandwidth
-devices.</p>
+devices. It also includes small-signal (Tucker) analysis of gain and noise,
+circuits with several junctions, S-parameter embedding networks with
+superconducting transmission lines, noise in general circuits (incl.
+transistor amplifiers), distributed SIS frequency multipliers, and tools for
+analyzing experimental data.</p>
 </section>
 </section>
 
@@ -4729,8 +5681,8 @@ devices.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="capabilities.html" class="btn btn-neutral float-left" title="2. Capabilities and Limitations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="qmix.exp.html" class="btn btn-neutral float-right" title="3.1.1. qmix.exp package" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="conventions.html" class="btn btn-neutral float-left" title="3. Conventions and Units" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="qmix.exp.html" class="btn btn-neutral float-right" title="4.1.1. qmix.exp package" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

@@ -13,10 +13,26 @@ Subpackages
 Submodules
 ----------
 
+qmix.active module
+------------------
+
+.. automodule:: qmix.active
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 qmix.circuit module
 -------------------
 
 .. automodule:: qmix.circuit
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+qmix.dsm module
+---------------
+
+.. automodule:: qmix.dsm
     :members:
     :undoc-members:
     :show-inheritance:

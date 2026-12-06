@@ -1,0 +1,430 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14. Example #9: Distributed SIS junctions, linear model &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="15. References" href="references.html" />
+    <link rel="prev" title="13. Example #8: Many tones and the Fourier-shift method" href="many-tones.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">14. Example #9: Distributed SIS junctions, linear model</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#Measured-DC-I-V-curve-and-response-function">14.1. Measured DC I-V curve and response function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Linear-model">14.2. Linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Input-impedance-vs.-frequency">14.3. Input impedance vs. frequency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Line-properties-vs.-drive-level">14.4. Line properties vs. drive level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Drive-level-vs.-position">14.5. Drive level vs. position</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">14. </span>Example #9: Distributed SIS junctions, linear model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/dsm-linear-model.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Example-#9:-Distributed-SIS-junctions,-linear-model">
+<h1><span class="section-number">14. </span>Example #9: Distributed SIS junctions, linear model<a class="headerlink" href="#Example-#9:-Distributed-SIS-junctions,-linear-model" title="Link to this heading"></a></h1>
+<p>Electrical properties of the distributed SIS frequency multiplier (DSM) from the <strong>linear transmission line model</strong> (Rashid <em>et al.</em> 2016).</p>
+<p>The tunneling current is linearized: QMix gives the AC tunneling admittance of the junction, <span class="math notranslate nohighlight">\(Y_j\)</span>, at a fixed drive level <span class="math notranslate nohighlight">\(\alpha = V_\omega / V_\mathrm{ph}\)</span> and bias voltage. The DSM is then a uniform lossy transmission line, open-circuited at the far end, with</p>
+<ul class="simple">
+<li><p>series impedance per unit length <span class="math notranslate nohighlight">\(Z\)</span>: parallel-plate inductance plus the surface impedance of the wiring and ground layers (<code class="docutils literal notranslate"><span class="pre">dsm.calculate_z_term</span></code>),</p></li>
+<li><p>shunt admittance per unit length <span class="math notranslate nohighlight">\(Y = W\,(j\omega C_s + Y_j)\)</span>,</p></li>
+<li><p>propagation constant <span class="math notranslate nohighlight">\(\gamma = \alpha_\gamma + j\beta_\gamma = \sqrt{ZY}\)</span> and characteristic impedance <span class="math notranslate nohighlight">\(Z_0 = \sqrt{Z/Y}\)</span>,</p></li>
+<li><p>input impedance <span class="math notranslate nohighlight">\(Z_\mathrm{in} = Z_0 / \tanh(\gamma L)\)</span>.</p></li>
+</ul>
+<p>The notebook sweeps frequency, drive level and position along the DSM. Example #10 solves the full non-linear model with <code class="docutils literal notranslate"><span class="pre">qmix.dsm.solve_dsj</span></code>.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.constants</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">qmix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qmix</span><span class="w"> </span><span class="kn">import</span> <span class="n">dsm</span>
+
+<span class="c1"># https://github.com/garrettj403/SciencePlots</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scienceplots</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">use</span><span class="p">([</span><span class="s1">'science'</span><span class="p">,</span> <span class="s1">'notebook'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Measured DSM (Nb/AlOx/Nb): dimensions and layers, in SI units</span>
+<span class="n">dsm_param</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">L</span> <span class="o">=</span> <span class="mf">20e-6</span><span class="p">,</span>                    <span class="c1"># length [m]</span>
+                 <span class="n">W</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>                     <span class="c1"># width [m]</span>
+                 <span class="n">N</span> <span class="o">=</span> <span class="mi">40</span><span class="p">,</span>                       <span class="c1"># number of segments in the model</span>
+                 <span class="n">dw</span> <span class="o">=</span> <span class="mf">450e-9</span><span class="p">,</span>                  <span class="c1"># wiring layer thickness [m]</span>
+                 <span class="n">dg</span> <span class="o">=</span> <span class="mf">250e-9</span><span class="p">,</span>                  <span class="c1"># ground layer thickness [m]</span>
+                 <span class="n">di</span> <span class="o">=</span> <span class="mf">0.85e-9</span><span class="p">,</span>                 <span class="c1"># insulation barrier thickness [m]</span>
+                 <span class="n">Cs</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.8</span> <span class="o">*</span> <span class="mi">40</span><span class="p">),</span>  <span class="c1"># specific capacitance [F/m^2] (Rn = 0.8 ohms, A = 40 um^2)</span>
+                 <span class="n">T</span> <span class="o">=</span> <span class="mf">4.</span><span class="p">,</span>                       <span class="c1"># temperature [K]</span>
+                 <span class="n">Vgap</span> <span class="o">=</span> <span class="mf">2.83e-3</span><span class="p">)</span>               <span class="c1"># gap voltage of the films [V]</span>
+<span class="n">dsm_param</span><span class="p">[</span><span class="s1">'A'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'W'</span><span class="p">]</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span>  <span class="c1"># area [m^2]</span>
+
+<span class="c1"># Niobium films</span>
+<span class="n">nb_param</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">condn</span> <span class="o">=</span> <span class="mf">1.57e7</span><span class="p">,</span>   <span class="c1"># normal-state conductivity [S/m]</span>
+                <span class="n">Tc</span> <span class="o">=</span> <span class="mf">9.2</span><span class="p">)</span>         <span class="c1"># critical temperature [K]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_dciv</span><span class="p">(</span><span class="n">v_smear</span><span class="o">=</span><span class="mf">0.022</span><span class="p">,</span> <span class="n">current_scale</span><span class="o">=</span><span class="mf">1.</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Measured DC I-V curve of the device (two DSMs in parallel, hence i_multiplier=0.5)."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">genfromtxt</span><span class="p">(</span><span class="s1">'example-data/dsm-dciv.csv'</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s1">','</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*=</span> <span class="n">current_scale</span>
+    <span class="k">return</span> <span class="n">qmix</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">DCData</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">v_fmt</span><span class="o">=</span><span class="s1">'V'</span><span class="p">,</span> <span class="n">i_fmt</span><span class="o">=</span><span class="s1">'A'</span><span class="p">,</span> <span class="n">filter_nwind</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">i_multiplier</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                           <span class="n">area</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">v_smear</span><span class="o">=</span><span class="n">v_smear</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<section id="Measured-DC-I-V-curve-and-response-function">
+<h2><span class="section-number">14.1. </span>Measured DC I-V curve and response function<a class="headerlink" href="#Measured-DC-I-V-curve-and-response-function" title="Link to this heading"></a></h2>
+<p>The measured DC I-V curve (with its current scaled by 25/20) sets the gap voltage and normal resistance. The response function is QMix’s polynomial model of an ideal I-V curve (order 50), not the measured curve.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dciv</span> <span class="o">=</span> <span class="n">load_dciv</span><span class="p">(</span><span class="n">v_smear</span><span class="o">=</span><span class="mf">0.018</span><span class="p">,</span> <span class="n">current_scale</span><span class="o">=</span><span class="mi">25</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">resp</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">respfn</span><span class="o">.</span><span class="n">RespFnPolynomial</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Linear-model">
+<h2><span class="section-number">14.2. </span>Linear model<a class="headerlink" href="#Linear-model" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">junction_admittance</span></code> calculates <span class="math notranslate nohighlight">\(Y_j\)</span> (per unit area) at one frequency, drive level and bias voltage, and <code class="docutils literal notranslate"><span class="pre">line_properties</span></code> builds the transmission line from it.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">junction_admittance</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">vb</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="mi">15</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""AC tunneling admittance per unit area [S/m^2] at frequency f [Hz],</span>
+<span class="sd">    drive level alpha and bias voltage vb [V]."""</span>
+    <span class="n">cct</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">initialize_cct</span><span class="p">(</span><span class="n">dciv</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+    <span class="n">cct</span><span class="o">.</span><span class="n">vb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">vb</span> <span class="o">/</span> <span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span><span class="p">])</span>
+    <span class="n">cct</span><span class="o">.</span><span class="n">vb_npts</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">vj</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">f</span> <span class="o">*</span> <span class="n">sc</span><span class="o">.</span><span class="n">h</span> <span class="o">/</span> <span class="n">sc</span><span class="o">.</span><span class="n">e</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">ij</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">calculate_qtc</span><span class="p">(</span><span class="n">cct</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">vj</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="n">num_b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ij</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">vj</span> <span class="o">/</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'A'</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">line_properties</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">Yj</span><span class="p">,</span> <span class="n">Vgap</span><span class="o">=</span><span class="n">dsm_param</span><span class="p">[</span><span class="s1">'Vgap'</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Propagation constant and characteristic impedance of the DSM.</span>
+
+<span class="sd">    Vgap is the gap voltage of the films, used for the surface impedance."""</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">calculate_z_term</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">dsm_param</span><span class="p">,</span> <span class="s1">'Vgap'</span><span class="p">:</span> <span class="n">Vgap</span><span class="p">},</span> <span class="o">**</span><span class="n">nb_param</span><span class="p">)</span>
+    <span class="n">Y</span> <span class="o">=</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'W'</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">f</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'Cs'</span><span class="p">]</span> <span class="o">+</span> <span class="n">Yj</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Z</span> <span class="o">*</span> <span class="n">Y</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Z</span> <span class="o">/</span> <span class="n">Y</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Input-impedance-vs.-frequency">
+<h2><span class="section-number">14.3. </span>Input impedance vs. frequency<a class="headerlink" href="#Input-impedance-vs.-frequency" title="Link to this heading"></a></h2>
+<p>Drive level <span class="math notranslate nohighlight">\(\alpha = 1\)</span>, with the junction biased in the middle of the first photon step below the gap (<span class="math notranslate nohighlight">\(V_\mathrm{gap} - V_\mathrm{ph}/2\)</span>, so the bias changes with frequency). The frequency grid is refined around the half-wavelength resonance at ~179 GHz. This section uses the gap voltage of the measured I-V curve for the films, not <code class="docutils literal notranslate"><span class="pre">dsm_param['Vgap']</span></code>.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Frequency sweep, refined around 178-180 GHz</span>
+<span class="n">freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
+                     <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">178.1</span><span class="p">,</span> <span class="mi">179</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span>
+                     <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">179.1</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)]</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">)</span>
+
+<span class="n">Yj</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">junction_admittance</span><span class="p">(</span><span class="n">_f</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span> <span class="o">-</span> <span class="n">_f</span> <span class="o">*</span> <span class="n">sc</span><span class="o">.</span><span class="n">h</span> <span class="o">/</span> <span class="n">sc</span><span class="o">.</span><span class="n">e</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">_f</span> <span class="ow">in</span> <span class="n">freq</span><span class="p">])</span>
+<span class="n">gamma</span><span class="p">,</span> <span class="n">z0</span> <span class="o">=</span> <span class="n">line_properties</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="n">Yj</span><span class="p">,</span> <span class="n">Vgap</span><span class="o">=</span><span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span><span class="p">)</span>
+<span class="n">zin</span> <span class="o">=</span> <span class="n">z0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax2</span><span class="p">,</span> <span class="n">ax1</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">hspace</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax3</span> <span class="o">=</span> <span class="n">ax2</span><span class="o">.</span><span class="n">twinx</span><span class="p">()</span>
+
+<span class="c1"># Propagation constant</span>
+<span class="n">ln1</span> <span class="o">=</span> <span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">gamma</span><span class="o">.</span><span class="n">real</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span> <span class="o">*</span> <span class="mf">8.685</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\alpha_\gamma\cdot L$'</span><span class="p">)</span>
+<span class="n">ln2</span> <span class="o">=</span> <span class="n">ax3</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">gamma</span><span class="o">.</span><span class="n">imag</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">],</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'r'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\beta_\gamma\cdot L$'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\alpha_\gamma\cdot L$ (dB)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+<span class="n">ax3</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+<span class="n">ax3</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="s1">'0'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$2\pi$'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$4\pi$'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$6\pi$'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$8\pi$'</span><span class="p">])</span>
+<span class="n">ax3</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">])</span>
+<span class="n">ax3</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\beta_\gamma\cdot L$ (rad.)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">ln1</span> <span class="o">+</span> <span class="n">ln2</span><span class="p">,</span> <span class="p">[</span><span class="n">l</span><span class="o">.</span><span class="n">get_label</span><span class="p">()</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">ln1</span> <span class="o">+</span> <span class="n">ln2</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+           <span class="n">title</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\gamma=\alpha_\gamma+j\beta_\gamma$'</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">framealpha</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># Input and characteristic impedance</span>
+<span class="n">ln1</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">zin</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="s1">'k-'</span><span class="p">,</span>  <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Z_\mathrm</span><span class="si">{in}</span><span class="s1">$ real'</span><span class="p">)</span>
+<span class="n">ln2</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">zin</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="s1">'b-'</span><span class="p">,</span>  <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Z_\mathrm</span><span class="si">{in}</span><span class="s1">$ imag'</span><span class="p">)</span>
+<span class="n">ln3</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">z0</span><span class="o">.</span><span class="n">real</span><span class="p">,</span>  <span class="s1">'k--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Z_0$ real'</span><span class="p">)</span>
+<span class="n">ln4</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">z0</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span>  <span class="s1">'b--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Z_0$ imag'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Impedance ($\Omega$)'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Frequency (GHz)'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">])</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">([</span><span class="o">-</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">])</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">add_artist</span><span class="p">(</span><span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="p">[</span><span class="n">ln1</span><span class="p">,</span> <span class="n">ln3</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">framealpha</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="p">[</span><span class="n">ln2</span><span class="p">,</span> <span class="n">ln4</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">framealpha</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">align_ylabels</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-linear-model_9_0.png" src="_images/dsm-linear-model_9_0.png" />
+</div>
+</div>
+<p>Resonant frequencies, i.e., where the electrical length <span class="math notranslate nohighlight">\(\beta_\gamma L\)</span> is a multiple of <span class="math notranslate nohighlight">\(\pi\)</span> (within the sweep):</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">beta_l</span> <span class="o">=</span> <span class="n">gamma</span><span class="o">.</span><span class="n">imag</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">beta_l</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">f_res</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">beta_l</span><span class="p">,</span> <span class="n">freq</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"beta*L = </span><span class="si">{:d}</span><span class="s2"> pi: </span><span class="si">{:6.1f}</span><span class="s2"> GHz"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">f_res</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+beta*L = 1 pi:  180.0 GHz
+beta*L = 2 pi:  357.3 GHz
+beta*L = 3 pi:  519.8 GHz
+beta*L = 4 pi:  663.1 GHz
+beta*L = 5 pi:  774.6 GHz
+beta*L = 6 pi:  928.5 GHz
+</pre></div></div>
+</div>
+</section>
+<section id="Line-properties-vs.-drive-level">
+<h2><span class="section-number">14.4. </span>Line properties vs. drive level<a class="headerlink" href="#Line-properties-vs.-drive-level" title="Link to this heading"></a></h2>
+<p>At 142.5 GHz, with the junction biased at the gap voltage. The drive level changes <span class="math notranslate nohighlight">\(Y_j\)</span>, and therefore the loss and the electrical length of the DSM.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">f0</span> <span class="o">=</span> <span class="mf">142.5e9</span>       <span class="c1"># frequency [Hz]</span>
+<span class="n">vb0</span> <span class="o">=</span> <span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span>    <span class="c1"># bias voltage [V]</span>
+
+<span class="n">alphas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>
+<span class="n">Yj</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">junction_admittance</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">vb0</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">alphas</span><span class="p">])</span>
+<span class="n">gamma</span><span class="p">,</span> <span class="n">z0</span> <span class="o">=</span> <span class="n">line_properties</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span> <span class="n">Yj</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">hspace</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax2</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">twinx</span><span class="p">()</span>
+
+<span class="c1"># Propagation constant</span>
+<span class="n">ln1</span> <span class="o">=</span> <span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">alphas</span><span class="p">,</span> <span class="n">gamma</span><span class="o">.</span><span class="n">real</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span> <span class="o">*</span> <span class="mf">8.685</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\alpha_\gamma\cdot L$'</span><span class="p">)</span>
+<span class="n">ln2</span> <span class="o">=</span> <span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">alphas</span><span class="p">,</span> <span class="n">gamma</span><span class="o">.</span><span class="n">imag</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="s1">'r--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\beta_\gamma\cdot L$'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\alpha_\gamma{\cdot}L$ (dB)'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\beta_\gamma{\cdot}L$ (rad)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">1.25</span><span class="p">])</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="s1">'0'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$\pi/4$'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$\pi/2$'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$3\pi/4$'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$\pi$'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$5\pi/4$'</span><span class="p">])</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">ln1</span> <span class="o">+</span> <span class="n">ln2</span><span class="p">,</span> <span class="p">[</span><span class="n">l</span><span class="o">.</span><span class="n">get_label</span><span class="p">()</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">ln1</span> <span class="o">+</span> <span class="n">ln2</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># Characteristic impedance</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">alphas</span><span class="p">,</span> <span class="n">z0</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">,</span>   <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'Real'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">alphas</span><span class="p">,</span> <span class="n">z0</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="s1">'r--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'Imaginary'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">alphas</span><span class="o">.</span><span class="n">max</span><span class="p">()])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.75</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Junction drive level, $\alpha$'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$Z_0$ ($\Omega$)'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="o">.</span><span class="n">align_ylabels</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-linear-model_14_0.png" src="_images/dsm-linear-model_14_0.png" />
+</div>
+</div>
+</section>
+<section id="Drive-level-vs.-position">
+<h2><span class="section-number">14.5. </span>Drive level vs. position<a class="headerlink" href="#Drive-level-vs.-position" title="Link to this heading"></a></h2>
+<p>Same frequency and bias, with <span class="math notranslate nohighlight">\(\alpha = 1\)</span>. Along the open-circuited line, the voltage at distance <span class="math notranslate nohighlight">\(x\)</span> from the open end is <span class="math notranslate nohighlight">\(V(x) = V_\mathrm{in} \cosh(\gamma x) / \cosh(\gamma L)\)</span>, and the input admittance of the section between the open end and <span class="math notranslate nohighlight">\(x\)</span> is <span class="math notranslate nohighlight">\(Y_\mathrm{in}(x) = \tanh(\gamma x) / Z_0\)</span>.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">gamma</span><span class="p">,</span> <span class="n">z0</span> <span class="o">=</span> <span class="n">line_properties</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span> <span class="n">junction_admittance</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="n">vb0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Attenuation:       </span><span class="si">{:.2f}</span><span class="s2"> dB"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">gamma</span><span class="o">.</span><span class="n">real</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span> <span class="o">*</span> <span class="mf">8.685</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Electrical length: </span><span class="si">{:.3f}</span><span class="s2"> rad"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">gamma</span><span class="o">.</span><span class="n">imag</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]))</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">],</span> <span class="mi">201</span><span class="p">)</span>      <span class="c1"># distance from the open end</span>
+<span class="n">yin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">z0</span>
+<span class="n">drive</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cosh</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">cosh</span><span class="p">(</span><span class="n">gamma</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]))</span>  <span class="c1"># relative to the input</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Attenuation:       22.89 dB
+Electrical length: 1.579 rad
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">hspace</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">yin</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">,</span>   <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Y_\mathrm</span><span class="si">{in}</span><span class="s1">$ real'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">yin</span><span class="o">.</span><span class="n">imag</span><span class="p">,</span> <span class="s1">'r--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$Y_\mathrm</span><span class="si">{in}</span><span class="s1">$ imag'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">],</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Input admittance (S)'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">drive</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">/</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">xlabel</span><span class="o">=</span><span class="sa">r</span><span class="s1">'Distance from open-circuit end ($\mu$m)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Relative drive level'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-linear-model_17_0.png" src="_images/dsm-linear-model_17_0.png" />
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="many-tones.html" class="btn btn-neutral float-left" title="13. Example #8: Many tones and the Fourier-shift method" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="references.html" class="btn btn-neutral float-right" title="15. References" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

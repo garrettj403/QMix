@@ -1,0 +1,171 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Conventions and Units &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="4. Package API" href="qmix.html" />
+    <link rel="prev" title="2. Capabilities and Limitations" href="capabilities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">3. Conventions and Units</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#normalization">3.1. Normalization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#phasors-and-signs">3.2. Phasors and signs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#noise">3.3. Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#networks">3.4. Networks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#arrays">3.5. Arrays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#frequencies">3.6. Frequencies</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">3. </span>Conventions and Units</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/conventions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="conventions-and-units">
+<span id="conventions"></span><h1><span class="section-number">3. </span>Conventions and Units<a class="headerlink" href="#conventions-and-units" title="Link to this heading"></a></h1>
+<p>This page collects the conventions that are used throughout QMix: units and normalization, phasors, noise, networks and the layout of the arrays.</p>
+<section id="normalization">
+<h2><span class="section-number">3.1. </span>Normalization<a class="headerlink" href="#normalization" title="Link to this heading"></a></h2>
+<p>Simulations of the junctions are normalized:</p>
+<ul class="simple">
+<li><p>voltages to the gap voltage <span class="math notranslate nohighlight">\(V_\mathrm{gap}\)</span>,</p></li>
+<li><p>currents to the gap current <span class="math notranslate nohighlight">\(I_\mathrm{gap} = V_\mathrm{gap} / R_n\)</span>,</p></li>
+<li><p>impedances to the normal-state resistance <span class="math notranslate nohighlight">\(R_n\)</span> (admittances to <span class="math notranslate nohighlight">\(1 / R_n\)</span>),</p></li>
+<li><p>frequencies to the gap frequency <span class="math notranslate nohighlight">\(f_\mathrm{gap} = e V_\mathrm{gap} / h\)</span> (e.g., 677 GHz for <span class="math notranslate nohighlight">\(V_\mathrm{gap} = 2.8\)</span> mV).</p></li>
+</ul>
+<p>In these units, a frequency equals the voltage of one photon, <span class="math notranslate nohighlight">\(h f / e\)</span> (normalized), so a frequency is also the width of a photon step. <a class="reference internal" href="qmix.html#qmix.circuit.EmbeddingCircuit" title="qmix.circuit.EmbeddingCircuit"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.circuit.EmbeddingCircuit</span></code></a> takes <span class="math notranslate nohighlight">\(V_\mathrm{gap}\)</span> and <span class="math notranslate nohighlight">\(R_n\)</span> to convert to and from physical units (e.g., <code class="docutils literal notranslate"><span class="pre">cct.fgap</span></code>, <code class="docutils literal notranslate"><span class="pre">cct.available_power</span></code>). Noise temperatures are always in K (the gap voltage is passed separately).</p>
+<p>Values are <em>not</em> normalized where QMix works with physical circuits and measurements: <a class="reference internal" href="qmix.html#module-qmix.network" title="qmix.network"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.network</span></code></a> (frequencies in Hz, impedances in ohms), <a class="reference internal" href="qmix.html#module-qmix.superconductor" title="qmix.superconductor"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.superconductor</span></code></a> and <a class="reference internal" href="qmix.html#module-qmix.active" title="qmix.active"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.active</span></code></a> (SI units), and the raw data in <a class="reference internal" href="qmix.exp.html#module-qmix.exp" title="qmix.exp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp</span></code></a> (mV and mA by default; the results are normalized). Functions that connect the two take the values they need, e.g., <a class="reference internal" href="qmix.html#qmix.network.set_thevenin" title="qmix.network.set_thevenin"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.set_thevenin()</span></code></a> writes normalized values into a circuit, and <a class="reference internal" href="qmix.html#qmix.small_signal.receiver_noise_temperature" title="qmix.small_signal.receiver_noise_temperature"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.receiver_noise_temperature()</span></code></a> takes <span class="math notranslate nohighlight">\(R_n\)</span> to compare the mixer with an IF chain in ohms.</p>
+<p>Several junctions are normalized to one gap voltage and one normal-state resistance (those of the circuit); each junction has a relative area (<code class="docutils literal notranslate"><span class="pre">cct.area[j]</span></code> = <span class="math notranslate nohighlight">\(R_n / R_{n,j}\)</span>) and a relative gap voltage (<code class="docutils literal notranslate"><span class="pre">cct.gap_voltage[j]</span></code>).</p>
+</section>
+<section id="phasors-and-signs">
+<h2><span class="section-number">3.2. </span>Phasors and signs<a class="headerlink" href="#phasors-and-signs" title="Link to this heading"></a></h2>
+<p>Time-dependent voltages and currents are written as phasors with the engineering convention <span class="math notranslate nohighlight">\(e^{+j\omega t}\)</span>, <span class="math notranslate nohighlight">\(v(t) = \mathrm{Re}\{V e^{j \omega t}\}\)</span>. So an inductive reactance is positive, <span class="math notranslate nohighlight">\(Z = j \omega L\)</span>, and the conductivity of a superconductor is <span class="math notranslate nohighlight">\(\sigma_1 - j \sigma_2\)</span>.</p>
+<p>The phasors of the simulations are <strong>peak</strong> amplitudes: a voltage <span class="math notranslate nohighlight">\(V\)</span> across a resistance <span class="math notranslate nohighlight">\(R\)</span> dissipates <span class="math notranslate nohighlight">\(|V|^2 / 2R\)</span>, and a Thevenin source with the voltage <span class="math notranslate nohighlight">\(V_T\)</span> and the impedance <span class="math notranslate nohighlight">\(Z_T\)</span> has the available power <span class="math notranslate nohighlight">\(|V_T|^2 / 8 \, \mathrm{Re}(Z_T)\)</span>. Noise is described by <strong>RMS</strong> quantities: spectral densities of RMS noise currents and voltages, and noise powers per unit bandwidth (see below).</p>
+<p>The <strong>bias voltage</strong> is the DC voltage across the junction (the junction is voltage-biased). With a DC bias network for several junctions (e.g., a series array with a bias resistor), the DC voltages of the junctions are solved for, and <code class="docutils literal notranslate"><span class="pre">vb</span></code> holds them.</p>
+</section>
+<section id="noise">
+<h2><span class="section-number">3.3. </span>Noise<a class="headerlink" href="#noise" title="Link to this heading"></a></h2>
+<p>Noise is a one-sided power spectral density divided by Boltzmann’s constant, i.e., a noise temperature in K: the noise power <span class="math notranslate nohighlight">\(k_B T \Delta f\)</span> that a matched source at the temperature <span class="math notranslate nohighlight">\(T\)</span> delivers to a matched load. Thermal sources use the Callen-Welton temperature <span class="math notranslate nohighlight">\(T_\mathrm{CW} = (h f / 2 k_B) \coth(h f / 2 k_B T)\)</span>, which includes the zero-point fluctuations, at the physical frequency of the noise. The noise matrix of the junctions, <span class="math notranslate nohighlight">\(\mathbf{H}\)</span>, is a spectral density of RMS currents in units of <span class="math notranslate nohighlight">\(e I_\mathrm{gap}\)</span>. Noise temperatures of mixers are single sideband (SSB) unless stated otherwise. See <a class="reference internal" href="noise.html#noise"><span class="std std-ref">Noise</span></a>.</p>
+</section>
+<section id="networks">
+<h2><span class="section-number">3.4. </span>Networks<a class="headerlink" href="#networks" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="qmix.html#qmix.network.Network" title="qmix.network.Network"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.network.Network</span></code></a> uses power waves (Kurokawa, 1965), <span class="math notranslate nohighlight">\(a = (V + Z_\mathrm{ref} I) / 2 \sqrt{\mathrm{Re}\, Z_\mathrm{ref}}\)</span> and <span class="math notranslate nohighlight">\(b = (V - Z_\mathrm{ref}^* I) / 2 \sqrt{\mathrm{Re}\, Z_\mathrm{ref}}\)</span>, with one reference impedance per port and frequency (<code class="docutils literal notranslate"><span class="pre">net.z0</span></code>), and <span class="math notranslate nohighlight">\(I\)</span> flowing into the port. For real reference impedances, these are the usual traveling waves. A port is <em>matched</em> when it is terminated by its reference impedance. Ports are numbered from 1, as in Touchstone files. The noise correlation matrix of a network (<code class="docutils literal notranslate"><span class="pre">net.c</span></code>) is in K, like SuperMix’s <code class="docutils literal notranslate"><span class="pre">C</span></code>.</p>
+<p>Ports whose reference impedance is not a valid power-wave reference (an imaginary port impedance, e.g., a waveguide below cutoff) are connected directly, without renormalizing them.</p>
+</section>
+<section id="arrays">
+<h2><span class="section-number">3.5. </span>Arrays<a class="headerlink" href="#arrays" title="Link to this heading"></a></h2>
+<p>The arrays of a simulation have their axes in a fixed order: tone <code class="docutils literal notranslate"><span class="pre">f</span></code>, harmonic <code class="docutils literal notranslate"><span class="pre">p</span></code>, and bias voltage <code class="docutils literal notranslate"><span class="pre">i</span></code> last, e.g., <code class="docutils literal notranslate"><span class="pre">vt[f,</span> <span class="pre">p]</span></code>, <code class="docutils literal notranslate"><span class="pre">zt[f,</span> <span class="pre">p]</span></code> and <code class="docutils literal notranslate"><span class="pre">vj[f,</span> <span class="pre">p,</span> <span class="pre">i]</span></code>. The tone and harmonic axes are <strong>indexed from 1</strong>: index 0 is unused, so that <code class="docutils literal notranslate"><span class="pre">vt[1,</span> <span class="pre">1]</span></code> is the first harmonic of the first tone (in <code class="docutils literal notranslate"><span class="pre">vj</span></code>, <code class="docutils literal notranslate"><span class="pre">vj[0,</span> <span class="pre">0]</span></code> is not used either; the DC bias is <code class="docutils literal notranslate"><span class="pre">cct.vb</span></code>). Several junctions add a junction axis in front, indexed from 0: <code class="docutils literal notranslate"><span class="pre">vt[j,</span> <span class="pre">f,</span> <span class="pre">p]</span></code>, <code class="docutils literal notranslate"><span class="pre">zt[j,</span> <span class="pre">l,</span> <span class="pre">f,</span> <span class="pre">p]</span></code> (an impedance matrix between junctions <code class="docutils literal notranslate"><span class="pre">j</span></code> and <code class="docutils literal notranslate"><span class="pre">l</span></code>), <code class="docutils literal notranslate"><span class="pre">vj[j,</span> <span class="pre">f,</span> <span class="pre">p,</span> <span class="pre">i]</span></code>, <code class="docutils literal notranslate"><span class="pre">vb[j,</span> <span class="pre">i]</span></code>.</p>
+<p>In the small-signal analysis, the sidebands <span class="math notranslate nohighlight">\(m = -M, \ldots, M\)</span> are at the frequencies <span class="math notranslate nohighlight">\(m f_\mathrm{LO} + f_\mathrm{IF}\)</span>, in natural order (sideband <span class="math notranslate nohighlight">\(m\)</span> at index <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">+</span> <span class="pre">num_sb</span></code>): <span class="math notranslate nohighlight">\(m = 0\)</span> is the IF, <span class="math notranslate nohighlight">\(m = 1\)</span> the USB and <span class="math notranslate nohighlight">\(m = -1\)</span> the LSB of the first LO harmonic. For <span class="math notranslate nohighlight">\(m &lt; 0\)</span> the frequency is negative, so the phasors and impedances there are the complex conjugates of the physical LSB values. <a class="reference internal" href="qmix.html#qmix.small_signal.sideband_impedances" title="qmix.small_signal.sideband_impedances"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.sideband_impedances()</span></code></a> and <a class="reference internal" href="qmix.html#qmix.small_signal.sideband_voltages" title="qmix.small_signal.sideband_voltages"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.sideband_voltages()</span></code></a> take the physical values and convert them, and <a class="reference internal" href="qmix.html#qmix.small_signal.lsb" title="qmix.small_signal.lsb"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.lsb()</span></code></a> converts the results back. Matrices are <code class="docutils literal notranslate"><span class="pre">y[m,</span> <span class="pre">n,</span> <span class="pre">i]</span></code> (or <code class="docutils literal notranslate"><span class="pre">y[j,</span> <span class="pre">m,</span> <span class="pre">n,</span> <span class="pre">i]</span></code> for several junctions).</p>
+</section>
+<section id="frequencies">
+<h2><span class="section-number">3.6. </span>Frequencies<a class="headerlink" href="#frequencies" title="Link to this heading"></a></h2>
+<p>The tunneling current is calculated at frequencies that are combinations of the tones, <span class="math notranslate nohighlight">\(a_1 f_1 + a_2 f_2 + \ldots\)</span>, and QMix matches them after rounding the normalized frequencies to 4 decimal places. Tones (or their combinations) that are closer than about <span class="math notranslate nohighlight">\(10^{-4}\)</span> (normalized; ~70 MHz for Nb) are therefore treated as the same frequency. The small-signal analysis has no such limit: it gives the response at any IF frequency, including zero.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="capabilities.html" class="btn btn-neutral float-left" title="2. Capabilities and Limitations" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="qmix.html" class="btn btn-neutral float-right" title="4. Package API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

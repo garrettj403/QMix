@@ -50,15 +50,19 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.html">3. Package API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="theory.html">4. Theory</a></li>
-<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">5. Example #1: Creating a simple 1 tone simulation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">6. Example #2: Simulating an SIS mixer</a></li>
-<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">7. Example #3: Analyzing experimental data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">8. Example #4: Embedding impedance from HFSS</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">9. Example #5: Power saturation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">10. Example #6: Multiple junctions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">11. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
 </ul>
 
         </div>
@@ -89,7 +93,7 @@
 <h1><span class="section-number">1. </span>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h1>
 <section id="installing-qmix-using-pip">
 <h2><span class="section-number">1.1. </span>Installing QMix using pip<a class="headerlink" href="#installing-qmix-using-pip" title="Link to this heading"></a></h2>
-<p>The easiest way to install QMix is using <code class="docutils literal notranslate"><span class="pre">pip</span></code>:</p>
+<p>QMix requires Python 3.10 or later. The easiest way to install QMix is using <code class="docutils literal notranslate"><span class="pre">pip</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m pip install QMix</span>
 </pre></div>
 </div>
@@ -116,7 +120,7 @@
 <span class="go">pytest --verbose --color=yes tests/</span>
 </pre></div>
 </div>
-<p>If you encounter any other issues, (1) make sure that you are using the virtual environment that I provided with the package, and then (2) let me know through the <a class="reference external" href="https://github.com/garrettj403/QMix/issues/">issue tracking system</a> on GitHub. You can also test the package by running the workflow examples that are contained in the <code class="docutils literal notranslate"><span class="pre">QMix/notebooks/</span></code> directory.</p>
+<p>If you encounter any other issues, (1) make sure that you are using the virtual environment that I provided with the package, and then (2) let me know through the <a class="reference external" href="https://github.com/garrettj403/QMix/issues/">issue tracking system</a> on GitHub. In your message, please include your operating system, Python version, and package versions for QMix, NumPy, SciPy, Numba, Matplotlib and mattis-bardeen. You can also test the package by running the workflow examples that are contained in the <code class="docutils literal notranslate"><span class="pre">QMix/notebooks/</span></code> directory.</p>
 </section>
 </section>
 

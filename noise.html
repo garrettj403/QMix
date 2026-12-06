@@ -1,0 +1,282 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.5. Noise &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="5.6. Superconducting Transmission Lines" href="superconducting-lines.html" />
+    <link rel="prev" title="5.4. Small-Signal Analysis" href="small-signal.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory.html">5. Theory</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="mtsda.html">5.1. Multi-Tone Spectral Domain Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="response-function.html">5.2. The Response Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="harmonic-balance.html">5.3. Harmonic Balance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="small-signal.html">5.4. Small-Signal Analysis</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.5. Noise</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#conventions">5.5.1. Conventions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#noise-of-the-junctions">5.5.2. Noise of the junctions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#thermal-noise-of-passive-circuits">5.5.3. Thermal noise of passive circuits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#noise-waves-in-networks">5.5.4. Noise waves in networks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#two-port-noise-parameters">5.5.5. Two-port noise parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#transistors">5.5.6. Transistors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mixer-and-its-if-chain">5.5.7. The mixer and its IF chain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#measured-noise">5.5.8. Measured noise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comparison-with-supermix">5.5.9. Comparison with SuperMix</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experimental-data.html">5.7. Analysis of Experimental Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory.html"><span class="section-number">5. </span>Theory</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.5. </span>Noise</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/noise.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="noise">
+<span id="id1"></span><h1><span class="section-number">5.5. </span>Noise<a class="headerlink" href="#noise" title="Link to this heading"></a></h1>
+<p>This page describes how QMix calculates noise: the noise of the junctions, the thermal noise of passive circuits, the noise of amplifiers and transistors, how noise is carried through connected networks, and how a mixer and its IF chain combine into the noise temperature of a receiver. The last section describes how the noise of measured receivers is analyzed (<a class="reference internal" href="qmix.exp.html#module-qmix.exp" title="qmix.exp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp</span></code></a>).</p>
+<p>The functions are in <a class="reference internal" href="qmix.html#module-qmix.small_signal" title="qmix.small_signal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.small_signal</span></code></a> (junctions and mixers), <a class="reference internal" href="qmix.html#module-qmix.network" title="qmix.network"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.network</span></code></a> (noise in networks, two-port noise parameters) and <a class="reference internal" href="qmix.html#module-qmix.active" title="qmix.active"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.active</span></code></a> (transistors). The methods follow SuperMix (Ward et al., 1999), and the results agree with it (see the end of this page).</p>
+<section id="conventions">
+<h2><span class="section-number">5.5.1. </span>Conventions<a class="headerlink" href="#conventions" title="Link to this heading"></a></h2>
+<p>All noise in QMix is a power per unit bandwidth, given as a temperature: a one-sided spectral density divided by Boltzmann’s constant <span class="math notranslate nohighlight">\(k_B\)</span>, so that a matched resistor at the (classical) temperature <span class="math notranslate nohighlight">\(T\)</span> delivers the noise power <span class="math notranslate nohighlight">\(k_B T \Delta f\)</span> to a matched load. Noise voltages and currents are RMS values.</p>
+<p>Every noise source has a <em>physical</em> temperature <span class="math notranslate nohighlight">\(T\)</span>. Its noise is set by the Callen-Welton (1951) temperature at the frequency <span class="math notranslate nohighlight">\(f\)</span> of the noise,</p>
+<div class="math notranslate nohighlight">
+\[T_\mathrm{CW} = \frac{h f}{2 k_B} \coth\left( \frac{h f}{2 k_B T} \right),\]</div>
+<p>which tends to <span class="math notranslate nohighlight">\(T\)</span> when <span class="math notranslate nohighlight">\(h f \ll k_B T\)</span>, and to the zero-point fluctuations <span class="math notranslate nohighlight">\(h f / 2 k_B\)</span> at <span class="math notranslate nohighlight">\(T = 0\)</span> (e.g., 5.5 K at 230 GHz). QMix uses <span class="math notranslate nohighlight">\(T_\mathrm{CW}\)</span> for every thermal noise source (embedding impedances, lossy networks, terminations, resistors in transistors, hot and cold loads), so the noise temperatures include the quantum limit consistently. At the IF (a few GHz) and at cryogenic temperatures, <span class="math notranslate nohighlight">\(T_\mathrm{CW}\)</span> differs from <span class="math notranslate nohighlight">\(T\)</span> by less than 1%.</p>
+<p>Noise sources at different frequencies are uncorrelated, except for the shot noise of a pumped junction, whose sidebands are correlated (below).</p>
+</section>
+<section id="noise-of-the-junctions">
+<h2><span class="section-number">5.5.2. </span>Noise of the junctions<a class="headerlink" href="#noise-of-the-junctions" title="Link to this heading"></a></h2>
+<p>A pumped junction generates shot noise at all sidebands of the LO, <span class="math notranslate nohighlight">\(\omega_m = m \omega_\mathrm{LO} + \omega_\mathrm{IF}\)</span>, and since the noise at all sidebands comes from the same time-dependent tunneling current, it is correlated between sidebands. Its correlation matrix <span class="math notranslate nohighlight">\(\mathbf{H}\)</span> (Tucker and Feldman, 1985; Eqn. <a class="reference internal" href="small-signal.html#equation-ss-noise">(3)</a> in <a class="reference internal" href="small-signal.html#small-signal"><span class="std std-ref">Small-Signal Analysis</span></a>) has the noise of the unpumped junction, <span class="math notranslate nohighlight">\(I_{dc}(V) \coth(eV / 2 k_B T)\)</span>, at its core: shot noise <span class="math notranslate nohighlight">\(2 e I\)</span> for <span class="math notranslate nohighlight">\(eV \gg k_B T\)</span>, the thermal (Johnson) noise of the junction’s resistance for <span class="math notranslate nohighlight">\(eV \ll k_B T\)</span>, and the LO mixes these together at the different sidebands. <a class="reference internal" href="qmix.html#qmix.small_signal.noise_matrix" title="qmix.small_signal.noise_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.noise_matrix()</span></code></a> calculates <span class="math notranslate nohighlight">\(\mathbf{H}\)</span>, one matrix per junction (scaled by the area of the junction; the junctions are uncorrelated).</p>
+<p>The junction’s noise currents <span class="math notranslate nohighlight">\(\delta \mathbf{I}\)</span> add to its small-signal currents, <span class="math notranslate nohighlight">\(\mathbf{I} = \mathbf{Y} \mathbf{V} + \delta \mathbf{I}\)</span>, and reach the IF load through the embedding circuit, as described in <a class="reference internal" href="small-signal.html#small-signal"><span class="std std-ref">Small-Signal Analysis</span></a>: <a class="reference internal" href="qmix.html#qmix.small_signal.output_noise" title="qmix.small_signal.output_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.output_noise()</span></code></a> for one junction with an embedding impedance at each sideband, and <a class="reference internal" href="qmix.html#qmix.small_signal.network_output_noise" title="qmix.small_signal.network_output_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.network_output_noise()</span></code></a> for one or several junctions in an embedding network.</p>
+</section>
+<section id="thermal-noise-of-passive-circuits">
+<h2><span class="section-number">5.5.3. </span>Thermal noise of passive circuits<a class="headerlink" href="#thermal-noise-of-passive-circuits" title="Link to this heading"></a></h2>
+<p>A passive circuit at a physical temperature <span class="math notranslate nohighlight">\(T\)</span> generates thermal noise that is fixed by its loss (fluctuation-dissipation theorem). QMix uses it in two equivalent forms:</p>
+<ul>
+<li><p><strong>Impedance form (Twiss, 1955).</strong> The open-circuit noise voltages of an <span class="math notranslate nohighlight">\(N\)</span>-port with impedance matrix <span class="math notranslate nohighlight">\(\mathbf{Z}\)</span> have the correlation matrix</p>
+<div class="math notranslate nohighlight">
+\[\langle \mathbf{e} \, \mathbf{e}^\dagger \rangle = 2 k_B T_\mathrm{CW} \left( \mathbf{Z} + \mathbf{Z}^\dagger \right) \Delta f.\]</div>
+<p>For one port, this is the Johnson-Nyquist noise <span class="math notranslate nohighlight">\(4 k_B T_\mathrm{CW} \mathrm{Re}(Z) \Delta f\)</span>. The small-signal analysis uses this form for the embedding impedances (<a class="reference internal" href="qmix.html#qmix.small_signal.embedding_noise" title="qmix.small_signal.embedding_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.embedding_noise()</span></code></a>) and for the embedding networks (<code class="docutils literal notranslate"><span class="pre">temp</span></code> in <a class="reference internal" href="qmix.html#qmix.small_signal.network_output_noise" title="qmix.small_signal.network_output_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.network_output_noise()</span></code></a>). The admittance form, <span class="math notranslate nohighlight">\(2 k_B T_\mathrm{CW} (\mathbf{Y} + \mathbf{Y}^\dagger)\)</span> for the short-circuit noise currents, is used inside the transistor models (below).</p>
+</li>
+<li><p><strong>Wave form (Bosma, 1967).</strong> The noise waves that leave the ports of a network with scattering matrix <span class="math notranslate nohighlight">\(\mathbf{S}\)</span> (power waves) have the correlation matrix</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{C} = T_\mathrm{CW} \left( \mathbf{1} - \mathbf{S} \mathbf{S}^\dagger \right),\]</div>
+<p>in units of temperature (<a class="reference internal" href="qmix.html#qmix.network.Network.passive_noise" title="qmix.network.Network.passive_noise"><code class="xref py py-meth docutils literal notranslate"><span class="pre">qmix.network.Network.passive_noise()</span></code></a>). A lossless network (<span class="math notranslate nohighlight">\(\mathbf{S}\)</span> unitary) has no noise, and a matched attenuator with loss <span class="math notranslate nohighlight">\(L\)</span> emits <span class="math notranslate nohighlight">\(T_\mathrm{CW} (1 - 1 / L)\)</span> from each port, i.e., a noise temperature of <span class="math notranslate nohighlight">\(T_\mathrm{CW} (L - 1)\)</span> referred to its input. A load with the reflection coefficient <span class="math notranslate nohighlight">\(\Gamma\)</span> emits a noise wave with <span class="math notranslate nohighlight">\(T_\mathrm{CW} (1 - |\Gamma|^2)\)</span>.</p>
+</li>
+</ul>
+<p>The two forms describe the same noise. They give a simple check of any noise calculation: a circuit in thermal equilibrium, with every element at one temperature, must deliver exactly <span class="math notranslate nohighlight">\(k_B T_\mathrm{CW} (1 - |\Gamma|^2)\)</span> to a load (with <span class="math notranslate nohighlight">\(\Gamma\)</span> the mismatch), however it is connected. The test suite checks this for the small-signal analysis (unpumped junctions at zero bias in a lossy network), and for networks connected, terminated and renormalized in any order.</p>
+</section>
+<section id="noise-waves-in-networks">
+<h2><span class="section-number">5.5.4. </span>Noise waves in networks<a class="headerlink" href="#noise-waves-in-networks" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="qmix.html#qmix.network.Network" title="qmix.network.Network"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.network.Network</span></code></a> describes a linear circuit by its S-parameters, with power waves <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> (into the ports) and <span class="math notranslate nohighlight">\(\mathbf{b}\)</span> (out of the ports), and optionally by the noise waves <span class="math notranslate nohighlight">\(\mathbf{b}_n\)</span> that leave its ports:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{b} = \mathbf{S} \mathbf{a} + \mathbf{b}_n, \qquad
+\mathbf{C} = \frac{\langle \mathbf{b}_n \mathbf{b}_n^\dagger \rangle}{k_B \Delta f}
+\quad \text{(in K; ``net.c``, as SuperMix's C)}.\]</div>
+<p>The diagonal of <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> is the noise power that leaves each port into a matched (noiseless) load, and the off-diagonal terms are the correlations between ports. Networks without noise have <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">None</span></code> (noiseless). Every element of a circuit can have its own temperature: <code class="docutils literal notranslate"><span class="pre">passive_noise(T)</span></code> gives a passive network its thermal noise (Bosma), <a class="reference internal" href="qmix.html#qmix.network.amplifier" title="qmix.network.amplifier"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.amplifier()</span></code></a> gives an amplifier its noise parameters (below), and <a class="reference internal" href="qmix.html#module-qmix.active" title="qmix.active"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.active</span></code></a> gives transistors their noise.</p>
+<p><strong>Connections.</strong> Connecting two ports, or terminating a port with a load, eliminates <em>internal</em> ports <span class="math notranslate nohighlight">\(c\)</span> and keeps the <em>external</em> ports <span class="math notranslate nohighlight">\(e\)</span>. The waves that enter the internal ports are <span class="math notranslate nohighlight">\(\mathbf{a}_c = \boldsymbol{\Gamma} \mathbf{b}_c + \mathbf{a}_n\)</span>, where <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span> connects the ports (or holds the reflection coefficients of the loads) and <span class="math notranslate nohighlight">\(\mathbf{a}_n\)</span> are the noise waves of the loads. Solving for the waves at the internal ports gives the S-matrix of the result, <span class="math notranslate nohighlight">\(\mathbf{S}' = \mathbf{S}_{ee} + \mathbf{G} \boldsymbol{\Gamma} \mathbf{S}_{ce}\)</span>, and its noise waves</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{b}_{n}' = \mathbf{b}_{n,e} + \mathbf{G} \left( \boldsymbol{\Gamma} \mathbf{b}_{n,c} + \mathbf{a}_n \right),
+\qquad \mathbf{G} = \mathbf{S}_{ec} \left( \mathbf{1} - \boldsymbol{\Gamma} \mathbf{S}_{cc} \right)^{-1},\]</div>
+<p>so that</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{C}' = \mathbf{A} \, \mathbf{C} \, \mathbf{A}^\dagger + \mathbf{G} \, \langle \mathbf{a}_n \mathbf{a}_n^\dagger \rangle \, \mathbf{G}^\dagger,
+\qquad \mathbf{A} = \left[ \mathbf{1}, \; \mathbf{G} \boldsymbol{\Gamma} \right],\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> ordered as (external, internal) ports. <a class="reference internal" href="qmix.html#qmix.network.Network.connect" title="qmix.network.Network.connect"><code class="xref py py-meth docutils literal notranslate"><span class="pre">connect()</span></code></a> and <a class="reference internal" href="qmix.html#qmix.network.Network.terminate" title="qmix.network.Network.terminate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">terminate()</span></code></a> (with <code class="docutils literal notranslate"><span class="pre">temp</span></code> for a noisy load) do this. Two connected ports are first referred to a common real impedance.</p>
+<p><strong>Reference impedances.</strong> Changing the reference impedances of the ports (<a class="reference internal" href="qmix.html#qmix.network.Network.renormalize" title="qmix.network.Network.renormalize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">renormalize()</span></code></a>) mixes the incident and outgoing waves at each port, <span class="math notranslate nohighlight">\(\mathbf{a}' = \boldsymbol{\alpha} \mathbf{a} + \boldsymbol{\beta} \mathbf{b}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{b}' = \boldsymbol{\gamma} \mathbf{a} + \boldsymbol{\delta} \mathbf{b}\)</span> (diagonal matrices). With <span class="math notranslate nohighlight">\(\mathbf{b} = \mathbf{S} \mathbf{a} + \mathbf{b}_n\)</span>, the new noise waves are</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{b}_n' = \left( \boldsymbol{\delta} - \mathbf{S}' \boldsymbol{\beta} \right) \mathbf{b}_n,
+\qquad \mathbf{C}' = \mathbf{T} \mathbf{C} \mathbf{T}^\dagger, \quad \mathbf{T} = \boldsymbol{\delta} - \mathbf{S}' \boldsymbol{\beta}.\]</div>
+<p>The physical noise (e.g., the power delivered to a given load) doesn’t depend on the reference impedances: a passive network in equilibrium still satisfies Bosma’s theorem with the new <span class="math notranslate nohighlight">\(\mathbf{S}'\)</span>.</p>
+<p><strong>Noise temperature.</strong> With all ports matched, the noise temperature from port <span class="math notranslate nohighlight">\(i\)</span> to port <span class="math notranslate nohighlight">\(o\)</span> is the output noise referred to the input, <span class="math notranslate nohighlight">\(C_{oo} / |S_{oi}|^2\)</span> (<a class="reference internal" href="qmix.html#qmix.network.Network.noise_temperature" title="qmix.network.Network.noise_temperature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">noise_temperature()</span></code></a>, SuperMix’s <code class="docutils literal notranslate"><span class="pre">tn</span></code>). For example, an IF chain built from an isolator, a cable and an amplifier:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">isolator</span> <span class="o">=</span> <span class="n">circulator</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="o">.</span><span class="n">terminate</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">50.</span><span class="p">,</span> <span class="n">temp</span><span class="o">=</span><span class="mf">4.</span><span class="p">)</span>       <span class="c1"># 1 -&gt; 2; reflections end in a 4 K load</span>
+<span class="n">cable</span> <span class="o">=</span> <span class="n">transmission_line</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="mf">50.</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span><span class="o">.</span><span class="n">passive_noise</span><span class="p">(</span><span class="mf">20.</span><span class="p">)</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">isolator</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">hemt</span><span class="p">(</span><span class="s1">'fhx13x'</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="mf">4.</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">cable</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">noise_temperature</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>                               <span class="c1"># in K</span>
+</pre></div>
+</div>
+</section>
+<section id="two-port-noise-parameters">
+<h2><span class="section-number">5.5.5. </span>Two-port noise parameters<a class="headerlink" href="#two-port-noise-parameters" title="Link to this heading"></a></h2>
+<p>The noise of an amplifier depends on the impedance of the source that drives it. With a noiseless source of reflection coefficient <span class="math notranslate nohighlight">\(\Gamma_s\)</span> at port 1 (and any load at port 2), the noise at the output, referred to the input, is</p>
+<div class="math notranslate nohighlight">
+\[T(\Gamma_s) = \frac{\mathbf{w}^\dagger \mathbf{C} \mathbf{w}}{1 - |\Gamma_s|^2},
+\qquad \mathbf{w} = \left( \Gamma_s, \frac{1 - \Gamma_s S_{11}}{S_{21}} \right)^*,\]</div>
+<p>since the noise wave <span class="math notranslate nohighlight">\(b_{n,1}\)</span> is reflected by the source and returns to the amplifier, where it adds to <span class="math notranslate nohighlight">\(b_{n,2}\)</span> (the output noise is <span class="math notranslate nohighlight">\(|S_{21} / (1 - \Gamma_s S_{11})|^2 \, \mathbf{w}^\dagger \mathbf{C} \mathbf{w}\)</span>, and the gain from the source is <span class="math notranslate nohighlight">\(|S_{21}|^2 (1 - |\Gamma_s|^2) / |1 - \Gamma_s S_{11}|^2\)</span>). Writing <span class="math notranslate nohighlight">\(\mathbf{w} = \Gamma_s^* \mathbf{p} + \mathbf{q}\)</span>, with <span class="math notranslate nohighlight">\(\mathbf{p} = (1, -S_{11}^* / S_{21}^*)\)</span> and <span class="math notranslate nohighlight">\(\mathbf{q} = (0, 1 / S_{21}^*)\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[T(\Gamma_s) \, (1 - |\Gamma_s|^2) = Q + 2 \, \mathrm{Re}(\Gamma_s^* X) + P |\Gamma_s|^2,
+\qquad P = \mathbf{p}^\dagger \mathbf{C} \mathbf{p}, \quad Q = \mathbf{q}^\dagger \mathbf{C} \mathbf{q}, \quad X = \mathbf{q}^\dagger \mathbf{C} \mathbf{p}.\]</div>
+<p>This has the familiar form</p>
+<div class="math notranslate nohighlight">
+\[T(\Gamma_s) = T_\mathrm{min} + \frac{4 T_0 R_n}{Z_0} \, \frac{|\Gamma_s - \Gamma_\mathrm{opt}|^2}{(1 - |\Gamma_s|^2) \, |1 + \Gamma_\mathrm{opt}|^2},
+\qquad T_0 = 290~\mathrm{K},\]</div>
+<p>with the minimum noise temperature <span class="math notranslate nohighlight">\(T_\mathrm{min}\)</span>, the optimum source reflection coefficient <span class="math notranslate nohighlight">\(\Gamma_\mathrm{opt}\)</span> and the noise resistance <span class="math notranslate nohighlight">\(R_n\)</span>. Comparing the coefficients of <span class="math notranslate nohighlight">\(|\Gamma_s|^2\)</span>, <span class="math notranslate nohighlight">\(\Gamma_s\)</span> and 1 gives, with <span class="math notranslate nohighlight">\(u = 4 T_0 R_n / Z_0 |1 + \Gamma_\mathrm{opt}|^2\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[P = u - T_\mathrm{min}, \qquad X = -u \, \Gamma_\mathrm{opt}, \qquad Q = T_\mathrm{min} + u \, |\Gamma_\mathrm{opt}|^2,\]</div>
+<p>so <span class="math notranslate nohighlight">\(u^2 - (P + Q) u + |X|^2 = 0\)</span>, and the root with <span class="math notranslate nohighlight">\(|\Gamma_\mathrm{opt}| &lt; 1\)</span> is <span class="math notranslate nohighlight">\(u = [(P + Q) + \sqrt{(P + Q)^2 - 4 |X|^2}] / 2\)</span>. Then <span class="math notranslate nohighlight">\(T_\mathrm{min} = u - P\)</span>, <span class="math notranslate nohighlight">\(\Gamma_\mathrm{opt} = -X / u\)</span> and <span class="math notranslate nohighlight">\(R_n = u Z_0 |1 + \Gamma_\mathrm{opt}|^2 / 4 T_0\)</span> (<a class="reference internal" href="qmix.html#qmix.network.noise_parameters" title="qmix.network.noise_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.noise_parameters()</span></code></a>). <a class="reference internal" href="qmix.html#qmix.network.noise_temperature_source" title="qmix.network.noise_temperature_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.noise_temperature_source()</span></code></a> gives <span class="math notranslate nohighlight">\(T\)</span> for any source impedance.</p>
+<p>The same relations, read backwards, give <span class="math notranslate nohighlight">\(P\)</span>, <span class="math notranslate nohighlight">\(Q\)</span>, <span class="math notranslate nohighlight">\(X\)</span> and thereby <span class="math notranslate nohighlight">\(\mathbf{C}\)</span> from the noise parameters: <a class="reference internal" href="qmix.html#qmix.network.amplifier" title="qmix.network.amplifier"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.amplifier()</span></code></a> builds a network from a data sheet (S-parameters and noise parameters), and <a class="reference internal" href="qmix.html#qmix.network.read_touchstone" title="qmix.network.read_touchstone"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.read_touchstone()</span></code></a> does this for <code class="docutils literal notranslate"><span class="pre">.s2p</span></code> files that end with noise parameters (minimum noise figure, <span class="math notranslate nohighlight">\(\Gamma_\mathrm{opt}\)</span>, <span class="math notranslate nohighlight">\(R_n / Z_0\)</span>).</p>
+<p><a class="reference internal" href="qmix.html#qmix.network.available_gain" title="qmix.network.available_gain"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.available_gain()</span></code></a> gives the available gain from a source impedance (including the source mismatch that is reflected back through the network), and <a class="reference internal" href="qmix.html#qmix.network.stability_k" title="qmix.network.stability_k"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.network.stability_k()</span></code></a> the Rollett stability factor.</p>
+</section>
+<section id="transistors">
+<h2><span class="section-number">5.5.6. </span>Transistors<a class="headerlink" href="#transistors" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="qmix.html#qmix.active.fet" title="qmix.active.fet"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.active.fet()</span></code></a> is a field-effect transistor (e.g., a HEMT) in a common-source configuration, with the small-signal equivalent circuit and the noise model of Pospieszalski (1989), as SuperMix’s <code class="docutils literal notranslate"><span class="pre">fet</span></code>:</p>
+<ul class="simple">
+<li><p>the <strong>intrinsic transistor</strong>: the gate-source capacitance <span class="math notranslate nohighlight">\(C_{gs}\)</span> in series with the channel resistance <span class="math notranslate nohighlight">\(r_{gs}\)</span>, the voltage across <span class="math notranslate nohighlight">\(C_{gs}\)</span> controlling the drain current <span class="math notranslate nohighlight">\(g_m e^{-j \omega \tau} V_{C_{gs}}\)</span> (transit time <span class="math notranslate nohighlight">\(\tau\)</span>), the output resistance <span class="math notranslate nohighlight">\(r_{ds}\)</span> and capacitance <span class="math notranslate nohighlight">\(C_{ds}\)</span>, and the feedback capacitance <span class="math notranslate nohighlight">\(C_{gd}\)</span>;</p></li>
+<li><p>the <strong>parasitics</strong>: the gate, drain and source lead resistances and inductances (<span class="math notranslate nohighlight">\(r_g, L_g\)</span>, <span class="math notranslate nohighlight">\(r_d, L_d\)</span>, <span class="math notranslate nohighlight">\(r_s, L_s\)</span>; the source lead is common to the input and output loops) and the pad capacitances <span class="math notranslate nohighlight">\(C_{pg}\)</span> and <span class="math notranslate nohighlight">\(C_{pd}\)</span> to ground.</p></li>
+</ul>
+<p>In Pospieszalski’s model, all of the noise is thermal noise of the resistors: <span class="math notranslate nohighlight">\(r_{gs}\)</span> at the gate temperature <span class="math notranslate nohighlight">\(T_g\)</span> (about the physical temperature), <span class="math notranslate nohighlight">\(r_{ds}\)</span> at the much higher drain temperature <span class="math notranslate nohighlight">\(T_d\)</span> (several hundred K even for a transistor at 4 K: the hot electrons in the channel), and the parasitic resistances at the physical temperature. For the intrinsic transistor (without <span class="math notranslate nohighlight">\(C_{gd}\)</span>), this gives the closed form</p>
+<div class="math notranslate nohighlight">
+\[T_\mathrm{min} = 2 \frac{f}{f_T} \sqrt{g_{ds} r_{gs} T_g T_d + \left( \frac{f}{f_T} \right)^2 r_{gs}^2 g_{ds}^2 T_d^2} + 2 \left( \frac{f}{f_T} \right)^2 r_{gs} g_{ds} T_d,
+\qquad f_T = \frac{g_m}{2 \pi C_{gs}},\]</div>
+<p>with <span class="math notranslate nohighlight">\(g_{ds} = 1 / r_{ds}\)</span>, which QMix reproduces to round-off.</p>
+<p>QMix solves the circuit by nodal analysis: the admittance matrix of all nodes, with the noise currents of the resistors (<span class="math notranslate nohighlight">\(4 k_B T_\mathrm{CW} \mathrm{Re}(Y)\)</span> for each, uncorrelated), and the voltage-controlled current source of the transconductance. Eliminating the internal nodes (Kron reduction) gives the admittance matrix of the two ports and the correlation matrix of their short-circuit noise currents, <span class="math notranslate nohighlight">\(\mathbf{Y}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{C}_I\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{Y} = \mathbf{Y}_{pp} - \mathbf{Y}_{pi} \mathbf{Y}_{ii}^{-1} \mathbf{Y}_{ip},
+\qquad \mathbf{C}_I = \mathbf{T} \mathbf{C}_\mathrm{nodes} \mathbf{T}^\dagger, \quad \mathbf{T} = \left[ \mathbf{1}, \; -\mathbf{Y}_{pi} \mathbf{Y}_{ii}^{-1} \right].\]</div>
+<p>With power waves at a real reference <span class="math notranslate nohighlight">\(Z_0\)</span>, <span class="math notranslate nohighlight">\(\mathbf{I} = \mathbf{Y} \mathbf{V} + \mathbf{i}_n\)</span> becomes <span class="math notranslate nohighlight">\(\mathbf{S} = (\mathbf{1} + Z_0 \mathbf{Y})^{-1} (\mathbf{1} - Z_0 \mathbf{Y})\)</span> and <span class="math notranslate nohighlight">\(\mathbf{b}_n = -\sqrt{Z_0} (\mathbf{1} + Z_0 \mathbf{Y})^{-1} \mathbf{i}_n\)</span>. Elements with zero impedance (e.g., no lead inductance) join their nodes.</p>
+<p><a class="reference internal" href="qmix.html#qmix.active.hemt" title="qmix.active.hemt"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.active.hemt()</span></code></a> has SuperMix’s ready-made transistors (Fujitsu FHX13X and FHR02X, Kukje KH1032, and two TRW chip transistors), with the same rule for the drain temperature (constant below ~5 K, rising linearly to its room-temperature value). For example, the FHX13X at 4 K has a minimum noise temperature of 1.3 K at 5 GHz, but 12 K with a 50 <span class="math notranslate nohighlight">\(\Omega\)</span> source, since its optimum source impedance is ~(20 + 150j) <span class="math notranslate nohighlight">\(\Omega\)</span>.</p>
+</section>
+<section id="the-mixer-and-its-if-chain">
+<h2><span class="section-number">5.5.7. </span>The mixer and its IF chain<a class="headerlink" href="#the-mixer-and-its-if-chain" title="Link to this heading"></a></h2>
+<p>The noise temperature of a receiver is often estimated as <span class="math notranslate nohighlight">\(T_\mathrm{rx} = T_\mathrm{mix} + T_\mathrm{IF} / G_\mathrm{mix}\)</span>, with the noise temperature <span class="math notranslate nohighlight">\(T_\mathrm{IF}\)</span> of the IF amplifier measured with a 50 <span class="math notranslate nohighlight">\(\Omega\)</span> source. But the IF output impedance of an SIS mixer is not 50 <span class="math notranslate nohighlight">\(\Omega\)</span>, and it depends on the bias (it can even be negative, near the photon steps), so the noise of the amplifier, and the gain into it, depend on the mixer. The amplifier also sends noise back into the mixer, part of which is reflected.</p>
+<p>QMix connects the two exactly. Seen from its IF port, with all other sidebands terminated, the mixer is a linear source: a Thevenin voltage (from the signal at the input sideband, and from all noise sources) in series with the output impedance <span class="math notranslate nohighlight">\(z_\mathrm{out}\)</span> (<a class="reference internal" href="qmix.html#qmix.small_signal.if_output" title="qmix.small_signal.if_output"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.if_output()</span></code></a>). The current into any load <span class="math notranslate nohighlight">\(z_L\)</span> is <span class="math notranslate nohighlight">\(V_T / (z_\mathrm{out} + z_L)\)</span> for every source, so the ratio of the load currents at two loads gives <span class="math notranslate nohighlight">\(z_\mathrm{out}\)</span> exactly. The Thevenin voltages follow from the power delivered to one load, <span class="math notranslate nohighlight">\(|V_T|^2 \mathrm{Re}(z_L) / |z_\mathrm{out} + z_L|^2\)</span> (the available power, <span class="math notranslate nohighlight">\(|V_T|^2 / 4 \mathrm{Re}(z_\mathrm{out})\)</span>, is not used, since it isn’t defined for a negative output resistance).</p>
+<p><a class="reference internal" href="qmix.html#qmix.small_signal.receiver_noise_temperature" title="qmix.small_signal.receiver_noise_temperature"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.receiver_noise_temperature()</span></code></a> then connects this source to port 1 of the IF chain, a noisy two-port <a class="reference internal" href="qmix.html#qmix.network.Network" title="qmix.network.Network"><code class="xref py py-class docutils literal notranslate"><span class="pre">Network</span></code></a> whose port 2 drives a matched load. The source launches the power wave <span class="math notranslate nohighlight">\(a_s = V_T \sqrt{Z_0} / (z_\mathrm{out} + Z_0)\)</span> (with the reference <span class="math notranslate nohighlight">\(Z_0\)</span> of port 1), which reaches the output as <span class="math notranslate nohighlight">\(S_{21} a_s / (1 - \Gamma_s S_{11})\)</span>, with <span class="math notranslate nohighlight">\(\Gamma_s\)</span> the reflection coefficient of <span class="math notranslate nohighlight">\(z_\mathrm{out}\)</span>. This gives the gain of the receiver and the output noise of the mixer. The noise of the chain is that of the chain terminated by the (noiseless) output impedance of the mixer, which includes the noise that the chain sends back towards the mixer and that is reflected. The receiver noise temperature is the sum of both output noises, divided by the gain, without the noise of the source at the input sideband (single sideband).</p>
+<p>Exact checks: a noiseless, matched IF chain gives <a class="reference internal" href="qmix.html#qmix.small_signal.network_noise_temperature" title="qmix.small_signal.network_noise_temperature"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.network_noise_temperature()</span></code></a> with that IF load, and a noisy attenuator in the IF chain gives the same result as the attenuator folded into the IF network of the mixer, at its temperature. <a class="reference internal" href="multi-junction-mixer.html"><span class="doc">Example #6: Multiple junctions</span></a> compares the receiver noise with an isolator and a HEMT with the simple estimate.</p>
+</section>
+<section id="measured-noise">
+<h2><span class="section-number">5.5.8. </span>Measured noise<a class="headerlink" href="#measured-noise" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="qmix.exp.html#module-qmix.exp" title="qmix.exp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp</span></code></a> analyzes measured hot/cold IF power and DC IF power, with the same conventions:</p>
+<ul>
+<li><p><strong>Calibration of the IF power (Woody, 1985).</strong> Above the gap, the unpumped junction is a shot-noise source with a known noise temperature: <span class="math notranslate nohighlight">\(e I R_\mathrm{dyn} / 2 k_B\)</span>, which rises with the bias voltage at <span class="math notranslate nohighlight">\(e / 2 k_B = 5.8\)</span> K/mV (for a dynamic resistance equal to <span class="math notranslate nohighlight">\(R_n\)</span>). Fitting a line to the measured DC IF power above the gap gives the scale of the IF power in K, and its offset gives the noise of the IF chain, <span class="math notranslate nohighlight">\(T_\mathrm{IF}\)</span> (<code class="docutils literal notranslate"><span class="pre">DCData.if_noise</span></code>). This calibration refers the IF power to a reference plane with an impedance of <span class="math notranslate nohighlight">\(R_n\)</span> (the junction above the gap), i.e., it ignores the mismatch between the junction and the IF chain.</p></li>
+<li><p><strong>Y-factor.</strong> With hot and cold loads at the physical temperatures <span class="math notranslate nohighlight">\(T_h\)</span> and <span class="math notranslate nohighlight">\(T_c\)</span>, the receiver noise temperature is <span class="math notranslate nohighlight">\(T_\mathrm{rx} = (T_{h,\mathrm{CW}} - Y T_{c,\mathrm{CW}}) / (Y - 1)\)</span>, with <span class="math notranslate nohighlight">\(Y = P_h / P_c\)</span> and the Callen-Welton temperatures of the loads at the RF frequency, and the gain (DSB, in the calibrated units) is <span class="math notranslate nohighlight">\((P_h - P_c) / (T_{h,\mathrm{CW}} - T_{c,\mathrm{CW}})\)</span>.</p></li>
+<li><p><strong>Comparison with a simulation</strong> (<a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.PumpedData.mixer_noise" title="qmix.exp.exp_data.PumpedData.mixer_noise"><code class="xref py py-meth docutils literal notranslate"><span class="pre">qmix.exp.exp_data.PumpedData.mixer_noise()</span></code></a>). The receiver is modelled as an RF/optics stage (gain <span class="math notranslate nohighlight">\(G_\mathrm{RF}\)</span>, noise <span class="math notranslate nohighlight">\(T_\mathrm{RF}\)</span>) in front of the simulated mixer (DSB gain <span class="math notranslate nohighlight">\(G_\mathrm{mix}\)</span> into the IF load <span class="math notranslate nohighlight">\(Z_\mathrm{IF}\)</span>, noise <span class="math notranslate nohighlight">\(T_\mathrm{mix}\)</span>), followed by the IF noise:</p>
+<div class="math notranslate nohighlight">
+\[G = G_\mathrm{RF} \, G_\mathrm{cal}, \qquad
+T_\mathrm{rx} = T_\mathrm{RF} + \frac{T_\mathrm{mix} + T_\mathrm{IF} / G_\mathrm{cal}}{G_\mathrm{RF}},
+\qquad G_\mathrm{cal} = \frac{G_\mathrm{mix}}{1 - |\Gamma|^2}, \quad \Gamma = \frac{Z_\mathrm{IF} - R_n}{Z_\mathrm{IF} + R_n}.\]</div>
+<p><span class="math notranslate nohighlight">\(G_\mathrm{cal}\)</span> is the simulated gain referred to the same reference plane as the measured gain (<span class="math notranslate nohighlight">\(R_n\)</span>). Only <span class="math notranslate nohighlight">\(G_\mathrm{RF}\)</span> and <span class="math notranslate nohighlight">\(T_\mathrm{RF}\)</span> are fitted, so the bias dependence of the measured gain and noise is a test of the simulation. The IF noise term, <span class="math notranslate nohighlight">\(T_\mathrm{IF} / (G_\mathrm{RF} G_\mathrm{cal})\)</span>, doesn’t depend on the mismatch factor, but the mixer’s share, <span class="math notranslate nohighlight">\(T_\mathrm{mix} / G_\mathrm{RF}\)</span>, does.</p>
+</li>
+</ul>
+</section>
+<section id="comparison-with-supermix">
+<h2><span class="section-number">5.5.9. </span>Comparison with SuperMix<a class="headerlink" href="#comparison-with-supermix" title="Link to this heading"></a></h2>
+<p>The noise calculations agree with SuperMix, with SuperMix’s physical constants (CODATA 1986), which set the Callen-Welton temperatures:</p>
+<ul class="simple">
+<li><p>the junction noise matrix <span class="math notranslate nohighlight">\(\mathbf{H}\)</span>, and the noise of the mixer delivered to the IF load, to ~1e-15 (<code class="docutils literal notranslate"><span class="pre">profile/supermix/compare_noise.py</span></code>);</p></li>
+<li><p>passive elements at different temperatures, connected and terminated, and SuperMix’s HEMT models: the S-parameters and the noise wave correlation matrices to ~1e-14 (<code class="docutils literal notranslate"><span class="pre">compare_noise_networks.py</span></code>);</p></li>
+<li><p>the IF port of the mixer with the RF sidebands terminated by noisy impedances (SuperMix’s <code class="docutils literal notranslate"><span class="pre">mixer::get_term_data()</span></code>): the output impedance to ~1e-14 and the output noise to ~1e-8 (limited by SuperMix’s volt-to-frequency constant, which differs slightly from its own <span class="math notranslate nohighlight">\(e / h\)</span>).</p></li>
+</ul>
+<p>The reference data are in <code class="docutils literal notranslate"><span class="pre">tests/supermix-data/</span></code> and are checked by <code class="docutils literal notranslate"><span class="pre">tests/test_supermix_reference.py</span></code>, so the test suite runs these comparisons without SuperMix.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="small-signal.html" class="btn btn-neutral float-left" title="5.4. Small-Signal Analysis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="superconducting-lines.html" class="btn btn-neutral float-right" title="5.6. Superconducting Transmission Lines" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,293 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13. Example #8: Many tones and the Fourier-shift method &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="14. Example #9: Distributed SIS junctions, linear model" href="dsm-linear-model.html" />
+    <link rel="prev" title="12. Example #7: Series arrays" href="series-array.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">13. Example #8: Many tones and the Fourier-shift method</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#Three-tones:-two-LOs-and-their-beat">13.1. Three tones: two LOs and their beat</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Five-tones:-a-saturating-mixer-with-an-interferer">13.2. Five tones: a saturating mixer with an interferer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Summary">13.3. Summary</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">13. </span>Example #8: Many tones and the Fourier-shift method</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/many-tones.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Example-#8:-Many-tones-and-the-Fourier-shift-method">
+<h1><span class="section-number">13. </span>Example #8: Many tones and the Fourier-shift method<a class="headerlink" href="#Example-#8:-Many-tones-and-the-Fourier-shift-method" title="Link to this heading"></a></h1>
+<p>Multi-tone spectral domain analysis simulates any number of tones: e.g., a mixer with its LO, the RF signal, the image and the IF all as large signals (to simulate saturation), or two LOs, or an LO with a spurious tone. The cost grows quickly with the number of tones, though. For every bias voltage, the tunneling current is a sum over all combinations of the summation indices of the tones, <span class="math notranslate nohighlight">\(\prod_f (2 B_f + 1)\)</span> terms, where the summation limit <span class="math notranslate nohighlight">\(B_f\)</span> must be larger than the drive
+level of tone <span class="math notranslate nohighlight">\(f\)</span>. The response function must also be evaluated at all of the corresponding voltages, so the memory grows the same way.</p>
+<p>The <strong>Fourier-shift method</strong> (see <a class="reference internal" href="fourier-shift-method.html"><span class="doc">The Fourier-shift method</span></a>) sums each tone separately, at a cost that is <em>additive</em> in the tones. It is slower for a few tones, but it makes simulations with many tones (or tones that need large summation limits) possible. Its accuracy is set by the smoothness of the response function: ~1e-7 relative with the default cubic splines (~1e-9 with <code class="docutils literal notranslate"><span class="pre">spline_order=5</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">qtcurrent</span></code> and <code class="docutils literal notranslate"><span class="pre">harmonic_balance</span></code> take <code class="docutils literal notranslate"><span class="pre">method='direct'</span></code>, <code class="docutils literal notranslate"><span class="pre">'fourier'</span></code> or <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> (the default), which uses the Fourier-shift method when the matrix of the direct method would exceed <code class="docutils literal notranslate"><span class="pre">qmix.qtcurrent.MAX_RESP_MATRIX_BYTES</span></code> (2 GB).</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">qmix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qmix.harmonic_balance</span><span class="w"> </span><span class="kn">import</span> <span class="n">harmonic_balance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qmix.qtcurrent</span><span class="w"> </span><span class="kn">import</span> <span class="n">qtcurrent</span>
+
+<span class="c1"># https://github.com/garrettj403/SciencePlots</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scienceplots</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">use</span><span class="p">([</span><span class="s1">'science'</span><span class="p">,</span> <span class="s1">'notebook'</span><span class="p">])</span>
+
+
+<span class="c1"># Response function from the experimental DC I-V curve (Example #3), smeared</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">genfromtxt</span><span class="p">(</span><span class="s1">'example-data/'</span> <span class="o">+</span> <span class="n">name</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s1">','</span><span class="p">,</span> <span class="n">skip_header</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">redirect_stdout</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()):</span>
+    <span class="n">dciv</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">DCData</span><span class="p">(</span><span class="n">load</span><span class="p">(</span><span class="s1">'dciv.csv'</span><span class="p">),</span> <span class="n">load</span><span class="p">(</span><span class="s1">'dcif.csv'</span><span class="p">),</span> <span class="n">area</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">resp</span> <span class="o">=</span> <span class="n">dciv</span><span class="o">.</span><span class="n">resp_smear</span>
+</pre></div>
+</div>
+</div>
+<section id="Three-tones:-two-LOs-and-their-beat">
+<h2><span class="section-number">13.1. </span>Three tones: two LOs and their beat<a class="headerlink" href="#Three-tones:-two-LOs-and-their-beat" title="Link to this heading"></a></h2>
+<p>Two strong LOs at 230 and 238 GHz, and their difference frequency (the beat, 8 GHz), which develops a large voltage across the IF load even though nothing drives it. The beat is a low frequency with a large voltage, so it needs a large summation limit. Here the direct method is faster, and the two methods agree to the accuracy of the Fourier-shift method:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">cct3</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">circuit</span><span class="o">.</span><span class="n">EmbeddingCircuit</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">vb_min</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">vb_max</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">vb_npts</span><span class="o">=</span><span class="mi">41</span><span class="p">)</span>
+<span class="n">cct3</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">cct3</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.340</span><span class="p">,</span> <span class="mf">0.352</span>
+<span class="n">cct3</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">cct3</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">cct3</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>      <span class="c1"># beat</span>
+<span class="n">cct3</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct3</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>
+<span class="n">cct3</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct3</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>
+<span class="n">cct3</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct3</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.3</span>          <span class="c1"># IF load, no source</span>
+<span class="n">num_b3</span> <span class="o">=</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'direct'</span><span class="p">,</span> <span class="s1">'fourier'</span><span class="p">):</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">vj</span> <span class="o">=</span> <span class="n">harmonic_balance</span><span class="p">(</span><span class="n">cct3</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="n">num_b3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">stop_rerror</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+    <span class="n">idc</span> <span class="o">=</span> <span class="n">qtcurrent</span><span class="p">(</span><span class="n">vj</span><span class="p">,</span> <span class="n">cct3</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="n">num_b3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">vj</span><span class="p">,</span> <span class="n">idc</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:8s}</span><span class="s2"> </span><span class="si">{:5.1f}</span><span class="s2"> s"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">][</span><span class="mi">2</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Largest difference in the junction voltages: </span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+      <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s1">'fourier'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">results</span><span class="p">[</span><span class="s1">'direct'</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Suggested summation limits:"</span><span class="p">,</span> <span class="n">qmix</span><span class="o">.</span><span class="n">qtcurrent</span><span class="o">.</span><span class="n">suggest_num_b</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s1">'direct'</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">cct3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+direct     0.8 s
+fourier    4.8 s
+Largest difference in the junction voltages: 3.2e-08
+Suggested summation limits: (6, 5, 11)
+</pre></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">suggest_num_b</span></code> estimates the summation limits from the solved junction voltages (the drive level of each tone): the beat needs about twice as many terms as the LOs (the limits used above are generous).</p>
+</section>
+<section id="Five-tones:-a-saturating-mixer-with-an-interferer">
+<h2><span class="section-number">13.2. </span>Five tones: a saturating mixer with an interferer<a class="headerlink" href="#Five-tones:-a-saturating-mixer-with-an-interferer" title="Link to this heading"></a></h2>
+<p>A mixer with the LO, a strong RF signal at the USB, the image (LSB), the IF, and a second strong signal (an interferer) near the USB, all as tones. The summation limits give over a million terms for every bias voltage, and the matrix of the direct method takes about 1 GB:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">f_lo</span><span class="p">,</span> <span class="n">f_if</span> <span class="o">=</span> <span class="mf">0.340</span><span class="p">,</span> <span class="mf">0.0075</span>
+<span class="n">cct5</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">circuit</span><span class="o">.</span><span class="n">EmbeddingCircuit</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">vb_min</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">vb_max</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">vb_npts</span><span class="o">=</span><span class="mi">41</span><span class="p">)</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">f_lo</span><span class="p">,</span> <span class="n">f_lo</span> <span class="o">+</span> <span class="n">f_if</span><span class="p">,</span> <span class="n">f_lo</span> <span class="o">-</span> <span class="n">f_if</span><span class="p">,</span> <span class="n">f_if</span><span class="p">,</span> <span class="n">f_lo</span> <span class="o">+</span> <span class="mf">2.3</span> <span class="o">*</span> <span class="n">f_if</span><span class="p">]</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>     <span class="c1"># LO</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>    <span class="c1"># RF signal (USB)</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>      <span class="c1"># image (LSB)</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">3.</span>               <span class="c1"># IF load</span>
+<span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">-</span> <span class="mf">0.3</span><span class="n">j</span>    <span class="c1"># interferer</span>
+<span class="n">num_b5</span> <span class="o">=</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+
+<span class="n">terms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">([</span><span class="mi">2</span> <span class="o">*</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">num_b5</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Terms per bias voltage: </span><span class="si">{:,}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">terms</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Matrix of the direct method: </span><span class="si">{:.2f}</span><span class="s2"> GB"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">terms</span> <span class="o">*</span> <span class="n">cct5</span><span class="o">.</span><span class="n">vb_npts</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'direct'</span><span class="p">,</span> <span class="s1">'fourier'</span><span class="p">):</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">vj</span> <span class="o">=</span> <span class="n">harmonic_balance</span><span class="p">(</span><span class="n">cct5</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="n">num_b5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">stop_rerror</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">vj</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:8s}</span><span class="s2"> </span><span class="si">{:5.1f}</span><span class="s2"> s"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">results</span><span class="p">[</span><span class="n">method</span><span class="p">][</span><span class="mi">1</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Largest difference in the junction voltages: </span><span class="si">{:.1e}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+      <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s1">'fourier'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">results</span><span class="p">[</span><span class="s1">'direct'</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Terms per bias voltage: 1,373,125
+Matrix of the direct method: 0.90 GB
+direct    19.3 s
+fourier   17.1 s
+Largest difference in the junction voltages: 5.6e-08
+</pre></div></div>
+</div>
+<p>With five tones, the two methods take about the same time here, and the direct method needs about 1 GB. Each further tone (or a larger summation limit) multiplies the cost and the memory of the direct method, but only adds to the cost of the Fourier-shift method. (The timings depend on the computer.)</p>
+<p>The IF output of the saturating mixer, and the effect of the interferer on it:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">vj5</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="s1">'fourier'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">cct_no_int</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">circuit</span><span class="o">.</span><span class="n">EmbeddingCircuit</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">vb_min</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">vb_max</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">vb_npts</span><span class="o">=</span><span class="mi">41</span><span class="p">)</span>
+<span class="n">cct_no_int</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">cct5</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span>
+<span class="n">cct_no_int</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">cct5</span><span class="o">.</span><span class="n">vt</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">cct_no_int</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">vj4</span> <span class="o">=</span> <span class="n">harmonic_balance</span><span class="p">(</span><span class="n">cct_no_int</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">num_b</span><span class="o">=</span><span class="n">num_b5</span><span class="p">[:</span><span class="mi">4</span><span class="p">],</span> <span class="n">method</span><span class="o">=</span><span class="s1">'fourier'</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">stop_rerror</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+
+<span class="n">vb</span> <span class="o">=</span> <span class="n">cct5</span><span class="o">.</span><span class="n">vb</span>
+<span class="n">z_if</span> <span class="o">=</span> <span class="n">cct5</span><span class="o">.</span><span class="n">zt</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">vb</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vj4</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">z_if</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'LO + RF'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">vb</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vj5</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">z_if</span><span class="p">,</span> <span class="s1">'C1'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'LO + RF + interferer'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">r</span><span class="s1">'Bias voltage ($V_\mathrm</span><span class="si">{gap}</span><span class="s1">$)'</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'IF power (normalized)'</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">],</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/many-tones_7_0.png" src="_images/many-tones_7_0.png" />
+</div>
+</div>
+<p>The interferer mixes with the LO to an IF of its own (2.3 times the signal’s IF) and changes the operating point of the junction slightly: at these signal levels, the IF output at the signal’s frequency changes by up to ~2%, depending on the bias voltage. With stronger signals, the effect grows (and so do the summation limits that the signals need). Simulations like this one need all of the tones at once, which is what the Fourier-shift method makes practical.</p>
+</section>
+<section id="Summary">
+<h2><span class="section-number">13.3. </span>Summary<a class="headerlink" href="#Summary" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The cost of the direct method is multiplicative in the tones: <span class="math notranslate nohighlight">\(\prod_f (2 B_f + 1)\)</span> terms and response-function values per bias voltage.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method='fourier'</span></code> sums each tone separately (additive cost); <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> switches when the direct method would need more than 2 GB.</p></li>
+<li><p>The Fourier-shift method is accurate to ~1e-7 with cubic splines (<code class="docutils literal notranslate"><span class="pre">spline_order=5</span></code> in the response function for ~1e-9), so it is not meant for comparisons at round-off level.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">suggest_num_b</span></code> estimates the summation limits from a solution.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="series-array.html" class="btn btn-neutral float-left" title="12. Example #7: Series arrays" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dsm-linear-model.html" class="btn btn-neutral float-right" title="14. Example #9: Distributed SIS junctions, linear model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

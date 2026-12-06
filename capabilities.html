@@ -20,7 +20,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="3. Package API" href="qmix.html" />
+    <link rel="next" title="3. Conventions and Units" href="conventions.html" />
     <link rel="prev" title="1. Getting Started" href="setup.html" /> 
 </head>
 
@@ -51,15 +51,19 @@
 <li class="toctree-l2"><a class="reference internal" href="#qmix-vs-supermix">2.3. QMix vs SuperMix</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="qmix.html">3. Package API</a></li>
-<li class="toctree-l1"><a class="reference internal" href="theory.html">4. Theory</a></li>
-<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">5. Example #1: Creating a simple 1 tone simulation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">6. Example #2: Simulating an SIS mixer</a></li>
-<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">7. Example #3: Analyzing experimental data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">8. Example #4: Embedding impedance from HFSS</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">9. Example #5: Power saturation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">10. Example #6: Multiple junctions</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">11. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
 </ul>
 
         </div>
@@ -100,6 +104,7 @@
 <ul class="simple">
 <li><p>Small-signal (Tucker) analysis: conversion gain, shot noise (including its thermal and quantum limits) and noise temperature, at any IF frequency, including an IF of zero (<a class="reference internal" href="qmix.html#module-qmix.small_signal" title="qmix.small_signal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.small_signal</span></code></a>).</p></li>
 <li><p>Thermal noise of the embedding circuit (Callen-Welton), and of lossy embedding networks.</p></li>
+<li><p>Receiver noise with the IF chain in the circuit (e.g., an isolator and a HEMT amplifier), including the mismatch between the mixer’s IF output and the amplifier.</p></li>
 </ul>
 <p><strong>Several junctions</strong></p>
 <ul class="simple">
@@ -110,8 +115,9 @@
 <p><strong>Embedding circuits</strong></p>
 <ul class="simple">
 <li><p>S-parameter networks: read Touchstone files (e.g., from HFSS), connect and terminate networks, and get Thevenin equivalent circuits from them (<a class="reference internal" href="qmix.html#module-qmix.network" title="qmix.network"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.network</span></code></a>).</p></li>
-<li><p>Circuit elements: transmission lines, microstrip, coplanar waveguide, rectangular waveguide, radial stubs, lumped elements, and ideal components (transformers, hybrids, circulators, attenuators, antennas, de-embedding).</p></li>
-<li><p>Superconducting films: Mattis-Bardeen conductivity and surface impedance, including the kinetic inductance and loss of superconducting microstrip (<a class="reference internal" href="qmix.html#module-qmix.superconductor" title="qmix.superconductor"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.superconductor</span></code></a>).</p></li>
+<li><p>Circuit elements: transmission lines, microstrip, stripline, coplanar waveguide, rectangular waveguide, radial stubs, lumped elements, and ideal components (transformers, hybrids, circulators, attenuators, antennas, de-embedding).</p></li>
+<li><p>Noise in any circuit: every element can have its own temperature, and noise is carried through every connection (noise wave correlation matrices, as in SuperMix); amplifiers from noise parameters or Touchstone data, and transistor models (Pospieszalski FET, SuperMix’s HEMTs) (<a class="reference internal" href="qmix.html#module-qmix.active" title="qmix.active"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.active</span></code></a>).</p></li>
+<li><p>Superconducting films: Mattis-Bardeen conductivity and surface impedance, including the kinetic inductance and loss of superconducting microstrip, stripline and coplanar waveguide (<a class="reference internal" href="qmix.html#module-qmix.superconductor" title="qmix.superconductor"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.superconductor</span></code></a>).</p></li>
 </ul>
 <p><strong>Experimental data</strong></p>
 <ul class="simple">
@@ -130,9 +136,9 @@
 </ul>
 <p><strong>Embedding circuits</strong></p>
 <ul class="simple">
-<li><p>The thermal noise of a lossy network is calculated at one temperature; elements don’t have their own temperatures.</p></li>
-<li><p>There are no active devices (e.g., IF amplifiers): the IF chain is described by its noise temperature only.</p></li>
-<li><p>The coplanar waveguide model is lossless (no conductor loss or kinetic inductance), and there is no stripline model.</p></li>
+<li><p>In the small-signal analysis, the embedding network between the junctions and the external ports (RF input, IF output) has one temperature per sideband; elements at different temperatures can be used in the IF chain, not inside this network.</p></li>
+<li><p>Active devices are linear (small-signal) models: no amplifier compression or other nonlinearity outside the junctions.</p></li>
+<li><p>The conductor losses of coplanar waveguide and stripline use approximate geometric factors (a thin coplanar waveguide; Wheeler’s incremental inductance rule), with no SuperMix reference to check them against. Coplanar waveguide with a conducting backing is lossless only.</p></li>
 </ul>
 <p><strong>Numerics</strong></p>
 <ul class="simple">
@@ -185,29 +191,33 @@
 <td><p>Yes</p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td><p>Noise temperature of each circuit element</p></td>
-<td><p>No (one temperature per network)</p></td>
+<tr class="row-odd"><td><p>Superconducting stripline and lossy coplanar waveguide</p></td>
 <td><p>Yes</p></td>
-</tr>
-<tr class="row-even"><td><p>Active devices (e.g., HEMT amplifiers)</p></td>
 <td><p>No</p></td>
+</tr>
+<tr class="row-even"><td><p>Noise temperature of each circuit element</p></td>
+<td><p>Yes</p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td><p>Optimizer, Monte Carlo, parameter sweeps</p></td>
+<tr class="row-odd"><td><p>Active devices (e.g., HEMT amplifiers)</p></td>
+<td><p>Yes (FET/HEMT models, noise parameters)</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Optimizer, Monte Carlo, parameter sweeps</p></td>
 <td><p>No (use SciPy)</p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-even"><td><p>Analysis of experimental data (I-V curves, IF spectra)</p></td>
+<tr class="row-odd"><td><p>Analysis of experimental data (I-V curves, IF spectra)</p></td>
 <td><p>Yes</p></td>
 <td><p>No</p></td>
 </tr>
-<tr class="row-odd"><td><p>Speed (single-tone harmonic balance)</p></td>
+<tr class="row-even"><td><p>Speed (single-tone harmonic balance)</p></td>
 <td><p>Slower</p></td>
 <td><p>Faster</p></td>
 </tr>
 </tbody>
 </table>
-<p>With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix’s physical constants, which are older CODATA values), passive circuit elements to ~1e-14, and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix’s numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04; see <a class="reference internal" href="superconducting-lines.html#superconducting-lines"><span class="std std-ref">Superconducting Transmission Lines</span></a>).</p>
+<p>With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix’s physical constants, which are older CODATA values), passive circuit elements to ~1e-14, noise in networks (elements at different temperatures, HEMTs) to ~1e-14, and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix’s numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04; see <a class="reference internal" href="superconducting-lines.html#superconducting-lines"><span class="std std-ref">Superconducting Transmission Lines</span></a>).</p>
 </section>
 </section>
 
@@ -216,7 +226,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="setup.html" class="btn btn-neutral float-left" title="1. Getting Started" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="qmix.html" class="btn btn-neutral float-right" title="3. Package API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="conventions.html" class="btn btn-neutral float-right" title="3. Conventions and Units" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

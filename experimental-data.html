@@ -1,0 +1,192 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.7. Analysis of Experimental Data &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="5.8. The Fourier-Shift Method" href="fourier-shift-method.html" />
+    <link rel="prev" title="5.6. Superconducting Transmission Lines" href="superconducting-lines.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory.html">5. Theory</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="mtsda.html">5.1. Multi-Tone Spectral Domain Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="response-function.html">5.2. The Response Function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="harmonic-balance.html">5.3. Harmonic Balance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="small-signal.html">5.4. Small-Signal Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">5.5. Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.7. Analysis of Experimental Data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#cleaning-the-i-v-data">5.7.1. Cleaning the I-V data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#junction-parameters">5.7.2. Junction parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#recovering-the-embedding-circuit">5.7.3. Recovering the embedding circuit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#if-power-gain-and-noise">5.7.4. IF power, gain and noise</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory.html"><span class="section-number">5. </span>Theory</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.7. </span>Analysis of Experimental Data</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/experimental-data.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="analysis-of-experimental-data">
+<span id="experimental-data"></span><h1><span class="section-number">5.7. </span>Analysis of Experimental Data<a class="headerlink" href="#analysis-of-experimental-data" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="qmix.exp.html#module-qmix.exp" title="qmix.exp"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp</span></code></a> analyzes measurements of SIS junctions and mixers: the unpumped (DC) I-V curve and IF power, and pumped I-V curves and hot/cold IF power. It extracts the junction parameters, builds the response function from the measured I-V curve, recovers the embedding circuit of the LO from the pumped I-V curve, and calculates the gain and noise temperature. These connect the measurements to simulations. <a class="reference internal" href="analyze-experimental-data.html"><span class="doc">Example #3: Analyzing experimental data</span></a> shows the workflow; this page describes the methods.</p>
+<p>The main classes are <a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData" title="qmix.exp.exp_data.DCData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.exp.exp_data.DCData</span></code></a> (unpumped data) and <a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.PumpedData" title="qmix.exp.exp_data.PumpedData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.exp.exp_data.PumpedData</span></code></a> (pumped data at one LO frequency). They take raw data (in mV and mA by default) and return normalized values.</p>
+<section id="cleaning-the-i-v-data">
+<h2><span class="section-number">5.7.1. </span>Cleaning the I-V data<a class="headerlink" href="#cleaning-the-i-v-data" title="Link to this heading"></a></h2>
+<p>Measured I-V curves are processed in a few steps (<a class="reference internal" href="qmix.exp.html#module-qmix.exp.iv_data" title="qmix.exp.iv_data"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp.iv_data</span></code></a>):</p>
+<ol class="arabic simple">
+<li><p><strong>One sweep, sorted.</strong> Invalid points are removed; if the data has several sweeps, one is taken; and the data are sorted by voltage, without duplicates.</p></li>
+<li><p><strong>Filtering</strong> (on by default, <code class="docutils literal notranslate"><span class="pre">filter_data</span></code>). The I-V curve is rotated (by ~45 degrees), smoothed with a Savitzky-Golay filter and rotated back (Grimes et al., 2004), which smooths the steep gap without broadening it, and resampled to a uniform grid (<code class="docutils literal notranslate"><span class="pre">npts</span></code>).</p></li>
+<li><p><strong>Offsets.</strong> The voltage and current amplifiers usually have offsets. Since the true I-V curve is odd, <span class="math notranslate nohighlight">\(I(-V) = -I(V)\)</span>, QMix finds the voltage and current offsets for which the curve, reflected through the origin, overlaps with itself (for bipolar sweeps; otherwise, the offsets can be given).</p></li>
+<li><p><strong>Series resistance</strong> (optional). A known series resistance in the bias line is removed from the measured voltage.</p></li>
+</ol>
+</section>
+<section id="junction-parameters">
+<h2><span class="section-number">5.7.2. </span>Junction parameters<a class="headerlink" href="#junction-parameters" title="Link to this heading"></a></h2>
+<p>From the cleaned DC I-V curve (<a class="reference internal" href="qmix.exp.html#module-qmix.exp.iv_data" title="qmix.exp.iv_data"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.exp.iv_data</span></code></a>):</p>
+<ul class="simple">
+<li><p><strong>Normal-state resistance</strong> <span class="math notranslate nohighlight">\(R_n\)</span>: a line fitted to the I-V curve well above the gap (<code class="docutils literal notranslate"><span class="pre">vrn</span></code>). Its intercept with the voltage axis, <span class="math notranslate nohighlight">\(V_\mathrm{int}\)</span>, measures the excess current, and it is also where the IF noise is read from the shot-noise line (below).</p></li>
+<li><p><strong>Gap voltage</strong> <span class="math notranslate nohighlight">\(V_\mathrm{gap}\)</span>: a tangent is fitted at the steepest point of the I-V curve (the gap); it crosses the normal-resistance line at the “corner” of the curve, and the gap voltage is where the tangent reaches half of the corner current.</p></li>
+<li><p><strong>Subgap resistance</strong> <span class="math notranslate nohighlight">\(R_\mathrm{sg}\)</span>: the inverse slope of the I-V curve at <code class="docutils literal notranslate"><span class="pre">vrsg</span></code> (2 mV by default); and the quality factor <span class="math notranslate nohighlight">\(R_\mathrm{sg} / R_n\)</span>, the leakage current, and the critical current density (from the junction area).</p></li>
+</ul>
+<p>The voltages and currents are then normalized to <span class="math notranslate nohighlight">\(V_\mathrm{gap}\)</span> and <span class="math notranslate nohighlight">\(I_\mathrm{gap} = V_\mathrm{gap} / R_n\)</span>, and the normalized curve gives the response function (<a class="reference internal" href="qmix.html#qmix.respfn.RespFnFromIVData" title="qmix.respfn.RespFnFromIVData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.RespFnFromIVData</span></code></a>; see <a class="reference internal" href="response-function.html#response-function"><span class="std std-ref">The Response Function</span></a>), plus a smeared version (<code class="docutils literal notranslate"><span class="pre">resp_smear</span></code>).</p>
+</section>
+<section id="recovering-the-embedding-circuit">
+<h2><span class="section-number">5.7.3. </span>Recovering the embedding circuit<a class="headerlink" href="#recovering-the-embedding-circuit" title="Link to this heading"></a></h2>
+<p>A pumped I-V curve contains information about the LO voltage across the junction, and so about the embedding circuit. QMix recovers the Thevenin equivalent of the embedding circuit at the LO frequency (the voltage <span class="math notranslate nohighlight">\(V_T\)</span> and the impedance <span class="math notranslate nohighlight">\(Z_T\)</span>) with the RF voltage-match method (Skalare, 1989; Withington et al., 1995). It assumes a single tone (no harmonics, i.e., the junction capacitance shorts them out).</p>
+<ol class="arabic">
+<li><p><strong>Drive level.</strong> At each bias voltage on the first photon step below the gap (<code class="docutils literal notranslate"><span class="pre">fit_range</span></code>), Tucker’s theory gives the pumped DC current for a drive level <span class="math notranslate nohighlight">\(\alpha = V_\omega / \omega\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[I_\mathrm{pumped}(V_0) = \sum_n J_n^2(\alpha) \, I_{dc}(V_0 + n \omega),\]</div>
+<p>and <span class="math notranslate nohighlight">\(\alpha\)</span> is found from the measured current by bisection. This gives the LO voltage across the junction, <span class="math notranslate nohighlight">\(V_\omega = \alpha \omega\)</span>.</p>
+</li>
+<li><p><strong>Junction admittance.</strong> For that <span class="math notranslate nohighlight">\(\alpha\)</span>, the AC tunneling current at the LO frequency is</p>
+<div class="math notranslate nohighlight">
+\[I_\omega = \sum_n J_n(\alpha) \left\{ [J_{n-1}(\alpha) + J_{n+1}(\alpha)] \, I_{dc}(V_0 + n \omega) + j \, [J_{n-1}(\alpha) - J_{n+1}(\alpha)] \, I_{kk}(V_0 + n \omega) \right\},\]</div>
+<p>which gives the large-signal impedance of the junction, <span class="math notranslate nohighlight">\(Z_\omega = V_\omega / I_\omega\)</span>, at each bias voltage.</p>
+</li>
+<li><p><strong>Voltage match.</strong> The embedding circuit must give each of these junction voltages: <span class="math notranslate nohighlight">\(V_\omega = V_T Z_\omega / (Z_T + Z_\omega)\)</span> at every bias voltage <span class="math notranslate nohighlight">\(i\)</span>. For a trial <span class="math notranslate nohighlight">\(Z_T\)</span>, the best <span class="math notranslate nohighlight">\(V_T\)</span> and the remaining error are (Withington et al., 1995, Eqns. 26-27)</p>
+<div class="math notranslate nohighlight">
+\[V_T = \frac{\sum_i |V_{\omega,i} \, Z_{\omega,i} / (Z_T + Z_{\omega,i})|}{\sum_i |Z_{\omega,i} / (Z_T + Z_{\omega,i})|^2},
+\qquad
+\varepsilon(Z_T) = \frac{1}{N} \left[ \sum_i |V_{\omega,i}|^2 - \frac{\left( \sum_i |V_{\omega,i} Z_{\omega,i} / (Z_T + Z_{\omega,i})| \right)^2}{\sum_i |Z_{\omega,i} / (Z_T + Z_{\omega,i})|^2} \right].\]</div>
+<p>QMix evaluates <span class="math notranslate nohighlight">\(\varepsilon\)</span> on a grid of embedding resistances and reactances (<code class="docutils literal notranslate"><span class="pre">remb_range</span></code>, <code class="docutils literal notranslate"><span class="pre">xemb_range</span></code>) and takes the minimum. The error surface (<code class="docutils literal notranslate"><span class="pre">err_surf</span></code>) shows how well-defined the result is.</p>
+</li>
+</ol>
+<p>The recovered circuit (<code class="docutils literal notranslate"><span class="pre">PumpedData.vt</span></code>, <code class="docutils literal notranslate"><span class="pre">PumpedData.zt</span></code>) reproduces the pumped I-V curve, and it can be used directly in simulations (e.g., Examples #3-5). <a class="reference internal" href="hfss-embedding-impedance.html"><span class="doc">Example #4: Embedding impedance from HFSS</span></a> compares it with the embedding impedance calculated from the S-parameters of the RF circuit.</p>
+</section>
+<section id="if-power-gain-and-noise">
+<h2><span class="section-number">5.7.4. </span>IF power, gain and noise<a class="headerlink" href="#if-power-gain-and-noise" title="Link to this heading"></a></h2>
+<p>The IF power is calibrated with the shot noise of the unpumped junction (Woody et al., 1985), and the receiver noise temperature and gain follow from hot/cold measurements (Y-factor), with the Callen-Welton temperatures of the loads. <a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.PumpedData.mixer_noise" title="qmix.exp.exp_data.PumpedData.mixer_noise"><code class="xref py py-meth docutils literal notranslate"><span class="pre">qmix.exp.exp_data.PumpedData.mixer_noise()</span></code></a> compares the measured gain and noise with a small-signal simulation of the mixer, using the recovered embedding circuit. These are described in the last section of <a class="reference internal" href="noise.html#noise"><span class="std std-ref">Noise</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="superconducting-lines.html" class="btn btn-neutral float-left" title="5.6. Superconducting Transmission Lines" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="fourier-shift-method.html" class="btn btn-neutral float-right" title="5.8. The Fourier-Shift Method" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

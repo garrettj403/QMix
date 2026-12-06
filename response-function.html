@@ -1,0 +1,177 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.2. The Response Function &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="5.3. Harmonic Balance" href="harmonic-balance.html" />
+    <link rel="prev" title="5.1. Multi-Tone Spectral Domain Analysis" href="mtsda.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="theory.html">5. Theory</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="mtsda.html">5.1. Multi-Tone Spectral Domain Analysis</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">5.2. The Response Function</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-dc-i-v-curve">5.2.1. The DC I-V curve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-kramers-kronig-transform">5.2.2. The Kramers-Kronig transform</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interpolation">5.2.3. Interpolation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#several-junctions">5.2.4. Several junctions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="harmonic-balance.html">5.3. Harmonic Balance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="small-signal.html">5.4. Small-Signal Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">5.5. Noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experimental-data.html">5.7. Analysis of Experimental Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="theory.html"><span class="section-number">5. </span>Theory</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.2. </span>The Response Function</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/response-function.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="the-response-function">
+<span id="response-function"></span><h1><span class="section-number">5.2. </span>The Response Function<a class="headerlink" href="#the-response-function" title="Link to this heading"></a></h1>
+<p>In Tucker’s theory, everything about the junction itself is contained in its response function, <span class="math notranslate nohighlight">\(\tilde{I}(V) = I_{kk}(V) + j \, I_{dc}(V)\)</span> (see <a class="reference internal" href="mtsda.html#mtsda"><span class="std std-ref">Multi-Tone Spectral Domain Analysis</span></a>): the DC I-V curve of the unpumped junction, <span class="math notranslate nohighlight">\(I_{dc}\)</span>, and its Kramers-Kronig transform, <span class="math notranslate nohighlight">\(I_{kk}\)</span>. Every tunneling current, harmonic balance and small-signal calculation evaluates the response function at many voltages, so it must be accurate, smooth and fast to evaluate. This page describes how <a class="reference internal" href="qmix.html#module-qmix.respfn" title="qmix.respfn"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.respfn</span></code></a> builds it.</p>
+<p>All values are normalized (voltages to <span class="math notranslate nohighlight">\(V_\mathrm{gap}\)</span>, currents to <span class="math notranslate nohighlight">\(I_\mathrm{gap} = V_\mathrm{gap} / R_n\)</span>), so the normal-state I-V curve is <span class="math notranslate nohighlight">\(I = V\)</span>.</p>
+<section id="the-dc-i-v-curve">
+<h2><span class="section-number">5.2.1. </span>The DC I-V curve<a class="headerlink" href="#the-dc-i-v-curve" title="Link to this heading"></a></h2>
+<p>The DC I-V curve can come from a model or from measurements:</p>
+<ul class="simple">
+<li><p><strong>Ideal junction</strong> (<a class="reference internal" href="qmix.html#qmix.respfn.RespFnPerfect" title="qmix.respfn.RespFnPerfect"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.RespFnPerfect</span></code></a>): no current below the gap and <span class="math notranslate nohighlight">\(I = V\)</span> above it. Its Kramers-Kronig transform has an analytic form, with logarithmic singularities at <span class="math notranslate nohighlight">\(|V| = 1\)</span>. Without smearing, QMix evaluates the analytic functions directly (and the response function is defined at any voltage).</p></li>
+<li><p><strong>Polynomial model</strong> (<a class="reference internal" href="qmix.html#qmix.respfn.RespFnPolynomial" title="qmix.respfn.RespFnPolynomial"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.RespFnPolynomial</span></code></a>; Kennedy, 1999): <span class="math notranslate nohighlight">\(I = V^{2n+1} / (1 + V^{2n})\)</span>, where the order <span class="math notranslate nohighlight">\(n\)</span> (typically 30-50) sets the sharpness of the gap. It has no leakage current.</p></li>
+<li><p><strong>Exponential model</strong> (<a class="reference internal" href="qmix.html#qmix.respfn.RespFnExponential" title="qmix.respfn.RespFnExponential"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.RespFnExponential</span></code></a>; Rashid et al., 2016), with a subgap (leakage) resistance and a parameter for the sharpness of the gap.</p></li>
+<li><p><strong>Measured I-V data</strong> (<a class="reference internal" href="qmix.html#qmix.respfn.RespFnFromIVData" title="qmix.respfn.RespFnFromIVData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.RespFnFromIVData</span></code></a>, usually through <a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData" title="qmix.exp.exp_data.DCData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.exp.exp_data.DCData</span></code></a>; see <a class="reference internal" href="experimental-data.html#experimental-data"><span class="std std-ref">Analysis of Experimental Data</span></a>). Above the measured range, the curve is extended with a slope of 1, keeping its offset from <span class="math notranslate nohighlight">\(I = V\)</span> (the <em>excess current</em> of real junctions).</p></li>
+</ul>
+<p>The I-V curve of an SIS junction is odd, <span class="math notranslate nohighlight">\(I_{dc}(-V) = -I_{dc}(V)\)</span>. QMix reflects the data to a voltage grid that is symmetric about zero and chooses the interpolation knots on <span class="math notranslate nohighlight">\(V \ge 0\)</span> and mirrors them, so that <span class="math notranslate nohighlight">\(I_{dc}\)</span> is odd and <span class="math notranslate nohighlight">\(I_{kk}\)</span> even to round-off.</p>
+<p><strong>Smearing.</strong> Measured photon steps are usually less sharp than simulated ones (e.g., from heating, noise, or a spread in the gap voltage). The argument <code class="docutils literal notranslate"><span class="pre">v_smear</span></code> convolves <span class="math notranslate nohighlight">\(I_{dc}(V) - V\)</span> with a Gaussian of that width (normalized voltage), which smears the gap but leaves the normal-state part unchanged. <a class="reference internal" href="qmix.exp.html#qmix.exp.exp_data.DCData" title="qmix.exp.exp_data.DCData"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.exp.exp_data.DCData</span></code></a> provides a smeared response function as <code class="docutils literal notranslate"><span class="pre">resp_smear</span></code>.</p>
+</section>
+<section id="the-kramers-kronig-transform">
+<h2><span class="section-number">5.2.2. </span>The Kramers-Kronig transform<a class="headerlink" href="#the-kramers-kronig-transform" title="Link to this heading"></a></h2>
+<p>The Kramers-Kronig transform of the I-V curve is</p>
+<div class="math notranslate nohighlight">
+\[I_{kk}(V) = \frac{1}{\pi} \, \mathrm{P} \!\! \int_{-\infty}^{\infty} \frac{I_{dc}(V') - V'}{V' - V} \, \mathrm{d}V',\]</div>
+<p>where the normal-state current <span class="math notranslate nohighlight">\(V'\)</span> is subtracted so that the integral converges (its transform is a constant, which cancels out of all currents). <a class="reference internal" href="qmix.mathfn.html#qmix.mathfn.kktrans.kk_trans" title="qmix.mathfn.kktrans.kk_trans"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.mathfn.kktrans.kk_trans()</span></code></a> calculates it as a Hilbert transform with the FFT, on a uniform voltage grid with zero padding.</p>
+<p>The FFT assumes that <span class="math notranslate nohighlight">\(I_{dc}(V) - V\)</span> goes to zero at the ends of the grid. Real I-V curves don’t: the excess current gives <span class="math notranslate nohighlight">\(I_{dc}(V) - V \to \pm b\)</span> for <span class="math notranslate nohighlight">\(V \to \pm \infty\)</span>, and a truncated step at the ends of the grid would cause large errors. QMix therefore subtracts the asymptotic offset as a smooth odd step,</p>
+<div class="math notranslate nohighlight">
+\[b \, s(V), \qquad s(V) = \frac{2}{\pi} \left( \arctan V + \frac{V}{1 + V^2} \right),\]</div>
+<p>which approaches <span class="math notranslate nohighlight">\(\pm 1\)</span> as <span class="math notranslate nohighlight">\(1 / V^3\)</span>, so that the rest decays quickly. The step has an analytic Kramers-Kronig transform, <span class="math notranslate nohighlight">\(-\frac{1}{\pi} \ln(1 + V^2) + \frac{2}{\pi} \frac{1}{1 + V^2}\)</span> (up to a constant), which is added back. (This is the same idea as SuperMix’s logarithmic tail for <span class="math notranslate nohighlight">\(I_{kk}\)</span>.)</p>
+</section>
+<section id="interpolation">
+<h2><span class="section-number">5.2.3. </span>Interpolation<a class="headerlink" href="#interpolation" title="Link to this heading"></a></h2>
+<p>Both curves are interpolated with splines, which are fitted once when the response function is created. The knots are placed more densely where the curves bend (near the gap and the photon steps of the data), so that the interpolation is accurate with few knots. For speed, <a class="reference internal" href="qmix.html#qmix.respfn.RespFn.resp" title="qmix.respfn.RespFn.resp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resp()</span></code></a> evaluates both splines together as one complex piecewise polynomial (<code class="docutils literal notranslate"><span class="pre">_setup_resp_poly</span></code>), with a vectorized lookup of the interval. The derivatives of both curves are available (<code class="docutils literal notranslate"><span class="pre">didc</span></code>, <code class="docutils literal notranslate"><span class="pre">dikk</span></code>), which the small-signal analysis needs at an IF of zero.</p>
+<p>The response function is defined for <span class="math notranslate nohighlight">\(|V| \le v_\mathrm{max}\)</span> (35 by default). The tunneling current needs it at the bias voltage shifted by up to <span class="math notranslate nohighlight">\(B\)</span> photons of each tone, so <a class="reference internal" href="qmix.html#qmix.qtcurrent.interpolate_respfn" title="qmix.qtcurrent.interpolate_respfn"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.qtcurrent.interpolate_respfn()</span></code></a> warns if <span class="math notranslate nohighlight">\(V_0 + B \omega\)</span> exceeds this range.</p>
+<p>The smoothness of the splines also sets the accuracy of the <a class="reference internal" href="fourier-shift-method.html#fourier-shift-method"><span class="std std-ref">The Fourier-Shift Method</span></a> (~1e-7 with cubic splines, ~1e-9 with <code class="docutils literal notranslate"><span class="pre">spline_order=5</span></code>).</p>
+</section>
+<section id="several-junctions">
+<h2><span class="section-number">5.2.4. </span>Several junctions<a class="headerlink" href="#several-junctions" title="Link to this heading"></a></h2>
+<p>Junctions in one circuit can have different I-V curves (a list of response functions), different areas (which scale their currents), and different gap voltages. A junction with the gap voltage <span class="math notranslate nohighlight">\(r V_\mathrm{gap}\)</span> (normalized to the circuit’s gap voltage) has the response function <span class="math notranslate nohighlight">\(r \, \tilde{I}(V / r)\)</span> in the circuit’s units (<a class="reference internal" href="qmix.html#qmix.respfn.GapScaledRespFn" title="qmix.respfn.GapScaledRespFn"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.respfn.GapScaledRespFn</span></code></a>). Since the phase factors depend only on <span class="math notranslate nohighlight">\(V / \omega\)</span>, this is the same as simulating the junction in its own units (see <a class="reference internal" href="harmonic-balance.html#harmonic-balance"><span class="std std-ref">Harmonic Balance</span></a>).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="mtsda.html" class="btn btn-neutral float-left" title="5.1. Multi-Tone Spectral Domain Analysis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="harmonic-balance.html" class="btn btn-neutral float-right" title="5.3. Harmonic Balance" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

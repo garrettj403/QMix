@@ -145,6 +145,8 @@ Series arrays are harder for Newton's method than voltage-biased junctions:
 
 Typical cases take 15-30 iterations instead of ~5, so the default ``max_it`` is 60 with a DC bias network (30 otherwise). Each iteration solves all bias points at once, so this is still fast (1-2 s for a pumped pair over 40-200 bias points). Solving the bias points one at a time along the sweep (continuation, starting each from its neighbor) needs only 4-10 iterations per point, but was 4-8 times slower overall.
 
+:doc:`series-array` shows a series array of four junctions with different areas, unpumped, with a bias resistor, and pumped.
+
 Choosing the parameters
 -----------------------
 

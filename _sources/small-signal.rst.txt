@@ -166,6 +166,11 @@ The output noise temperature is :math:`T_\mathrm{out} = \mathrm{Re}\, z_{x,m'} \
 
 These equations are checked in the test suite in four ways. One junction behind a lossless network gives the same gain and noise as the single-junction functions. Two identical junctions in parallel give the same results as one junction of twice the area. A multi-junction, multi-tone harmonic balance with a weak RF signal gives the same gain to about :math:`10^{-6}`. In thermal equilibrium (unpumped junctions at zero bias, a lossy network and the terminations all at one temperature), the noise delivered to the IF load is :math:`k_B T_{cw} (1 - |\Gamma|^2)`, where :math:`\Gamma` is the reflection coefficient at the IF port. This holds in the quantum regime too, as the fluctuation-dissipation theorem requires.
 
+The IF amplifier
+----------------
+
+The noise temperatures above are those of the mixer alone. :ref:`noise` describes how QMix calculates the noise of the IF chain (and of any other circuit with noise: passive elements at different temperatures, amplifiers, transistors), and how the mixer and its IF chain combine into the noise temperature of a receiver (:func:`qmix.small_signal.receiver_noise_temperature`).
+
 Limits of the small-signal analysis
 -----------------------------------
 
@@ -173,4 +178,4 @@ Limits of the small-signal analysis
 - **The number of sidebands.** ``num_sb`` sets how many LO harmonics have sidebands, :math:`M`. The default, the number of LO harmonics in the circuit (``cct.num_p``), is usually enough, since the junction capacitance shorts out the higher sidebands.
 - **The LO state is fixed.** It comes from the single-tone harmonic balance, so the LO must be strong compared with all signals, including the noise.
 
-:meth:`qmix.exp.exp_data.PumpedData.mixer_noise` uses the single-junction analysis to compare measured gain and noise with a simulation. The :doc:`multi-junction-mixer` example shows the multi-junction analysis for a twin-junction mixer, including a check against a multi-tone harmonic balance.
+:meth:`qmix.exp.exp_data.PumpedData.mixer_noise` uses the single-junction analysis to compare measured gain and noise with a simulation. The :doc:`multi-junction-mixer` example shows the multi-junction analysis for a twin-junction mixer, including a check against a multi-tone harmonic balance, and the receiver noise with an isolator and a HEMT amplifier as the IF chain.
