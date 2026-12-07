@@ -69,7 +69,6 @@
 <li class="toctree-l2"><a class="reference internal" href="noise.html">5.5. Noise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a></li>
 <li class="toctree-l2"><a class="reference internal" href="experimental-data.html">5.7. Analysis of Experimental Data</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
@@ -81,7 +80,8 @@
 <li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
 </ul>
 
         </div>
@@ -209,7 +209,7 @@
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">num_b</span></code>: the summation limit for the phase factor coefficients, one value per tone or one for all. It must be larger than the drive level of each tone, <span class="math notranslate nohighlight">\(|V_{J,f1}| / \omega_f\)</span>. Tones that are driven hard at a low frequency need many terms, e.g., an IF tone with a large voltage swing. After a first solution, <a class="reference internal" href="qmix.html#qmix.qtcurrent.suggest_num_b" title="qmix.qtcurrent.suggest_num_b"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.qtcurrent.suggest_num_b()</span></code></a> estimates the limits from the junction voltage. It uses the junction voltage rather than <code class="docutils literal notranslate"><span class="pre">vt</span></code>, since tones with no source can still have large voltages.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">num_p</span></code> (in <a class="reference internal" href="qmix.html#qmix.circuit.EmbeddingCircuit" title="qmix.circuit.EmbeddingCircuit"><code class="xref py py-class docutils literal notranslate"><span class="pre">qmix.circuit.EmbeddingCircuit</span></code></a>): the number of harmonics of each tone. Each harmonic adds unknowns and widens the range of the sums. One or two harmonics are usually enough, since the junction capacitance shorts out the higher harmonics.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">method</span></code>: how the sums in the tunneling current are evaluated: directly or with the <a class="reference internal" href="fourier-shift-method.html#fourier-shift-method"><span class="std std-ref">The Fourier-Shift Method</span></a>. <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> picks the Fourier-shift method only when the direct method would need too much memory.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">method</span></code>: how the sums in the tunneling current are evaluated: directly or with the <a class="reference internal" href="mtsda.html#fourier-shift-method"><span class="std std-ref">The Fourier-shift method</span></a>. <code class="docutils literal notranslate"><span class="pre">'auto'</span></code> picks the Fourier-shift method only when the direct method would need too much memory.</p></li>
 </ul>
 </section>
 </section>

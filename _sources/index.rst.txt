@@ -38,6 +38,7 @@ Contents
    series-array
    many-tones
    dsm-linear-model
+   dsm-frequency-doubler
    references
 
 Indices and tables

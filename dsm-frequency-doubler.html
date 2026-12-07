@@ -1,0 +1,472 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15. Example #10: A distributed SIS frequency doubler &mdash; QMix latest documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=c6e86fd7"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="16. References" href="references.html" />
+    <link rel="prev" title="14. Example #9: Distributed SIS junctions, linear model" href="dsm-linear-model.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            QMix
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="setup.html">1. Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="capabilities.html">2. Capabilities and Limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conventions.html">3. Conventions and Units</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qmix.html">4. Package API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">5. Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-tone-simulation.html">7. Example #2: Simulating an SIS mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analyze-experimental-data.html">8. Example #3: Analyzing experimental data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hfss-embedding-impedance.html">9. Example #4: Embedding impedance from HFSS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lo-saturation.html">10. Example #5: Power saturation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multi-junction-mixer.html">11. Example #6: Multiple junctions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">15. Example #10: A distributed SIS frequency doubler</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#Design">15.1. Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Sweep-V_g">15.2. Sweep <span class="math notranslate nohighlight">\(V_g\)</span></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Power-vs.-bias-voltage">15.3. Power vs. bias voltage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Power-vs.-frequency">15.4. Power vs. frequency</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">QMix</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active"><span class="section-number">15. </span>Example #10: A distributed SIS frequency doubler</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/dsm-frequency-doubler.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Example-#10:-A-distributed-SIS-frequency-doubler">
+<h1><span class="section-number">15. </span>Example #10: A distributed SIS frequency doubler<a class="headerlink" href="#Example-#10:-A-distributed-SIS-frequency-doubler" title="Link to this heading"></a></h1>
+<p>Output power and conversion efficiency of an optimized distributed SIS frequency multiplier (DSM) design at 99 GHz, versus bias voltage, generator voltage <span class="math notranslate nohighlight">\(V_g\)</span> and frequency, from the non-linear model in <code class="docutils literal notranslate"><span class="pre">qmix.dsm</span></code>: the DSM is a lossy transmission line, cut into <span class="math notranslate nohighlight">\(N\)</span> segments, with the tunneling current from QMix injected at each node, and <code class="docutils literal notranslate"><span class="pre">solve_dsj</span></code> solves for the voltage along the line with Newton’s method. The generator (<span class="math notranslate nohighlight">\(V_g\)</span>, <span class="math notranslate nohighlight">\(Z_g\)</span>) drives the fundamental and
+the load <span class="math notranslate nohighlight">\(Z_L\)</span> terminates the second harmonic. Unlike the rest of QMix, <code class="docutils literal notranslate"><span class="pre">qmix.dsm</span></code> uses SI units. The layers and films are the same as in Example #9.</p>
+<p>The DSM length <span class="math notranslate nohighlight">\(L\)</span> and the embedding impedances <span class="math notranslate nohighlight">\(Z_g\)</span> and <span class="math notranslate nohighlight">\(Z_L\)</span> were chosen to maximize the conversion efficiency (joint search over <span class="math notranslate nohighlight">\(L\)</span>, <span class="math notranslate nohighlight">\(Z_g\)</span>, <span class="math notranslate nohighlight">\(Z_L\)</span> and drive level). The response function is QMix’s polynomial model of an ideal I-V curve, so this is the performance of an ideal junction rather than of the measured one.</p>
+<p>The three sweeps below take about 10 minutes in total (<code class="docutils literal notranslate"><span class="pre">solve_dsj_sweep</span></code> runs one solve per CPU core).</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="k">matplotlib</span> inline
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scipy.constants</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">qmix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qmix</span><span class="w"> </span><span class="kn">import</span> <span class="n">dsm</span>
+
+<span class="c1"># https://github.com/garrettj403/SciencePlots</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scienceplots</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">use</span><span class="p">([</span><span class="s1">'science'</span><span class="p">,</span> <span class="s1">'notebook'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Measured DSM (Nb/AlOx/Nb): dimensions and layers, in SI units</span>
+<span class="n">dsm_param</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">L</span> <span class="o">=</span> <span class="mf">20e-6</span><span class="p">,</span>                    <span class="c1"># length [m]</span>
+                 <span class="n">W</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>                     <span class="c1"># width [m]</span>
+                 <span class="n">N</span> <span class="o">=</span> <span class="mi">40</span><span class="p">,</span>                       <span class="c1"># number of segments in the model</span>
+                 <span class="n">dw</span> <span class="o">=</span> <span class="mf">450e-9</span><span class="p">,</span>                  <span class="c1"># wiring layer thickness [m]</span>
+                 <span class="n">dg</span> <span class="o">=</span> <span class="mf">250e-9</span><span class="p">,</span>                  <span class="c1"># ground layer thickness [m]</span>
+                 <span class="n">di</span> <span class="o">=</span> <span class="mf">0.85e-9</span><span class="p">,</span>                 <span class="c1"># insulation barrier thickness [m]</span>
+                 <span class="n">Cs</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.8</span> <span class="o">*</span> <span class="mi">40</span><span class="p">),</span>  <span class="c1"># specific capacitance [F/m^2] (Rn = 0.8 ohms, A = 40 um^2)</span>
+                 <span class="n">T</span> <span class="o">=</span> <span class="mf">4.</span><span class="p">,</span>                       <span class="c1"># temperature [K]</span>
+                 <span class="n">Vgap</span> <span class="o">=</span> <span class="mf">2.83e-3</span><span class="p">)</span>               <span class="c1"># gap voltage of the films [V]</span>
+<span class="n">dsm_param</span><span class="p">[</span><span class="s1">'A'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'W'</span><span class="p">]</span> <span class="o">*</span> <span class="n">dsm_param</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span>  <span class="c1"># area [m^2]</span>
+
+<span class="c1"># Niobium films</span>
+<span class="n">nb_param</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">condn</span> <span class="o">=</span> <span class="mf">1.57e7</span><span class="p">,</span>   <span class="c1"># normal-state conductivity [S/m]</span>
+                <span class="n">Tc</span> <span class="o">=</span> <span class="mf">9.2</span><span class="p">)</span>         <span class="c1"># critical temperature [K]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_dciv</span><span class="p">(</span><span class="n">v_smear</span><span class="o">=</span><span class="mf">0.022</span><span class="p">,</span> <span class="n">current_scale</span><span class="o">=</span><span class="mf">1.</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Measured DC I-V curve of the device (two DSMs in parallel, hence i_multiplier=0.5)."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">genfromtxt</span><span class="p">(</span><span class="s1">'example-data/dsm-dciv.csv'</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s1">','</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*=</span> <span class="n">current_scale</span>
+    <span class="k">return</span> <span class="n">qmix</span><span class="o">.</span><span class="n">exp</span><span class="o">.</span><span class="n">DCData</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">v_fmt</span><span class="o">=</span><span class="s1">'V'</span><span class="p">,</span> <span class="n">i_fmt</span><span class="o">=</span><span class="s1">'A'</span><span class="p">,</span> <span class="n">filter_nwind</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">i_multiplier</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                           <span class="n">area</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">v_smear</span><span class="o">=</span><span class="n">v_smear</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<section id="Design">
+<h2><span class="section-number">15.1. </span>Design<a class="headerlink" href="#Design" title="Link to this heading"></a></h2>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">f</span> <span class="o">=</span> <span class="mf">99e9</span>  <span class="c1"># fundamental frequency [Hz]</span>
+
+<span class="c1"># Length of the DSM (N keeps the segment length &lt;= 35 um / 40)</span>
+<span class="n">design_param</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">dsm_param</span><span class="p">,</span> <span class="s1">'L'</span><span class="p">:</span> <span class="mf">35.15e-6</span><span class="p">,</span> <span class="s1">'N'</span><span class="p">:</span> <span class="mi">41</span><span class="p">}</span>
+
+<span class="c1"># Embedding impedances</span>
+<span class="n">Zg</span> <span class="o">=</span> <span class="mf">66.5</span> <span class="o">+</span> <span class="mf">11.9</span><span class="n">j</span>   <span class="c1"># generator (fundamental) [ohms]</span>
+<span class="n">ZL</span> <span class="o">=</span> <span class="mf">12.8</span> <span class="o">+</span> <span class="mf">2.1</span><span class="n">j</span>    <span class="c1"># load (second harmonic) [ohms]</span>
+
+<span class="c1"># Measured DC I-V curve (gap voltage and normal resistance) and ideal response function</span>
+<span class="n">dciv</span> <span class="o">=</span> <span class="n">load_dciv</span><span class="p">()</span>
+<span class="n">resp</span> <span class="o">=</span> <span class="n">qmix</span><span class="o">.</span><span class="n">respfn</span><span class="o">.</span><span class="n">RespFnPolynomial</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">Vb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span> <span class="o">*</span> <span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span>  <span class="c1"># bias voltage sweep [V]</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Sweep-V_g">
+<h2><span class="section-number">15.2. </span>Sweep <span class="math notranslate nohighlight">\(V_g\)</span><a class="headerlink" href="#Sweep-V_g" title="Link to this heading"></a></h2>
+<p>One solve per generator voltage (in parallel), with up to 200 iterations and a damping coefficient of 0.1. The efficiency is the output power of one DSM relative to the available power of the generator, <span class="math notranslate nohighlight">\(P_g = |V_g|^2 / (8\,\mathrm{Re}\{Z_g\})\)</span>; the output power is for both DSMs (+3 dB).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Vg_sweep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">5</span><span class="o">+</span><span class="mf">1e-10</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e-3</span>   <span class="c1"># [V]</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">solve_dsj_sweep</span><span class="p">(</span><span class="n">dciv</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">Vb</span><span class="p">,</span> <span class="p">[{</span><span class="s1">'Vg'</span><span class="p">:</span> <span class="n">Vg</span><span class="p">}</span> <span class="k">for</span> <span class="n">Vg</span> <span class="ow">in</span> <span class="n">Vg_sweep</span><span class="p">],</span> <span class="n">num_it</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+                              <span class="n">damp_coeff</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">Zg</span><span class="o">=</span><span class="n">Zg</span><span class="p">,</span> <span class="n">ZL</span><span class="o">=</span><span class="n">ZL</span><span class="p">,</span> <span class="o">**</span><span class="n">design_param</span><span class="p">,</span> <span class="o">**</span><span class="n">nb_param</span><span class="p">)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pout</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]),</span> <span class="n">masks</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]))</span>
+<span class="n">Pg</span> <span class="o">=</span> <span class="n">Vg_sweep</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">8</span> <span class="o">/</span> <span class="n">Zg</span><span class="o">.</span><span class="n">real</span>
+<span class="n">powers</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">+</span> <span class="mf">3.</span>                            <span class="c1"># [dBm], indexed [Vg, bias]</span>
+<span class="n">eff</span> <span class="o">=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span> <span class="o">/</span> <span class="n">Pg</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>    <span class="c1"># conversion efficiency</span>
+<span class="n">masks</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s1">'masks'</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1f}% o</span><span class="s2">f points converged"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">masks</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+99.5% of points converged
+</pre></div></div>
+</div>
+<p>For the power map, bias points that didn’t converge are replaced by interpolating between their converged neighbors.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">interp_bad_points</span><span class="p">(</span><span class="n">pout</span><span class="p">,</span> <span class="n">mask</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Replace unconverged values by interpolating over the bias voltage."""</span>
+    <span class="n">pout</span> <span class="o">=</span> <span class="n">pout</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">pout</span><span class="p">[</span><span class="o">~</span><span class="n">mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">Vb</span><span class="p">[</span><span class="o">~</span><span class="n">mask</span><span class="p">],</span> <span class="n">Vb</span><span class="p">[</span><span class="n">mask</span><span class="p">],</span> <span class="n">pout</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pout</span>
+
+<span class="n">power_fix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">interp_bad_points</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">powers</span><span class="p">,</span> <span class="n">masks</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">print_peak</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">units</span><span class="p">):</span>
+    <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unravel_index</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanargmax</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Peak </span><span class="si">{}</span><span class="s2">: </span><span class="si">{:.2f}</span><span class="s2"> </span><span class="si">{}</span><span class="s2"> at Vb = </span><span class="si">{:.2f}</span><span class="s2"> mV, Vg = </span><span class="si">{:.1f}</span><span class="s2"> mV"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+          <span class="n">label</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">],</span> <span class="n">units</span><span class="p">,</span> <span class="n">Vb</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">Vg_sweep</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">*</span><span class="mf">1e3</span><span class="p">))</span>
+
+<span class="n">print_peak</span><span class="p">(</span><span class="s1">'output power'</span><span class="p">,</span> <span class="n">powers</span><span class="p">,</span> <span class="s1">'dBm'</span><span class="p">)</span>
+<span class="n">print_peak</span><span class="p">(</span><span class="s1">'efficiency'</span><span class="p">,</span> <span class="n">eff</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="s1">'%'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Peak output power: -49.45 dBm at Vb = 1.29 mV, Vg = 5.0 mV
+Peak efficiency: 27.02 % at Vb = 1.64 mV, Vg = 1.4 mV
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">Vb</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">Vg_sweep</span><span class="o">*</span><span class="mf">1e3</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">pc</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolor</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">power_fix</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'viridis'</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'Bias voltage (mV)'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'Embedding voltage (mV)'</span><span class="p">)</span>
+<span class="n">cbar</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pc</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$P^\prime_\mathrm{{out}}$ (dBm)'</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-frequency-doubler_9_0.png" src="_images/dsm-frequency-doubler_9_0.png" />
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">pc</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolor</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">eff</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'viridis'</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'Bias voltage (mV)'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">'Embedding voltage (mV)'</span><span class="p">)</span>
+<span class="n">cbar</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pc</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">cbar</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\eta$ (%)'</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">90</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-frequency-doubler_10_0.png" src="_images/dsm-frequency-doubler_10_0.png" />
+</div>
+</div>
+</section>
+<section id="Power-vs.-bias-voltage">
+<h2><span class="section-number">15.3. </span>Power vs. bias voltage<a class="headerlink" href="#Power-vs.-bias-voltage" title="Link to this heading"></a></h2>
+<p>Output power and efficiency vs. bias voltage at the generator voltage that gives the peak efficiency in the sweep above. The bias sweep is finer here (401 points). Points that didn’t converge are left out.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Generator voltage at the peak efficiency of the V_g sweep</span>
+<span class="n">Vg_best</span> <span class="o">=</span> <span class="n">Vg_sweep</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">unravel_index</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanargmax</span><span class="p">(</span><span class="n">eff</span><span class="p">),</span> <span class="n">eff</span><span class="o">.</span><span class="n">shape</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="n">Vb_fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span> <span class="o">*</span> <span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span>  <span class="c1"># finer bias sweep [V]</span>
+
+<span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">pout</span><span class="p">,</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">solve_dsj</span><span class="p">(</span><span class="n">dciv</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">Vb_fine</span><span class="p">,</span> <span class="n">num_it</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">damp_coeff</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                                    <span class="n">Vg</span><span class="o">=</span><span class="n">Vg_best</span><span class="p">,</span> <span class="n">Zg</span><span class="o">=</span><span class="n">Zg</span><span class="p">,</span> <span class="n">ZL</span><span class="o">=</span><span class="n">ZL</span><span class="p">,</span> <span class="o">**</span><span class="n">design_param</span><span class="p">,</span> <span class="o">**</span><span class="n">nb_param</span><span class="p">)</span>
+<span class="n">res_bias</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pout</span><span class="o">=</span><span class="n">pout</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<span class="n">mask_bias</span> <span class="o">=</span> <span class="n">res_bias</span><span class="p">[</span><span class="s1">'mask'</span><span class="p">]</span>
+<span class="n">pout_bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask_bias</span><span class="p">,</span> <span class="n">res_bias</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">+</span> <span class="mf">3.</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>   <span class="c1"># both DSMs [dBm]</span>
+<span class="n">eff_bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask_bias</span><span class="p">,</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="n">res_bias</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">/</span> <span class="mi">10</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">Vg_best</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">8</span> <span class="o">/</span> <span class="n">Zg</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+
+<span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanargmax</span><span class="p">(</span><span class="n">eff_bias</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Vg = </span><span class="si">{:.1f}</span><span class="s2"> mV: </span><span class="si">{:.1f}% o</span><span class="s2">f points converged"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">Vg_best</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">mask_bias</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Peak efficiency: </span><span class="si">{:.2f}</span><span class="s2"> % (</span><span class="si">{:.2f}</span><span class="s2"> dBm) at Vb = </span><span class="si">{:.2f}</span><span class="s2"> mV"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">eff_bias</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="mi">100</span><span class="p">,</span> <span class="n">pout_bias</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">Vb_fine</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="mf">1e3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Vg = 1.4 mV: 99.8% of points converged
+Peak efficiency: 27.02 % (-57.02 dBm) at Vb = 1.64 mV
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">Vb_fine</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">pout_bias</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$P^\prime_\mathrm</span><span class="si">{out}</span><span class="s1">$ (dBm)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">Vb_fine</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">eff_bias</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\eta$ (%)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'Bias voltage (mV)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Vb_fine</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="mf">1e3</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">dciv</span><span class="o">.</span><span class="n">vgap</span><span class="o">*</span><span class="mf">1e3</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">':'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$V_g$ = </span><span class="si">{:.1f}</span><span class="s1"> mV'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">Vg_best</span><span class="o">*</span><span class="mf">1e3</span><span class="p">));</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-frequency-doubler_13_0.png" src="_images/dsm-frequency-doubler_13_0.png" />
+</div>
+</div>
+</section>
+<section id="Power-vs.-frequency">
+<h2><span class="section-number">15.4. </span>Power vs. frequency<a class="headerlink" href="#Power-vs.-frequency" title="Link to this heading"></a></h2>
+<p>Output power and efficiency vs. the fundamental frequency, at the same generator voltage. The solid line is the best bias at each frequency and the dashed line is the bias that gives the peak efficiency at 99 GHz. <span class="math notranslate nohighlight">\(Z_g\)</span> and <span class="math notranslate nohighlight">\(Z_L\)</span> are held at their 99 GHz values, so this shows the bandwidth of the DSM itself, not of a real embedding circuit (whose impedances would also change with frequency).</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">f_sweep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">120</span><span class="o">+</span><span class="mf">1e-6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e9</span>   <span class="c1"># fundamental frequency [Hz]</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">dsm</span><span class="o">.</span><span class="n">solve_dsj_sweep</span><span class="p">(</span><span class="n">dciv</span><span class="p">,</span> <span class="n">resp</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">Vb</span><span class="p">,</span> <span class="p">[{</span><span class="s1">'freq1'</span><span class="p">:</span> <span class="n">_f</span><span class="p">}</span> <span class="k">for</span> <span class="n">_f</span> <span class="ow">in</span> <span class="n">f_sweep</span><span class="p">],</span> <span class="n">num_it</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+                              <span class="n">damp_coeff</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">Vg</span><span class="o">=</span><span class="n">Vg_best</span><span class="p">,</span> <span class="n">Zg</span><span class="o">=</span><span class="n">Zg</span><span class="p">,</span> <span class="n">ZL</span><span class="o">=</span><span class="n">ZL</span><span class="p">,</span> <span class="o">**</span><span class="n">design_param</span><span class="p">,</span> <span class="o">**</span><span class="n">nb_param</span><span class="p">)</span>
+<span class="n">res_f</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">pout</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]),</span> <span class="n">masks</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]))</span>
+<span class="n">masks_f</span> <span class="o">=</span> <span class="n">res_f</span><span class="p">[</span><span class="s1">'masks'</span><span class="p">]</span>
+<span class="n">pout_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">masks_f</span><span class="p">,</span> <span class="n">res_f</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">+</span> <span class="mf">3.</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>                          <span class="c1"># [dBm], indexed [f, bias]</span>
+<span class="n">eff_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">masks_f</span><span class="p">,</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="n">res_f</span><span class="p">[</span><span class="s1">'pout'</span><span class="p">]</span> <span class="o">/</span> <span class="mi">10</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">Vg_best</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">8</span> <span class="o">/</span> <span class="n">Zg</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+<span class="n">i_vb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Vb</span> <span class="o">-</span> <span class="n">Vb_fine</span><span class="p">[</span><span class="n">j</span><span class="p">]))</span>   <span class="c1"># bias of peak efficiency at 99 GHz</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.1f}% o</span><span class="s2">f points converged"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">masks_f</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">_f</span><span class="p">,</span> <span class="n">_p</span><span class="p">,</span> <span class="n">_e</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">f_sweep</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">pout_f</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">eff_f</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:5.0f}</span><span class="s2"> GHz: </span><span class="si">{:7.2f}</span><span class="s2"> dBm, </span><span class="si">{:5.2f}</span><span class="s2"> %"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">_f</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">_p</span><span class="p">,</span> <span class="n">_e</span><span class="o">*</span><span class="mi">100</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+99.5% of points converged
+   80 GHz:  -78.72 dBm,  0.18 %
+   81 GHz:  -77.46 dBm,  0.24 %
+   82 GHz:  -77.13 dBm,  0.26 %
+   83 GHz:  -75.68 dBm,  0.37 %
+   84 GHz:  -74.63 dBm,  0.47 %
+   85 GHz:  -74.12 dBm,  0.53 %
+   86 GHz:  -72.91 dBm,  0.70 %
+   87 GHz:  -72.43 dBm,  0.78 %
+   88 GHz:  -71.37 dBm,  0.99 %
+   89 GHz:  -70.70 dBm,  1.16 %
+   90 GHz:  -69.99 dBm,  1.36 %
+   91 GHz:  -69.13 dBm,  1.66 %
+   92 GHz:  -66.56 dBm,  3.01 %
+   93 GHz:  -63.41 dBm,  6.20 %
+   94 GHz:  -60.96 dBm, 10.91 %
+   95 GHz:  -60.00 dBm, 13.59 %
+   96 GHz:  -60.22 dBm, 12.95 %
+   97 GHz:  -60.43 dBm, 12.33 %
+   98 GHz:  -59.17 dBm, 16.47 %
+   99 GHz:  -57.02 dBm, 27.02 %
+  100 GHz:  -59.10 dBm, 16.73 %
+  101 GHz:  -62.76 dBm,  7.20 %
+  102 GHz:  -71.91 dBm,  0.88 %
+  103 GHz:  -79.13 dBm,  0.17 %
+  104 GHz:  -83.18 dBm,  0.07 %
+  105 GHz:  -85.36 dBm,  0.04 %
+  106 GHz:  -87.31 dBm,  0.03 %
+  107 GHz:  -89.07 dBm,  0.02 %
+  108 GHz:  -90.68 dBm,  0.01 %
+  109 GHz:  -92.17 dBm,  0.01 %
+  110 GHz:  -93.55 dBm,  0.01 %
+  111 GHz:  -94.80 dBm,  0.00 %
+  112 GHz:  -95.96 dBm,  0.00 %
+  113 GHz:  -97.07 dBm,  0.00 %
+  114 GHz:  -98.12 dBm,  0.00 %
+  115 GHz:  -99.12 dBm,  0.00 %
+  116 GHz:  -99.99 dBm,  0.00 %
+  117 GHz: -100.84 dBm,  0.00 %
+  118 GHz: -101.66 dBm,  0.00 %
+  119 GHz: -102.39 dBm,  0.00 %
+  120 GHz: -103.06 dBm,  0.00 %
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">f_sweep</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">pout_f</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'k'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Optimum bias'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">f_sweep</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">pout_f</span><span class="p">[:,</span> <span class="n">i_vb</span><span class="p">],</span> <span class="s1">'k--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'$V_b$ = </span><span class="si">{:.2f}</span><span class="s1"> mV'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">Vb</span><span class="p">[</span><span class="n">i_vb</span><span class="p">]</span><span class="o">*</span><span class="mf">1e3</span><span class="p">))</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$P^\prime_\mathrm</span><span class="si">{out}</span><span class="s1">$ (dBm)'</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">f_sweep</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">eff_f</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="s1">'k'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">f_sweep</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">eff_f</span><span class="p">[:,</span> <span class="n">i_vb</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="s1">'k--'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$\eta$ (%)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'Frequency (GHz)'</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">f_sweep</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">f_sweep</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">/</span><span class="mf">1e9</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bottom</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">f</span><span class="o">/</span><span class="mf">1e9</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">':'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">r</span><span class="s1">'$V_g$ = </span><span class="si">{:.1f}</span><span class="s1"> mV'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">Vg_best</span><span class="o">*</span><span class="mf">1e3</span><span class="p">));</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="_images/dsm-frequency-doubler_16_0.png" src="_images/dsm-frequency-doubler_16_0.png" />
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="dsm-linear-model.html" class="btn btn-neutral float-left" title="14. Example #9: Distributed SIS junctions, linear model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="references.html" class="btn btn-neutral float-right" title="16. References" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2017-2026, John Garrett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

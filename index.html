@@ -17,6 +17,8 @@
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
@@ -57,7 +59,8 @@
 <li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
 </ul>
 
         </div>
@@ -263,6 +266,7 @@
 <li class="toctree-l3"><a class="reference internal" href="mtsda.html#one-tone-with-harmonics">5.1.3. One tone with harmonics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="mtsda.html#multiple-tones">5.1.4. Multiple tones</a></li>
 <li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-tunneling-current">5.1.5. The tunneling current</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mtsda.html#the-fourier-shift-method">5.1.6. The Fourier-shift method</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="response-function.html">5.2. The Response Function</a><ul>
@@ -324,15 +328,6 @@
 <li class="toctree-l3"><a class="reference internal" href="experimental-data.html#junction-parameters">5.7.2. Junction parameters</a></li>
 <li class="toctree-l3"><a class="reference internal" href="experimental-data.html#recovering-the-embedding-circuit">5.7.3. Recovering the embedding circuit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="experimental-data.html#if-power-gain-and-noise">5.7.4. IF power, gain and noise</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#the-sum-that-has-to-be-evaluated">5.8.1. The sum that has to be evaluated</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#factorizing-the-shift">5.8.2. Factorizing the shift</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#constructing-the-fourier-series">5.8.3. Constructing the Fourier series</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#accuracy">5.8.4. Accuracy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#cost">5.8.5. Cost</a></li>
-<li class="toctree-l3"><a class="reference internal" href="fourier-shift-method.html#using-it">5.8.6. Using it</a></li>
 </ul>
 </li>
 </ul>
@@ -431,13 +426,20 @@
 <li class="toctree-l2"><a class="reference internal" href="dsm-linear-model.html#Drive-level-vs.-position">14.5. Drive level vs. position</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-qmix">15.1. References related to QMix</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-multi-tone-spectral-domain-analysis-mtsda">15.2. References related to multi-tone spectral domain analysis (MTSDA)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-the-small-signal-analysis">15.3. References related to the small-signal analysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-noise">15.4. References related to noise</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-superconducting-transmission-lines">15.5. References related to superconducting transmission lines</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html#other-references">15.6. Other references</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="dsm-frequency-doubler.html#Design">15.1. Design</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-frequency-doubler.html#Sweep-V_g">15.2. Sweep <span class="math notranslate nohighlight">\(V_g\)</span></a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-frequency-doubler.html#Power-vs.-bias-voltage">15.3. Power vs. bias voltage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dsm-frequency-doubler.html#Power-vs.-frequency">15.4. Power vs. frequency</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-qmix">16.1. References related to QMix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-multi-tone-spectral-domain-analysis-mtsda">16.2. References related to multi-tone spectral domain analysis (MTSDA)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-the-small-signal-analysis">16.3. References related to the small-signal analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-noise">16.4. References related to noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#references-related-to-superconducting-transmission-lines">16.5. References related to superconducting transmission lines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="references.html#other-references">16.6. Other references</a></li>
 </ul>
 </li>
 </ul>

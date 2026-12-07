@@ -64,7 +64,6 @@
 <li class="toctree-l2"><a class="reference internal" href="noise.html">5.5. Noise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="superconducting-lines.html">5.6. Superconducting Transmission Lines</a></li>
 <li class="toctree-l2"><a class="reference internal" href="experimental-data.html">5.7. Analysis of Experimental Data</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fourier-shift-method.html">5.8. The Fourier-Shift Method</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="single-tone-simulation.html">6. Example #1: Creating a simple 1 tone simulation</a></li>
@@ -76,7 +75,8 @@
 <li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
 </ul>
 
         </div>
@@ -135,7 +135,7 @@
 <h2><span class="section-number">5.2.3. </span>Interpolation<a class="headerlink" href="#interpolation" title="Link to this heading"></a></h2>
 <p>Both curves are interpolated with splines, which are fitted once when the response function is created. The knots are placed more densely where the curves bend (near the gap and the photon steps of the data), so that the interpolation is accurate with few knots. For speed, <a class="reference internal" href="qmix.html#qmix.respfn.RespFn.resp" title="qmix.respfn.RespFn.resp"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resp()</span></code></a> evaluates both splines together as one complex piecewise polynomial (<code class="docutils literal notranslate"><span class="pre">_setup_resp_poly</span></code>), with a vectorized lookup of the interval. The derivatives of both curves are available (<code class="docutils literal notranslate"><span class="pre">didc</span></code>, <code class="docutils literal notranslate"><span class="pre">dikk</span></code>), which the small-signal analysis needs at an IF of zero.</p>
 <p>The response function is defined for <span class="math notranslate nohighlight">\(|V| \le v_\mathrm{max}\)</span> (35 by default). The tunneling current needs it at the bias voltage shifted by up to <span class="math notranslate nohighlight">\(B\)</span> photons of each tone, so <a class="reference internal" href="qmix.html#qmix.qtcurrent.interpolate_respfn" title="qmix.qtcurrent.interpolate_respfn"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.qtcurrent.interpolate_respfn()</span></code></a> warns if <span class="math notranslate nohighlight">\(V_0 + B \omega\)</span> exceeds this range.</p>
-<p>The smoothness of the splines also sets the accuracy of the <a class="reference internal" href="fourier-shift-method.html#fourier-shift-method"><span class="std std-ref">The Fourier-Shift Method</span></a> (~1e-7 with cubic splines, ~1e-9 with <code class="docutils literal notranslate"><span class="pre">spline_order=5</span></code>).</p>
+<p>The smoothness of the splines also sets the accuracy of the <a class="reference internal" href="mtsda.html#fourier-shift-method"><span class="std std-ref">The Fourier-shift method</span></a> (~1e-7 with cubic splines, ~1e-9 with <code class="docutils literal notranslate"><span class="pre">spline_order=5</span></code>).</p>
 </section>
 <section id="several-junctions">
 <h2><span class="section-number">5.2.4. </span>Several junctions<a class="headerlink" href="#several-junctions" title="Link to this heading"></a></h2>

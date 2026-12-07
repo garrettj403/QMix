@@ -87,7 +87,8 @@
 <li class="toctree-l1"><a class="reference internal" href="series-array.html">12. Example #7: Series arrays</a></li>
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">15. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
 </ul>
 
         </div>
@@ -652,10 +653,12 @@ filtering, in units [V]</p></li>
 <li><p><strong>analyze_if</strong> (<em>bool</em>) – Analyze IF data?</p></li>
 <li><p><strong>area</strong> (<em>float</em>) – Area of the junction in um^2.</p></li>
 <li><p><strong>freq</strong> (<em>float</em>) – Frequency of LO signal.</p></li>
-<li><p><strong>cut_low</strong> (<em>float</em>) – only fit over first photon step,
-start at Vgap - vph + vph * cut_low</p></li>
-<li><p><strong>cut_high</strong> – only fit over first photon step,
-finish at Vgap - vph * cut_high</p></li>
+<li><p><strong>fit_range</strong> (<em>tuple</em>) – Fit interval for impedance recovery, normalized
+to the width of the first photon step.</p></li>
+<li><p><strong>cut_low</strong> (<em>float</em>) – DEPRECATED, use fit_range. Only fit over the first
+photon step, start at Vgap - vph + vph * cut_low.</p></li>
+<li><p><strong>cut_high</strong> – DEPRECATED, use fit_range. Only fit over the first photon
+step, finish at Vgap - vph * cut_high.</p></li>
 <li><p><strong>remb_range</strong> (<em>tuple</em>) – range of embedding resistances to check,
 normalized to the normal-state resistance</p></li>
 <li><p><strong>xemb_range</strong> (<em>tuple</em>) – range of embedding reactances to check,
