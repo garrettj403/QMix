@@ -86,7 +86,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -179,6 +180,9 @@ C_k = \sum_{n_1 + 2 n_2 + \cdots + P n_P = k} \; \prod_{p=1}^{P} c^{(p)}_{n_p},\
 <div class="math notranslate nohighlight">
 \[I_{\omega} = \sum_{\mathbf{a}} \left[ \left( S_{\mathbf{a}} + S_{-\mathbf{a}} \right) - j \left( R_{\mathbf{a}} - R_{-\mathbf{a}} \right) \right],\]</div>
 <p>and the DC current is <span class="math notranslate nohighlight">\(I_{0} = S_{\mathbf{0}}\)</span>. For one tone and one harmonic, <span class="math notranslate nohighlight">\(S_{\mathbf{0}}\)</span> reduces to the Tien-Gordon formula above.</p>
+<p>With commensurate tones, combinations <span class="math notranslate nohighlight">\(\mathbf{a} \ne \mathbf{0}\)</span> can land on DC too (e.g., <span class="math notranslate nohighlight">\(\omega_{USB} + \omega_{LSB} - 2 \, \omega_{LO} = 0\)</span>). Then <span class="math notranslate nohighlight">\(-\mathbf{a}\)</span> lands on DC as well, but the term for <span class="math notranslate nohighlight">\(\mathbf{a}\)</span> already contains <span class="math notranslate nohighlight">\(-\mathbf{a}\)</span>, so each pair is counted once, and only its real part, <span class="math notranslate nohighlight">\(S_{\mathbf{a}} + S_{-\mathbf{a}}\)</span>, contributes (the imaginary parts of the two terms cancel):</p>
+<div class="math notranslate nohighlight">
+\[I_0 = S_{\mathbf{0}} + \sum_{\{\mathbf{a}, -\mathbf{a}\}} \left( S_{\mathbf{a}} + S_{-\mathbf{a}} \right).\]</div>
 <p>Three practical points follow:</p>
 <ul class="simple">
 <li><p><strong>Which combinations contribute.</strong> QMix includes all combinations with <span class="math notranslate nohighlight">\(|a_f| \le P\)</span> (the number of harmonics). When the tones are commensurate, combinations with larger indices can land on the same output frequency, e.g., <span class="math notranslate nohighlight">\(2 \, \omega_{LO} - \omega_{LSB} = \omega_{USB}\)</span> for a mixer with the LO, both sidebands and the IF as tones. Some of these are first order in the signals, so QMix also includes every combination whose contribution could exceed a small fraction (<code class="docutils literal notranslate"><span class="pre">MIXING_TOL</span></code>) of the current at that frequency. To decide which frequencies are equal, QMix rounds them to 4 decimal places (normalized), so tones closer together than about <span class="math notranslate nohighlight">\(10^{-4} f_\mathrm{gap}\)</span> cannot be told apart.</p></li>

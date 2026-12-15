@@ -56,7 +56,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -144,6 +145,8 @@
 <h2 id="C">C</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.c">c (qmix.small_signal.MixerNetwork attribute)</a>
+</li>
       <li><a href="qmix.html#qmix.qtcurrent.calculate_phase_factor_coeff">calculate_phase_factor_coeff() (in module qmix.qtcurrent)</a>
 </li>
       <li><a href="qmix.html#qmix.dsm.calculate_qtc">calculate_qtc() (in module qmix.dsm)</a>
@@ -169,6 +172,12 @@
       <li><a href="qmix.html#qmix.circuit.EmbeddingCircuit.comment">comment (qmix.circuit.EmbeddingCircuit attribute)</a>
 </li>
       <li><a href="qmix.html#qmix.network.Network.connect">connect() (qmix.network.Network method)</a>
+
+      <ul>
+        <li><a href="qmix.html#qmix.small_signal.MixerNetwork.connect">(qmix.small_signal.MixerNetwork method)</a>
+</li>
+      </ul></li>
+      <li><a href="qmix.html#qmix.harmonic_balance.ConvergenceWarning">ConvergenceWarning</a>
 </li>
       <li><a href="qmix.html#qmix.small_signal.conversion_gain">conversion_gain() (in module qmix.small_signal)</a>
 </li>
@@ -256,10 +265,10 @@
         <li><a href="qmix.html#qmix.superconductor.SuperconductingFilm.fgap">(qmix.superconductor.SuperconductingFilm property)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.html#qmix.superconductor.film_impedance">film_impedance() (in module qmix.superconductor)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.fit_mask">fit_mask (qmix.exp.exp_data.MixerNoise attribute)</a>
 </li>
       <li><a href="qmix.html#qmix.qtcurrent.FourierResp">FourierResp (class in qmix.qtcurrent)</a>
@@ -268,6 +277,8 @@
 
       <ul>
         <li><a href="qmix.html#qmix.circuit.MultiJunctionCircuit.freq">(qmix.circuit.MultiJunctionCircuit attribute)</a>
+</li>
+        <li><a href="qmix.html#qmix.small_signal.MixerNetwork.freq">(qmix.small_signal.MixerNetwork attribute)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -282,10 +293,12 @@
 </li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.g_rf">g_rf (qmix.exp.exp_data.MixerNoise attribute)</a>
 </li>
-      <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.gain_meas">gain_meas (qmix.exp.exp_data.MixerNoise attribute)</a>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.gain">gain() (qmix.small_signal.MixerNetwork method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.gain_meas">gain_meas (qmix.exp.exp_data.MixerNoise attribute)</a>
+</li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.gain_model">gain_model (qmix.exp.exp_data.MixerNoise attribute)</a>
 </li>
       <li><a href="qmix.html#qmix.circuit.MultiJunctionCircuit.gap_voltage">gap_voltage (qmix.circuit.MultiJunctionCircuit attribute)</a>
@@ -356,6 +369,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.image_rejection">image_rejection() (qmix.small_signal.MixerNetwork method)</a>
+</li>
       <li><a href="qmix.html#qmix.network.Network.impedance">impedance() (qmix.network.Network method)</a>
 </li>
       <li><a href="qmix.html#qmix.network.impedance_matrix">impedance_matrix() (in module qmix.network)</a>
@@ -388,10 +403,12 @@
 <h2 id="J">J</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="qmix.html#qmix.circuit.MultiJunctionCircuit.junction">junction() (qmix.circuit.MultiJunctionCircuit method)</a>
+      <li><a href="qmix.html#qmix.network.Network.join">join() (qmix.network.Network method)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.circuit.MultiJunctionCircuit.junction">junction() (qmix.circuit.MultiJunctionCircuit method)</a>
+</li>
       <li><a href="qmix.html#qmix.qtcurrent.junction_resp">junction_resp() (in module qmix.qtcurrent)</a>
 </li>
   </ul></td>
@@ -434,7 +451,11 @@
 </li>
       <li><a href="qmix.html#qmix.network.microstrip_line">microstrip_line() (in module qmix.network)</a>
 </li>
+      <li><a href="qmix.html#qmix.small_signal.mixer_network">mixer_network() (in module qmix.small_signal)</a>
+</li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.PumpedData.mixer_noise">mixer_noise() (qmix.exp.exp_data.PumpedData method)</a>
+</li>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork">MixerNetwork (class in qmix.small_signal)</a>
 </li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise">MixerNoise (class in qmix.exp.exp_data)</a>
 </li>
@@ -528,6 +549,8 @@
       <ul>
         <li><a href="qmix.html#qmix.network.Network.noise_temperature">(qmix.network.Network method)</a>
 </li>
+        <li><a href="qmix.html#qmix.small_signal.MixerNetwork.noise_temperature">(qmix.small_signal.MixerNetwork method)</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -559,6 +582,8 @@
       </ul></li>
       <li><a href="qmix.html#qmix.network.Network.num_ports">num_ports (qmix.network.Network property)</a>
 </li>
+      <li><a href="qmix.html#qmix.qtcurrent.NumBWarning">NumBWarning</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -570,7 +595,11 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.html#qmix.small_signal.output_noise">output_noise() (in module qmix.small_signal)</a>
+
+      <ul>
+        <li><a href="qmix.html#qmix.small_signal.MixerNetwork.output_noise">(qmix.small_signal.MixerNetwork method)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -615,10 +644,10 @@
 </li>
       <li><a href="qmix.html#qmix.respfn.RespFn.plot_interpolation">plot_interpolation() (qmix.respfn.RespFn method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.PumpedData.plot_iv">plot_iv() (qmix.exp.exp_data.PumpedData method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.PumpedData.plot_ivif">plot_ivif() (qmix.exp.exp_data.PumpedData method)</a>
 </li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.PumpedData.plot_mixer_noise">plot_mixer_noise() (qmix.exp.exp_data.PumpedData method)</a>
@@ -634,6 +663,10 @@
       <li><a href="qmix.exp.html#qmix.exp.exp_data.PumpedData.plot_yfac_noise_temp">plot_yfac_noise_temp() (qmix.exp.exp_data.PumpedData method)</a>
 </li>
       <li><a href="qmix.mathfn.html#qmix.mathfn.ivcurve_models.polynomial">polynomial() (in module qmix.mathfn.ivcurve_models)</a>
+</li>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.port">port() (qmix.small_signal.MixerNetwork method)</a>
+</li>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.ports">ports (qmix.small_signal.MixerNetwork attribute)</a>
 </li>
       <li><a href="qmix.html#qmix.network.power_divider">power_divider() (in module qmix.network)</a>
 </li>
@@ -872,8 +905,12 @@
 </li>
       <li><a href="qmix.html#qmix.network.Network.renormalize">renormalize() (qmix.network.Network method)</a>
 </li>
+      <li><a href="qmix.html#qmix.network.Network.reorder">reorder() (qmix.network.Network method)</a>
+</li>
       <li><a href="qmix.html#qmix.network.resistor">resistor() (in module qmix.network)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.html#qmix.qtcurrent.FourierResp.resp">resp() (qmix.qtcurrent.FourierResp method)</a>
 
       <ul>
@@ -882,8 +919,6 @@
         <li><a href="qmix.html#qmix.respfn.RespFn.resp">(qmix.respfn.RespFn method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="qmix.html#qmix.respfn.RespFn.resp_conj">resp_conj() (qmix.respfn.RespFn method)</a>
 </li>
       <li><a href="qmix.html#qmix.qtcurrent.resp_matrix_size">resp_matrix_size() (in module qmix.qtcurrent)</a>
@@ -916,6 +951,8 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.s">s (qmix.small_signal.MixerNetwork attribute)</a>
+</li>
       <li><a href="qmix.html#qmix.circuit.EmbeddingCircuit.save_info">save_info() (qmix.circuit.EmbeddingCircuit method)</a>
 </li>
       <li><a href="qmix.html#qmix.network.series_impedance">series_impedance() (in module qmix.network)</a>
@@ -948,10 +985,10 @@
 </li>
       <li><a href="qmix.html#qmix.network.shunt_impedance">shunt_impedance() (in module qmix.network)</a>
 </li>
-      <li><a href="qmix.html#qmix.small_signal.sideband_impedances">sideband_impedances() (in module qmix.small_signal)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.small_signal.sideband_impedances">sideband_impedances() (in module qmix.small_signal)</a>
+</li>
       <li><a href="qmix.html#qmix.small_signal.sideband_networks">sideband_networks() (in module qmix.small_signal)</a>
 </li>
       <li><a href="qmix.html#qmix.small_signal.sideband_voltages">sideband_voltages() (in module qmix.small_signal)</a>
@@ -1007,7 +1044,11 @@
       <li><a href="qmix.html#qmix.network.tee">tee() (in module qmix.network)</a>
 </li>
       <li><a href="qmix.html#qmix.network.Network.terminate">terminate() (qmix.network.Network method)</a>
+
+      <ul>
+        <li><a href="qmix.html#qmix.small_signal.MixerNetwork.terminate">(qmix.small_signal.MixerNetwork method)</a>
 </li>
+      </ul></li>
       <li><a href="qmix.html#qmix.network.thevenin">thevenin() (in module qmix.network)</a>
 </li>
   </ul></td>
@@ -1122,6 +1163,8 @@
 <h2 id="Z">Z</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="qmix.html#qmix.small_signal.MixerNetwork.z0">z0 (qmix.small_signal.MixerNetwork attribute)</a>
+</li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.z_lsb">z_lsb (qmix.exp.exp_data.MixerNoise attribute)</a>
 </li>
       <li><a href="qmix.exp.html#qmix.exp.exp_data.MixerNoise.z_usb">z_usb (qmix.exp.exp_data.MixerNoise attribute)</a>

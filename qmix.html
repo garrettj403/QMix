@@ -127,6 +127,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qmix.harmonic_balance">4.6. qmix.harmonic_balance module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.harmonic_balance.ConvergenceWarning"><code class="docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.harmonic_balance.check_hb_error"><code class="docutils literal notranslate"><span class="pre">check_hb_error()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.harmonic_balance.harmonic_balance"><code class="docutils literal notranslate"><span class="pre">harmonic_balance()</span></code></a></li>
 </ul>
@@ -137,12 +138,14 @@
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.copy"><code class="docutils literal notranslate"><span class="pre">Network.copy()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.impedance"><code class="docutils literal notranslate"><span class="pre">Network.impedance()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.interpolate"><code class="docutils literal notranslate"><span class="pre">Network.interpolate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.join"><code class="docutils literal notranslate"><span class="pre">Network.join()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.noise_temperature"><code class="docutils literal notranslate"><span class="pre">Network.noise_temperature()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.noisy"><code class="docutils literal notranslate"><span class="pre">Network.noisy</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.num_ports"><code class="docutils literal notranslate"><span class="pre">Network.num_ports</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.passive_noise"><code class="docutils literal notranslate"><span class="pre">Network.passive_noise()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.reflection"><code class="docutils literal notranslate"><span class="pre">Network.reflection()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.renormalize"><code class="docutils literal notranslate"><span class="pre">Network.renormalize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.reorder"><code class="docutils literal notranslate"><span class="pre">Network.reorder()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#qmix.network.Network.terminate"><code class="docutils literal notranslate"><span class="pre">Network.terminate()</span></code></a></li>
 </ul>
 </li>
@@ -204,6 +207,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#qmix.qtcurrent.FourierResp.resp"><code class="docutils literal notranslate"><span class="pre">FourierResp.resp()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.NumBWarning"><code class="docutils literal notranslate"><span class="pre">NumBWarning</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.calculate_phase_factor_coeff"><code class="docutils literal notranslate"><span class="pre">calculate_phase_factor_coeff()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.interpolate_respfn"><code class="docutils literal notranslate"><span class="pre">interpolate_respfn()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.qtcurrent.junction_resp"><code class="docutils literal notranslate"><span class="pre">junction_resp()</span></code></a></li>
@@ -247,11 +251,27 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#module-qmix.small_signal">4.10. qmix.small_signal module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.MixerNetwork"><code class="docutils literal notranslate"><span class="pre">MixerNetwork</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.s"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.s</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.c"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.z0"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.z0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.ports"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.ports</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.freq"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.freq</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.connect"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.connect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.gain"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.gain()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.image_rejection"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.image_rejection()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.noise_temperature"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.noise_temperature()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.output_noise"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.output_noise()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.port"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.port()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#qmix.small_signal.MixerNetwork.terminate"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.terminate()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.admittance_matrix"><code class="docutils literal notranslate"><span class="pre">admittance_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.conversion_gain"><code class="docutils literal notranslate"><span class="pre">conversion_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.embedding_noise"><code class="docutils literal notranslate"><span class="pre">embedding_noise()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.if_output"><code class="docutils literal notranslate"><span class="pre">if_output()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.lsb"><code class="docutils literal notranslate"><span class="pre">lsb()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.mixer_network"><code class="docutils literal notranslate"><span class="pre">mixer_network()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.network_gain"><code class="docutils literal notranslate"><span class="pre">network_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.network_noise_temperature"><code class="docutils literal notranslate"><span class="pre">network_noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#qmix.small_signal.network_output_noise"><code class="docutils literal notranslate"><span class="pre">network_output_noise()</span></code></a></li>
@@ -300,7 +320,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -1865,6 +1886,14 @@ junctions’ currents are found from the same perturbed voltages, so a new
 Jacobian costs 2 * num_n current calculations per junction (as for one
 junction).</p>
 </div></blockquote>
+<dl class="py exception">
+<dt class="sig sig-object py" id="qmix.harmonic_balance.ConvergenceWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">qmix.harmonic_balance.</span></span><span class="sig-name descname"><span class="pre">ConvergenceWarning</span></span><a class="headerlink" href="#qmix.harmonic_balance.ConvergenceWarning" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeWarning</span></code></p>
+<p>The harmonic balance did not reach the target error (<code class="docutils literal notranslate"><span class="pre">stop_rerror</span></code>)
+within <code class="docutils literal notranslate"><span class="pre">max_it</span></code> iterations.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.harmonic_balance.check_hb_error">
 <span class="sig-prename descclassname"><span class="pre">qmix.harmonic_balance.</span></span><span class="sig-name descname"><span class="pre">check_hb_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vj_check</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cct</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop_rerror</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.harmonic_balance.check_hb_error" title="Link to this definition"></a></dt>
@@ -1984,6 +2013,10 @@ junction voltage (e.g., <code class="docutils literal notranslate"><span class="
 <dd class="field-odd"><p>ndarray</p>
 </dd>
 </dl>
+<p>Warns <code class="docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code> if the target error isn’t achieved (unless
+mode is ‘x’ or ‘m’, which return that information), and
+<code class="docutils literal notranslate"><span class="pre">qmix.qtcurrent.NumBWarning</span></code> if num_b is too small for the drive level
+of the solution.</p>
 </dd></dl>
 
 </section>
@@ -2167,6 +2200,30 @@ current ones</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="qmix.network.Network.join">
+<span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.join" title="Link to this definition"></a></dt>
+<dd><p>Connect two ports of this network to each other (e.g., to close a
+loop: an LO divider that feeds two mixers which also share an RF
+hybrid). The reference impedances of the two ports don’t need to be
+equal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port1</strong> (<em>int</em>) – First port (starting from 1)</p></li>
+<li><p><strong>port2</strong> (<em>int</em>) – Second port (starting from 1)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>network without these two ports (the other ports keep
+their order)</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="qmix.network.Network.noise_temperature">
 <span class="sig-name descname"><span class="pre">noise_temperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">in_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.noise_temperature" title="Link to this definition"></a></dt>
 <dd><p>Noise temperature referred to an input port, with all ports
@@ -2244,6 +2301,25 @@ scalar, one value per port, or one value per frequency and port</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>renormalized network</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.network.Network.reorder">
+<span class="sig-name descname"><span class="pre">reorder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ports</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.network.Network.reorder" title="Link to this definition"></a></dt>
+<dd><p>Network with its ports in a new order (e.g., to put the junction
+ports first, for <code class="docutils literal notranslate"><span class="pre">qmix.small_signal.mixer_network</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ports</strong> (<em>list</em>) – The ports of this network (starting from 1) in their
+new order; every port must appear once</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the reordered network (<code class="docutils literal notranslate"><span class="pre">ports[0]</span></code> is its port 1, etc.)</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network">Network</a></p>
@@ -3792,6 +3868,14 @@ function). Only accurate within the window.</p>
 
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="qmix.qtcurrent.NumBWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">qmix.qtcurrent.</span></span><span class="sig-name descname"><span class="pre">NumBWarning</span></span><a class="headerlink" href="#qmix.qtcurrent.NumBWarning" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeWarning</span></code></p>
+<p>The summation limit (num_b) of a tone is too small for its drive
+level (see <code class="docutils literal notranslate"><span class="pre">suggest_num_b</span></code>).</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.qtcurrent.calculate_phase_factor_coeff">
 <span class="sig-prename descclassname"><span class="pre">qmix.qtcurrent.</span></span><span class="sig-name descname"><span class="pre">calculate_phase_factor_coeff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_b</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.qtcurrent.calculate_phase_factor_coeff" title="Link to this definition"></a></dt>
@@ -4771,6 +4855,19 @@ amplifier from <code class="docutils literal notranslate"><span class="pre">qmix
                                       <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_if</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">if_chain</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><strong>Mixers with several ports</strong> (balanced and sideband-separating
+mixers, LO couplers) and embedding circuits with elements at different
+temperatures: <code class="docutils literal notranslate"><span class="pre">mixer_network</span></code> takes the RF and IF circuits as
+<code class="docutils literal notranslate"><span class="pre">qmix.network.Network</span></code> objects (junctions on ports 1 … J, any number
+of external ports, with noise) and returns the whole mixer as a noisy
+network over all external ports at all sidebands (<code class="docutils literal notranslate"><span class="pre">MixerNetwork</span></code>, as
+SuperMix’s <code class="docutils literal notranslate"><span class="pre">mixer</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mixer</span> <span class="o">=</span> <span class="n">mixer_network</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">rf</span><span class="p">,</span> <span class="n">if_net</span><span class="p">,</span> <span class="n">vgap</span><span class="p">,</span> <span class="n">rn</span><span class="p">,</span> <span class="n">f_lo</span><span class="p">,</span> <span class="n">f_if</span><span class="p">)</span>
+<span class="n">gain</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">gain</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>                <span class="c1"># RF port 3, USB -&gt; IF port 3</span>
+<span class="n">tn</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">noise_temperature</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">temp_ext</span><span class="o">=</span><span class="mf">4.</span><span class="p">)</span>
+<span class="n">receiver</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">connect</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">if_chain</span><span class="p">)</span>        <span class="c1"># e.g., an IF amplifier</span>
+</pre></div>
+</div>
 </div></blockquote>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -4787,6 +4884,238 @@ m is at index <code class="docutils literal notranslate"><span class="pre">m</sp
 voltage, currents to the gap current, admittances to 1 / Rn, impedances to
 Rn and frequencies to the gap frequency. Phasors are peak amplitudes.</p>
 </div>
+<dl class="py class">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">MixerNetwork</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freq</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>The mixer as a noisy network over its external ports at all sidebands,
+from <code class="docutils literal notranslate"><span class="pre">mixer_network</span></code>, at each bias voltage.</p>
+<p>Each port is labelled <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">m)</span></code>: port <code class="docutils literal notranslate"><span class="pre">p</span></code> of the RF or IF network (as
+numbered there) at sideband m (0 = the IF, m &gt; 0 the USB and m &lt; 0 the
+LSB of LO harmonic <code class="docutils literal notranslate"><span class="pre">|m|</span></code>). Ports are in SuperMix’s order: the IF
+ports, then each RF port at the USB and LSB of the first LO harmonic,
+then of the second, etc.</p>
+<p>The S-parameters and noise correlation matrices are with respect to the
+reference impedances <code class="docutils literal notranslate"><span class="pre">z0</span></code> of the ports, with power waves at the
+physical frequencies; as in the rest of this module, the waves at m &lt; 0
+are the complex conjugates of the physical waves (see the module
+docstring), which matters only for the phases of S-parameters between
+an LSB port and another port (gains and noise temperatures are not
+affected).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.s">
+<span class="sig-name descname"><span class="pre">s</span></span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.s" title="Link to this definition"></a></dt>
+<dd><p>S-parameters, <code class="docutils literal notranslate"><span class="pre">s[i,</span> <span class="pre">a,</span> <span class="pre">b]</span></code> at bias voltage i</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.c">
+<span class="sig-name descname"><span class="pre">c</span></span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.c" title="Link to this definition"></a></dt>
+<dd><p>Noise correlation matrices of the waves leaving the
+ports, <code class="docutils literal notranslate"><span class="pre">&lt;b_a</span> <span class="pre">b_b^*&gt;</span> <span class="pre">/</span> <span class="pre">k_B</span></code> per unit bandwidth, in [K]</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.z0">
+<span class="sig-name descname"><span class="pre">z0</span></span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.z0" title="Link to this definition"></a></dt>
+<dd><p>Reference impedance of each port, in [ohms] (the
+complex conjugate for m &lt; 0)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.ports">
+<span class="sig-name descname"><span class="pre">ports</span></span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.ports" title="Link to this definition"></a></dt>
+<dd><p>Port labels <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">m)</span></code></p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.freq">
+<span class="sig-name descname"><span class="pre">freq</span></span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.freq" title="Link to this definition"></a></dt>
+<dd><p>Physical frequency of each port, in [Hz]</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.connect">
+<span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.connect" title="Link to this definition"></a></dt>
+<dd><p>Connect a port of the mixer to a port of another network, e.g., an
+IF chain or a hybrid at the IF (see <code class="docutils literal notranslate"><span class="pre">Network.connect</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> (<em>tuple</em>) – Port of the mixer</p></li>
+<li><p><strong>other</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – Other network, at (or over a range that
+contains) the frequency of that port</p></li>
+<li><p><strong>other_port</strong> (<em>int</em><em>, </em><em>optional</em>) – Port of the other network, default
+is 1</p></li>
+<li><p><strong>labels</strong> (<em>list</em><em>, </em><em>optional</em>) – Labels for the other ports of the
+network, default is <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">m)</span></code> (see below)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the combined network: the other ports of the mixer,
+then the other ports of the network, labelled <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">m)</span></code> with
+the network’s port number p, at the sideband m of <code class="docutils literal notranslate"><span class="pre">port</span></code></p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.small_signal.MixerNetwork" title="qmix.small_signal.MixerNetwork">MixerNetwork</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.gain">
+<span class="sig-name descname"><span class="pre">gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port_in</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port_out</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.gain" title="Link to this definition"></a></dt>
+<dd><p>Transducer gain from one port to another, with all ports matched
+(terminated by their reference impedances): <code class="docutils literal notranslate"><span class="pre">|S_out,in|^2</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port_in</strong> (<em>tuple</em>) – Input port, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">1)</span></code> (port 2 of the RF
+network at the USB)</p></li>
+<li><p><strong>port_out</strong> (<em>tuple</em>) – Output port, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">0)</span></code> (port 2 of the IF
+network)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Gain at each bias voltage</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.image_rejection">
+<span class="sig-name descname"><span class="pre">image_rejection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port_out</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf_port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">harmonic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.image_rejection" title="Link to this definition"></a></dt>
+<dd><p>Image rejection ratio at an output port: the gain from the USB
+over the gain from the LSB of an RF port.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port_out</strong> (<em>tuple</em>) – Output port, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">0)</span></code></p></li>
+<li><p><strong>rf_port</strong> (<em>int</em>) – RF port (as numbered in the RF network)</p></li>
+<li><p><strong>harmonic</strong> (<em>int</em><em>, </em><em>optional</em>) – LO harmonic, default is 1</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Image rejection ratio (linear) at each bias voltage</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.noise_temperature">
+<span class="sig-name descname"><span class="pre">noise_temperature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port_in</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port_out</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp_ext</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.noise_temperature" title="Link to this definition"></a></dt>
+<dd><p>Noise temperature referred to an input port (SSB): the output noise
+(<code class="docutils literal notranslate"><span class="pre">output_noise</span></code>, without the noise of the input termination) over
+the gain.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port_in</strong> (<em>tuple</em>) – Input port, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">1)</span></code></p></li>
+<li><p><strong>port_out</strong> (<em>tuple</em>) – Output port, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">0)</span></code></p></li>
+<li><p><strong>temp_ext</strong> (<em>float</em><em> or </em><em>dict</em><em>, </em><em>optional</em>) – Temperature of the other
+terminations, see <code class="docutils literal notranslate"><span class="pre">output_noise</span></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Noise temperature at each bias voltage, in [K]</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.output_noise">
+<span class="sig-name descname"><span class="pre">output_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port_out</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp_ext</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.output_noise" title="Link to this definition"></a></dt>
+<dd><p>Noise power leaving an output port into its matched load, per unit
+bandwidth and in units of the Boltzmann constant, in [K].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port_out</strong> (<em>tuple</em>) – Output port</p></li>
+<li><p><strong>temp_ext</strong> (<em>float</em><em> or </em><em>dict</em><em>, </em><em>optional</em>) – Physical temperature of the
+terminations of the other ports, in [K] (one value, or
+<code class="docutils literal notranslate"><span class="pre">{label:</span> <span class="pre">temp}</span></code>; ports that are not listed are noiseless);
+their thermal noise (Callen-Welton, at each port’s
+frequency) is added. Default is None (noiseless
+terminations).</p></li>
+<li><p><strong>exclude</strong> (<em>list</em><em>, </em><em>optional</em>) – Ports whose termination noise is not
+included (the termination of <code class="docutils literal notranslate"><span class="pre">port_out</span></code> itself never is)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Noise at each bias voltage, in [K]</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.port">
+<span class="sig-name descname"><span class="pre">port</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.port" title="Link to this definition"></a></dt>
+<dd><p>Index of a port, from its label <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">m)</span></code> (or <code class="docutils literal notranslate"><span class="pre">port(p,</span> <span class="pre">m)</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="qmix.small_signal.MixerNetwork.terminate">
+<span class="sig-name descname"><span class="pre">terminate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_load</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.MixerNetwork.terminate" title="Link to this definition"></a></dt>
+<dd><p>Mixer with one port terminated by a load (see
+<code class="docutils literal notranslate"><span class="pre">Network.terminate</span></code>; the thermal noise of the load is at the
+frequency of that port).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> (<em>tuple</em>) – Port to terminate</p></li>
+<li><p><strong>z_load</strong> (<em>complex</em>) – Load impedance, in [ohms]</p></li>
+<li><p><strong>temp</strong> (<em>float</em><em>, </em><em>optional</em>) – Physical temperature of the load, in [K],
+default is None (noiseless)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the mixer without this port</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.small_signal.MixerNetwork" title="qmix.small_signal.MixerNetwork">MixerNetwork</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="qmix.small_signal.admittance_matrix">
 <span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">admittance_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cct</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_if</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_sb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.admittance_matrix" title="Link to this definition"></a></dt>
@@ -4945,6 +5274,55 @@ sideband terminations <code class="docutils literal notranslate"><span class="pr
 <span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">lsb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.lsb" title="Link to this definition"></a></dt>
 <dd><p>Physical (positive-frequency) phasor at the LSB of LO harmonic p from
 an array over sidebands (e.g., from <code class="docutils literal notranslate"><span class="pre">solve_sidebands</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="qmix.small_signal.mixer_network">
+<span class="sig-prename descclassname"><span class="pre">qmix.small_signal.</span></span><span class="sig-name descname"><span class="pre">mixer_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_net</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vgap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_if</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.small_signal.mixer_network" title="Link to this definition"></a></dt>
+<dd><p>The whole mixer as a noisy network over its external ports at all
+sidebands (as SuperMix’s <code class="docutils literal notranslate"><span class="pre">mixer</span></code>).</p>
+<p>The junctions are connected to ports 1 … J of an RF network (at the
+sidebands m != 0) and of an IF network (at m = 0); their other ports are
+the external ports of the mixer (e.g., the signal input, an LO coupler
+and the image termination at RF, and one or several IF outputs, as in
+balanced and sideband-separating mixers). Each external port appears
+once per sideband. The networks are <code class="docutils literal notranslate"><span class="pre">qmix.network.Network</span></code> objects (in
+ohms and Hz), with the junction capacitances included at the junction
+ports, and with their own noise (<code class="docutils literal notranslate"><span class="pre">Network.c</span></code>; e.g., from
+<code class="docutils literal notranslate"><span class="pre">Network.passive_noise</span></code> with every element at its own temperature).
+The junctions are a (J x num_sidebands)-port network with the
+admittance matrix <code class="docutils literal notranslate"><span class="pre">y</span></code> and the current noise <code class="docutils literal notranslate"><span class="pre">h</span></code>, and the whole
+circuit is reduced with the same connection formulas as
+<code class="docutils literal notranslate"><span class="pre">Network.connect</span></code> (noise waves included).</p>
+<p>The external ports are not terminated: the result is described by its
+S-matrix and noise correlation matrix with respect to the reference
+impedances of the ports (the reference impedances of the networks),
+i.e., with every port matched and its termination noiseless (see
+<code class="docutils literal notranslate"><span class="pre">MixerNetwork.noise_temperature</span></code> for the noise of the terminations).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>y</strong> (<em>ndarray</em>) – Admittance matrices, from <code class="docutils literal notranslate"><span class="pre">admittance_matrix</span></code>
+(<code class="docutils literal notranslate"><span class="pre">y[j,</span> <span class="pre">m,</span> <span class="pre">n,</span> <span class="pre">i]</span></code>, or <code class="docutils literal notranslate"><span class="pre">y[m,</span> <span class="pre">n,</span> <span class="pre">i]</span></code> for one junction)</p></li>
+<li><p><strong>h</strong> (<em>ndarray</em>) – Noise correlation matrices, from <code class="docutils literal notranslate"><span class="pre">noise_matrix</span></code></p></li>
+<li><p><strong>rf</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – RF network, ports 1 … J = the junctions, at (or over
+a range that contains) all frequencies <code class="docutils literal notranslate"><span class="pre">|m</span> <span class="pre">f_lo</span> <span class="pre">+</span> <span class="pre">f_if|</span></code>,
+m != 0, in [Hz]</p></li>
+<li><p><strong>if_net</strong> (<a class="reference internal" href="#qmix.network.Network" title="qmix.network.Network"><em>Network</em></a>) – IF network, ports 1 … J = the junctions, at (or
+over a range that contains) the IF</p></li>
+<li><p><strong>vgap</strong> (<em>float</em>) – Gap voltage, in [V]</p></li>
+<li><p><strong>rn</strong> (<em>float</em>) – Normal-state resistance, in [ohms]</p></li>
+<li><p><strong>f_lo</strong> (<em>float</em>) – LO frequency (normalized)</p></li>
+<li><p><strong>f_if</strong> (<em>float</em>) – IF frequency (normalized)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the mixer</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#qmix.small_signal.MixerNetwork" title="qmix.small_signal.MixerNetwork">MixerNetwork</a></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">

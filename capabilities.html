@@ -64,7 +64,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -106,6 +107,7 @@
 <li><p>Small-signal (Tucker) analysis: conversion gain, shot noise (including its thermal and quantum limits) and noise temperature, at any IF frequency, including an IF of zero (<a class="reference internal" href="qmix.html#module-qmix.small_signal" title="qmix.small_signal"><code class="xref py py-mod docutils literal notranslate"><span class="pre">qmix.small_signal</span></code></a>).</p></li>
 <li><p>Thermal noise of the embedding circuit (Callen-Welton), and of lossy embedding networks.</p></li>
 <li><p>Receiver noise with the IF chain in the circuit (e.g., an isolator and a HEMT amplifier), including the mismatch between the mixer’s IF output and the amplifier.</p></li>
+<li><p>Mixers with several ports (balanced and sideband-separating mixers, LO couplers): the whole mixer as a noisy network over all its external ports and sidebands, with every element of the RF and IF circuits at its own temperature, as SuperMix’s <code class="docutils literal notranslate"><span class="pre">mixer</span></code>; gain, image rejection and noise between any ports (<a class="reference internal" href="qmix.html#qmix.small_signal.mixer_network" title="qmix.small_signal.mixer_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">qmix.small_signal.mixer_network()</span></code></a>).</p></li>
 </ul>
 <p><strong>Several junctions</strong></p>
 <ul class="simple">
@@ -137,7 +139,6 @@
 </ul>
 <p><strong>Embedding circuits</strong></p>
 <ul class="simple">
-<li><p>In the small-signal analysis, the embedding network between the junctions and the external ports (RF input, IF output) has one temperature per sideband; elements at different temperatures can be used in the IF chain, not inside this network.</p></li>
 <li><p>Active devices are linear (small-signal) models: no amplifier compression or other nonlinearity outside the junctions.</p></li>
 <li><p>The conductor losses of coplanar waveguide and stripline use approximate geometric factors (a thin coplanar waveguide; Wheeler’s incremental inductance rule), with no SuperMix reference to check them against. Coplanar waveguide with a conducting backing is lossless only.</p></li>
 </ul>
@@ -204,21 +205,25 @@
 <td><p>Yes (FET/HEMT models, noise parameters)</p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-even"><td><p>Optimizer, Monte Carlo, parameter sweeps</p></td>
+<tr class="row-even"><td><p>Mixers with several ports (balanced, sideband-separating)</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Optimizer, Monte Carlo, parameter sweeps</p></td>
 <td><p>No (use SciPy)</p></td>
 <td><p>Yes</p></td>
 </tr>
-<tr class="row-odd"><td><p>Analysis of experimental data (I-V curves, IF spectra)</p></td>
+<tr class="row-even"><td><p>Analysis of experimental data (I-V curves, IF spectra)</p></td>
 <td><p>Yes</p></td>
 <td><p>No</p></td>
 </tr>
-<tr class="row-even"><td><p>Speed (single-tone harmonic balance)</p></td>
+<tr class="row-odd"><td><p>Speed (single-tone harmonic balance)</p></td>
 <td><p>Slower</p></td>
 <td><p>Faster</p></td>
 </tr>
 </tbody>
 </table>
-<p>With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix’s physical constants, which are older CODATA values), passive circuit elements to ~1e-14, noise in networks (elements at different temperatures, HEMTs) to ~1e-14, and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix’s numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04; see <a class="reference internal" href="superconducting-lines.html#superconducting-lines"><span class="std std-ref">Superconducting Transmission Lines</span></a>).</p>
+<p>With the same inputs, the two agree to round-off or close to it: tunneling currents to ~1e-15, harmonic balance to ~1e-9, small-signal admittance and noise matrices to ~1e-14 (with SuperMix’s physical constants, which are older CODATA values), passive circuit elements to ~1e-14, noise in networks (elements at different temperatures, HEMTs) to ~1e-14, whole mixers with several ports to ~1e-14 (S-parameters) and ~1e-9 (noise), and normal-metal lines to round-off. For superconducting films, the agreement is set by SuperMix’s numerical integration (~1e-8) and its table of the energy gap vs temperature (~1e-4 above T/Tc = 0.04; see <a class="reference internal" href="superconducting-lines.html#superconducting-lines"><span class="std std-ref">Superconducting Transmission Lines</span></a>).</p>
 </section>
 </section>
 

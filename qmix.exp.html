@@ -88,7 +88,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -382,8 +383,7 @@ units [V]. Can be a list of lists to define multiple ranges.</p></li>
 <dt class="sig sig-object py" id="qmix.exp.exp_data.DCData.plot_all">
 <span class="sig-name descname"><span class="pre">plot_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.exp.exp_data.DCData.plot_all" title="Link to this definition"></a></dt>
 <dd><p>Plot all DC data and save it to a specified directory.</p>
-<p>This method will call the following methods: <code class="docutils literal notranslate"><span class="pre">plot_dciv</span></code>,
-<code class="docutils literal notranslate"><span class="pre">plot_offset</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_rdyn</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_if_noise</span></code>.</p>
+<p>This method will call <code class="docutils literal notranslate"><span class="pre">plot_dciv</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_if_noise</span></code>.</p>
 <p>These figures will be put in <code class="docutils literal notranslate"><span class="pre">fig_folder/sub_folder</span></code>. Note that if
 <code class="docutils literal notranslate"><span class="pre">sub_folder</span></code> is left as <code class="docutils literal notranslate"><span class="pre">None</span></code>, this method will use the default
 file structure (see <code class="docutils literal notranslate"><span class="pre">qmix.exp.exp_data._file_structure</span></code>). If you
@@ -1019,11 +1019,16 @@ at the time.</p>
 <dt class="sig sig-object py" id="qmix.exp.exp_data.plot_if_spectrum">
 <span class="sig-prename descclassname"><span class="pre">qmix.exp.exp_data.</span></span><span class="sig-name descname"><span class="pre">plot_if_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig_folder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#qmix.exp.exp_data.plot_if_spectrum" title="Link to this definition"></a></dt>
 <dd><p>Plot all IF spectra within data_folder.</p>
+<p>Reads the files that match <code class="docutils literal notranslate"><span class="pre">*comb*.dat</span></code> (one header line, then
+frequency [GHz], hot and cold IF power [dB], tab-delimited), and plots
+the noise temperature vs IF frequency for each file, and for all files
+together (raw and smoothed).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data_folder</strong> – data folder</p></li>
-<li><p><strong>fig_folder</strong> – figure folder</p></li>
+<li><p><strong>fig_folder</strong> – figure folder (created if needed); default is None
+(show the figures instead of saving them)</p></li>
 <li><p><strong>figsize</strong> – figure size, in inches</p></li>
 </ul>
 </dd>
@@ -1570,8 +1575,9 @@ before filtering (in radians).</p></li>
 </li>
 <li><dl class="simple">
 <dt>Analyzing the DC I-V curve:</dt><dd><ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">vrn</span> <span class="pre">=</span> <span class="pre">(3.5e-3,</span> <span class="pre">4.5e-3)</span></code> : Voltage range over which to calculate
-the normal-state resistance, in units [V].</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vrn</span> <span class="pre">=</span> <span class="pre">(3.5e-3,</span> <span class="pre">5e3)</span></code> : Voltage range over which to calculate
+the normal-state resistance, in units [V] (by default, all of the
+data above 3.5 mV).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">vrsg</span> <span class="pre">=</span> <span class="pre">2e-3</span></code> : Voltage at which to measure the subgap resistance,
 in units [V].</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">vleak</span> <span class="pre">=</span> <span class="pre">2e-3</span></code> : Voltage at which to measure the leakage current,

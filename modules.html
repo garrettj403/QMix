@@ -57,7 +57,8 @@
 <li class="toctree-l1"><a class="reference internal" href="many-tones.html">13. Example #8: Many tones and the Fourier-shift method</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-linear-model.html">14. Example #9: Distributed SIS junctions, linear model</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dsm-frequency-doubler.html">15. Example #10: A distributed SIS frequency doubler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="references.html">16. References</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sideband-separating-mixer.html">16. Example #11: Sideband-separating mixer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">17. References</a></li>
 </ul>
 
         </div>
@@ -192,6 +193,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.harmonic_balance">4.6. qmix.harmonic_balance module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.harmonic_balance.ConvergenceWarning"><code class="docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.harmonic_balance.check_hb_error"><code class="docutils literal notranslate"><span class="pre">check_hb_error()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.harmonic_balance.harmonic_balance"><code class="docutils literal notranslate"><span class="pre">harmonic_balance()</span></code></a></li>
 </ul>
@@ -202,12 +204,14 @@
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.copy"><code class="docutils literal notranslate"><span class="pre">Network.copy()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.impedance"><code class="docutils literal notranslate"><span class="pre">Network.impedance()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.interpolate"><code class="docutils literal notranslate"><span class="pre">Network.interpolate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.join"><code class="docutils literal notranslate"><span class="pre">Network.join()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.noise_temperature"><code class="docutils literal notranslate"><span class="pre">Network.noise_temperature()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.noisy"><code class="docutils literal notranslate"><span class="pre">Network.noisy</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.num_ports"><code class="docutils literal notranslate"><span class="pre">Network.num_ports</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.passive_noise"><code class="docutils literal notranslate"><span class="pre">Network.passive_noise()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.reflection"><code class="docutils literal notranslate"><span class="pre">Network.reflection()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.renormalize"><code class="docutils literal notranslate"><span class="pre">Network.renormalize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.reorder"><code class="docutils literal notranslate"><span class="pre">Network.reorder()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.network.Network.terminate"><code class="docutils literal notranslate"><span class="pre">Network.terminate()</span></code></a></li>
 </ul>
 </li>
@@ -269,6 +273,7 @@
 <li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.qtcurrent.FourierResp.resp"><code class="docutils literal notranslate"><span class="pre">FourierResp.resp()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.NumBWarning"><code class="docutils literal notranslate"><span class="pre">NumBWarning</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.calculate_phase_factor_coeff"><code class="docutils literal notranslate"><span class="pre">calculate_phase_factor_coeff()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.interpolate_respfn"><code class="docutils literal notranslate"><span class="pre">interpolate_respfn()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.qtcurrent.junction_resp"><code class="docutils literal notranslate"><span class="pre">junction_resp()</span></code></a></li>
@@ -312,11 +317,27 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="qmix.html#module-qmix.small_signal">4.10. qmix.small_signal module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork"><code class="docutils literal notranslate"><span class="pre">MixerNetwork</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.s"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.s</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.c"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.c</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.z0"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.z0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.ports"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.ports</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.freq"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.freq</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.connect"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.connect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.gain"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.gain()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.image_rejection"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.image_rejection()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.noise_temperature"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.noise_temperature()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.output_noise"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.output_noise()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.port"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.port()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="qmix.html#qmix.small_signal.MixerNetwork.terminate"><code class="docutils literal notranslate"><span class="pre">MixerNetwork.terminate()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.admittance_matrix"><code class="docutils literal notranslate"><span class="pre">admittance_matrix()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.conversion_gain"><code class="docutils literal notranslate"><span class="pre">conversion_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.embedding_noise"><code class="docutils literal notranslate"><span class="pre">embedding_noise()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.if_output"><code class="docutils literal notranslate"><span class="pre">if_output()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.lsb"><code class="docutils literal notranslate"><span class="pre">lsb()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.mixer_network"><code class="docutils literal notranslate"><span class="pre">mixer_network()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.network_gain"><code class="docutils literal notranslate"><span class="pre">network_gain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.network_noise_temperature"><code class="docutils literal notranslate"><span class="pre">network_noise_temperature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="qmix.html#qmix.small_signal.network_output_noise"><code class="docutils literal notranslate"><span class="pre">network_output_noise()</span></code></a></li>

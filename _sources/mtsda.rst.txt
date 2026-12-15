@@ -112,6 +112,12 @@ The response function is evaluated at the bias voltage shifted by every combinat
 
 and the DC current is :math:`I_{0} = S_{\mathbf{0}}`. For one tone and one harmonic, :math:`S_{\mathbf{0}}` reduces to the Tien-Gordon formula above.
 
+With commensurate tones, combinations :math:`\mathbf{a} \ne \mathbf{0}` can land on DC too (e.g., :math:`\omega_{USB} + \omega_{LSB} - 2 \, \omega_{LO} = 0`). Then :math:`-\mathbf{a}` lands on DC as well, but the term for :math:`\mathbf{a}` already contains :math:`-\mathbf{a}`, so each pair is counted once, and only its real part, :math:`S_{\mathbf{a}} + S_{-\mathbf{a}}`, contributes (the imaginary parts of the two terms cancel):
+
+.. math::
+
+   I_0 = S_{\mathbf{0}} + \sum_{\{\mathbf{a}, -\mathbf{a}\}} \left( S_{\mathbf{a}} + S_{-\mathbf{a}} \right).
+
 Three practical points follow:
 
 - **Which combinations contribute.** QMix includes all combinations with :math:`|a_f| \le P` (the number of harmonics). When the tones are commensurate, combinations with larger indices can land on the same output frequency, e.g., :math:`2 \, \omega_{LO} - \omega_{LSB} = \omega_{USB}` for a mixer with the LO, both sidebands and the IF as tones. Some of these are first order in the signals, so QMix also includes every combination whose contribution could exceed a small fraction (``MIXING_TOL``) of the current at that frequency. To decide which frequencies are equal, QMix rounds them to 4 decimal places (normalized), so tones closer together than about :math:`10^{-4} f_\mathrm{gap}` cannot be told apart.
