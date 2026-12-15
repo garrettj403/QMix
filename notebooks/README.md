@@ -12,5 +12,6 @@ This directory contains these example workflows:
    8. ``many-tones.ipynb``: simulations with many tones (two LOs; a saturating mixer with an interferer), and the Fourier-shift method vs the direct method
    9. ``dsm-linear-model.ipynb``: a distributed SIS junction as a linear transmission line (``qmix.dsm``): propagation constant and impedances vs. frequency, drive level and position
    10. ``dsm-frequency-doubler.ipynb``: an optimized distributed SIS frequency doubler at 99 GHz, from the non-linear model (``qmix.dsm.solve_dsj``): output power and efficiency vs. drive level, bias voltage and frequency
+   11. ``sideband-separating-mixer.ipynb``: a sideband-separating (2SB) mixer with several ports (``qmix.small_signal.mixer_network``): separation of the sidebands, image rejection with imbalanced arms, noise of a warm LO through LO couplers, and the receiver with IF amplifiers (with and without isolators)
 
 The example experimental data used by these examples is in ``example-data/``.

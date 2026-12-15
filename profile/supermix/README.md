@@ -73,6 +73,7 @@ python compare.py --plot                             # also save plots to work/
 ./build.sh smx_lines.cc && python compare_lines.py   # films and microstrip
 ./build.sh smx_elements.cc && python compare_elements.py   # passive elements
 ./build.sh smx_noise.cc && python compare_noise_networks.py  # noise in networks, HEMTs, mixer IF port
+./build.sh --tight smx_mixer_ports.cc && python compare_mixer_ports.py  # whole mixers with several ports
 ```
 
 SuperMix's own tests can be run against their stored outputs (e.g.,
@@ -109,6 +110,22 @@ I-V curve, order 50):
   `tests/test_supermix_reference.py`; `--save` writes
   `tests/supermix-data/supermix_noise.npz` (`test_noise_network`,
   `test_mixer_port`).
+- `smx_mixer_ports.cc` and `compare_mixer_ports.py`: whole mixers with
+  several external ports and noisy embedding circuits, vs
+  `qmix.small_signal.mixer_network`. Jobs: `coupler` (one junction; RF
+  circuit with a lossy `trline`, a `branch` and two attenuators at different
+  temperatures to a signal port and an LO port; IF circuit with a lossy
+  `trline`) and `balanced` (two junctions, `hybrid180` at RF and IF, the LO
+  generator at the sum port, attenuators at the difference ports). SuperMix
+  balances the LO and prints the junction voltages, which QMix uses; the
+  mixer's full S and C over all ports and sidebands (`mixer::get_data()`, in
+  its port order from `mixer::port(p, h)`) are compared. SuperMix's
+  VoltToFreq differs from its e/h by 8.2e-9, which shifts the sideband
+  frequencies; through lossy lines that alone gives |dS| ~5e-7, so the
+  script scales the lines' reference frequencies by that ratio for SuperMix.
+  The QMix side is `qmix_mixer_ports` in
+  `tests/test_supermix_reference.py`; `--save` writes
+  `tests/supermix-data/supermix_mixer_ports.npz` (`test_mixer_ports`).
 - With the tight build, the tunneling currents agree to machine precision and
   the harmonic balance to QMix's stopping tolerance. The two codes use the same
   phasor and phase conventions.
@@ -168,3 +185,8 @@ I-V curve, order 50):
   correlation matrices to <= 4e-14 relative. The mixer's IF port (3 cases):
   S11 to ~7e-15, the output noise to ~8e-9 (SuperMix's volt-to-frequency
   constant, as for `compare_noise.py`).
+- Mixers with several ports (`compare_mixer_ports.py`, 4 cases, 5-10 ports):
+  S agrees to <= 3.1e-14 and the noise correlation matrices to <= 5.8e-10
+  relative to their largest element (balanced mixers ~1e-12; the coupler
+  cases, with lossy elements, ~1e-10, likely from the remaining 8.2e-9
+  frequency offset in their Callen-Welton temperatures).

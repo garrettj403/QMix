@@ -166,6 +166,35 @@ The output noise temperature is :math:`T_\mathrm{out} = \mathrm{Re}\, z_{x,m'} \
 
 These equations are checked in the test suite in four ways. One junction behind a lossless network gives the same gain and noise as the single-junction functions. Two identical junctions in parallel give the same results as one junction of twice the area. A multi-junction, multi-tone harmonic balance with a weak RF signal gives the same gain to about :math:`10^{-6}`. In thermal equilibrium (unpumped junctions at zero bias, a lossy network and the terminations all at one temperature), the noise delivered to the IF load is :math:`k_B T_{cw} (1 - |\Gamma|^2)`, where :math:`\Gamma` is the reflection coefficient at the IF port. This holds in the quantum regime too, as the fluctuation-dissipation theorem requires.
 
+.. _mixer-ports:
+
+Mixers with several ports
+-------------------------
+
+The functions above have one external port per sideband. Balanced mixers, sideband-separating (2SB) mixers, and mixers with an LO coupler have several: e.g., the signal and LO inputs at RF, and two IF outputs. Their embedding circuits also contain elements at different temperatures (warm optics, a cold coupler, the junctions' tuning circuit). :func:`qmix.small_signal.mixer_network` handles these, in the same way as SuperMix's ``mixer``: it describes the whole mixer as a noisy network over all of its external ports at all sidebands.
+
+The inputs are an RF circuit and an IF circuit, each a :class:`~qmix.network.Network` (in ohms and Hz, with noise, see :ref:`noise`) whose ports :math:`1 \ldots J` are the junctions (with their capacitances included) and whose other ports are external. The RF circuit is evaluated at every RF sideband, :math:`|m f_\mathrm{LO} + f_\mathrm{IF}|` for :math:`m \neq 0`, and the IF circuit at the IF. For :math:`m < 0`, its S-parameters and noise correlation matrix are complex-conjugated, the convention for negative frequencies used throughout this module. The same RF circuit can drive the harmonic balance through :func:`qmix.network.set_thevenin`.
+
+The junctions form one network with :math:`J (2M + 1)` ports, one per junction and sideband. With power waves referenced to :math:`R_n`, the relation :math:`\mathbf{I} = \mathbf{Y} \mathbf{V} + \delta \mathbf{I}` becomes
+
+.. math::
+
+   \mathbf{S}_J = (\mathbf{1} + \mathbf{Y})^{-1} (\mathbf{1} - \mathbf{Y}), \qquad
+   \mathbf{C}_J = (\mathbf{1} + \mathbf{Y})^{-1} \, \mathbf{H} \, (\mathbf{1} + \mathbf{Y})^{-\dagger} \, \frac{e V_\mathrm{gap}}{k_B},
+
+(normalized, with :math:`\mathbf{Y}` and :math:`\mathbf{H}` block diagonal over the junctions), as for the transistors in :ref:`noise`. The junction ports of the RF and IF circuits are renormalized to :math:`R_n`. All the sideband circuits and the junction network are then combined, and each junction port :math:`(j, m)` is connected to port :math:`j` of the circuit at sideband :math:`m`. The connections are eliminated with the same formulas as :meth:`qmix.network.Network.connect`, which carry the noise waves along. The result is a :class:`~qmix.small_signal.MixerNetwork`. It holds the S-matrix and the noise wave correlation matrix (in K) over the external ports, at each bias voltage, referenced to the ports' reference impedances (every port matched, with noiseless terminations). The ports are labelled :math:`(p, m)`, with :math:`p` the port of the RF or IF circuit, and they are in SuperMix's order: the IF ports, then each RF port at the USB and the LSB of the first LO harmonic, then of the second, and so on.
+
+From this:
+
+- the gain between two ports is :math:`|S_{ba}|^2` (``MixerNetwork.gain``);
+- the image rejection ratio at an output is the gain from the USB over the gain from the LSB (``image_rejection``);
+- the noise at an output is :math:`C_{bb}`, plus the thermal noise of the other terminations, :math:`\sum_a T_{cw,a} |S_{ba}|^2`, each at the temperature and frequency of its own port (``output_noise``); the SSB noise temperature divides this, without the input termination, by the gain (``noise_temperature``);
+- ports can be terminated by other impedances (``terminate``), or connected to other networks (``connect``), e.g., an IF hybrid, or an IF chain with an amplifier, at the frequency of that port.
+
+For an LSB port, only the magnitudes of the S-parameters (and the noise) are physical: the waves there are conjugated, so the phase of an S-parameter between an LSB port and another port follows that convention.
+
+The test suite checks this against the functions above, exactly. With one external port and lossy networks at one temperature, the gain, noise temperature and IF output impedance agree to round-off. Connecting a 300 K attenuator to the mixer's USB and LSB ports gives the same result as building it into the RF circuit. An IF chain connected to the IF port gives the same result as :func:`qmix.small_signal.receiver_noise_temperature`. In thermal equilibrium, the noise is :math:`T_{cw} (\mathbf{1} - \mathbf{S} \mathbf{S}^\dagger)` at each sideband. In a balanced mixer (two identical junctions behind 180 degree hybrids), the noise from the LO port cancels at the IF output, and the gain and noise equal those of one junction. In a 2SB mixer with an amplitude imbalance :math:`\epsilon` between its arms, the image rejection is :math:`[(1 + \epsilon) / (1 - \epsilon)]^2` times the ratio of the USB and LSB gains of one junction. These networks also agree with SuperMix's ``mixer`` (see :ref:`noise`). :doc:`sideband-separating-mixer` uses this for a 2SB receiver.
+
 The IF amplifier
 ----------------
 

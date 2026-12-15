@@ -69,6 +69,19 @@ Description:
         tn, gain = receiver_noise_temperature(y, h, z_net, z_ext, vgap, rn,
                                               f_lo, f_if, 1, if_chain)
 
+    **Mixers with several ports** (balanced and sideband-separating
+    mixers, LO couplers) and embedding circuits with elements at different
+    temperatures: ``mixer_network`` takes the RF and IF circuits as
+    ``qmix.network.Network`` objects (junctions on ports 1 ... J, any number
+    of external ports, with noise) and returns the whole mixer as a noisy
+    network over all external ports at all sidebands (``MixerNetwork``, as
+    SuperMix's ``mixer``)::
+
+        mixer = mixer_network(y, h, rf, if_net, vgap, rn, f_lo, f_if)
+        gain = mixer.gain((3, 1), (3, 0))                # RF port 3, USB -> IF port 3
+        tn = mixer.noise_temperature((3, 1), (3, 0), temp_ext=4.)
+        receiver = mixer.connect((3, 0), if_chain)        # e.g., an IF amplifier
+
 Note:
 
     **Phasors at negative frequencies.** For m < 0, the frequency
@@ -933,3 +946,346 @@ def receiver_noise_temperature(y, h, z_net, z_ext, vgap, rn, f_lo, f_if, m_in, i
     out_chain = chain.terminate(1, z_s)._c()[:, 0, 0].real
 
     return (out_mixer + out_chain) / gain, gain
+
+
+# The mixer as a network with several ports --------------------------------------
+
+def mixer_network(y, h, rf, if_net, vgap, rn, f_lo, f_if):
+    """The whole mixer as a noisy network over its external ports at all
+    sidebands (as SuperMix's ``mixer``).
+
+    The junctions are connected to ports 1 ... J of an RF network (at the
+    sidebands m != 0) and of an IF network (at m = 0); their other ports are
+    the external ports of the mixer (e.g., the signal input, an LO coupler
+    and the image termination at RF, and one or several IF outputs, as in
+    balanced and sideband-separating mixers). Each external port appears
+    once per sideband. The networks are ``qmix.network.Network`` objects (in
+    ohms and Hz), with the junction capacitances included at the junction
+    ports, and with their own noise (``Network.c``; e.g., from
+    ``Network.passive_noise`` with every element at its own temperature).
+    The junctions are a (J x num_sidebands)-port network with the
+    admittance matrix ``y`` and the current noise ``h``, and the whole
+    circuit is reduced with the same connection formulas as
+    ``Network.connect`` (noise waves included).
+
+    The external ports are not terminated: the result is described by its
+    S-matrix and noise correlation matrix with respect to the reference
+    impedances of the ports (the reference impedances of the networks),
+    i.e., with every port matched and its termination noiseless (see
+    ``MixerNetwork.noise_temperature`` for the noise of the terminations).
+
+    Args:
+        y (ndarray): Admittance matrices, from ``admittance_matrix``
+            (``y[j, m, n, i]``, or ``y[m, n, i]`` for one junction)
+        h (ndarray): Noise correlation matrices, from ``noise_matrix``
+        rf (Network): RF network, ports 1 ... J = the junctions, at (or over
+            a range that contains) all frequencies ``|m f_lo + f_if|``,
+            m != 0, in [Hz]
+        if_net (Network): IF network, ports 1 ... J = the junctions, at (or
+            over a range that contains) the IF
+        vgap (float): Gap voltage, in [V]
+        rn (float): Normal-state resistance, in [ohms]
+        f_lo (float): LO frequency (normalized)
+        f_if (float): IF frequency (normalized)
+
+    Returns:
+        MixerNetwork: the mixer
+
+    """
+
+    if y.ndim == 3:
+        y = y[None]
+    if h.ndim == 3:
+        h = h[None]
+    num_j, dim, _, npts = y.shape
+    assert h.shape == y.shape, "h must match y"
+    num_sb = (dim - 1) // 2
+    assert rf.num_ports > num_j and if_net.num_ports > num_j, \
+        "The RF and IF networks need the junction ports (1 ... J) and at least one external port"
+
+    # Junctions: one network over (j, m), k = j * dim + m + num_sb, normalized (reference Rn)
+    num_k = num_j * dim
+    y_big = np.zeros((npts, num_k, num_k), dtype=complex)
+    c_i = np.zeros((npts, num_k, num_k), dtype=complex)
+    for j in range(num_j):
+        blk = slice(j * dim, (j + 1) * dim)
+        y_big[:, blk, blk] = np.moveaxis(y[j], -1, 0)
+        c_i[:, blk, blk] = np.moveaxis(h[j], -1, 0)
+    c_i *= sc.e * vgap / sc.k  # current noise (units of Igap) -> power waves at Rn, in [K]
+    eye = np.eye(num_k)[None]
+    a = np.linalg.inv(eye + y_big)
+    s_parts = [a @ (eye - y_big)]
+    c_parts = [a @ c_i @ np.conj(a).transpose(0, 2, 1)]
+
+    # Embedding networks at each sideband (junction ports renormalized to Rn; conjugated for m < 0)
+    m_all = np.arange(-num_sb, num_sb + 1)
+    freq = np.abs(m_all * f_lo + f_if) * sc.e * vgap / sc.h  # in [Hz]
+    offsets, ext_ports, ext_z0 = [], {}, {}
+    offset = num_k
+    for idx, m in enumerate(m_all):
+        net = _network_at(if_net if m == 0 else rf, freq[idx])
+        z0_new = net.z0.copy()
+        z0_new[:, :num_j] = rn
+        net = net.renormalize(z0_new)
+        s_m, c_m = net.s[0], net._c()[0]
+        if m < 0:
+            s_m, c_m = np.conj(s_m), np.conj(c_m)
+        s_parts.append(np.broadcast_to(s_m, (npts,) + s_m.shape))
+        c_parts.append(np.broadcast_to(c_m, (npts,) + c_m.shape))
+        offsets.append(offset)
+        for p in range(num_j, net.num_ports):
+            ext_ports[(p + 1, int(m))] = offset + p
+            ext_z0[(p + 1, int(m))] = np.conj(net.z0[0, p]) if m < 0 else net.z0[0, p]
+        offset += net.num_ports
+
+    # Block-diagonal combination, then connect junction port (j, m) to port j of the network at m
+    s_all = np.zeros((npts, offset, offset), dtype=complex)
+    c_all = np.zeros_like(s_all)
+    start = 0
+    for s_p, c_p in zip(s_parts, c_parts):
+        n = s_p.shape[1]
+        s_all[:, start:start + n, start:start + n] = s_p
+        c_all[:, start:start + n, start:start + n] = c_p
+        start += n
+    internal = list(range(num_k))
+    for idx in range(dim):
+        internal += [offsets[idx] + j for j in range(num_j)]
+    conn = np.zeros((2 * num_k, 2 * num_k), dtype=complex)
+    for idx in range(dim):
+        for j in range(num_j):
+            k = j * dim + idx
+            q = num_k + idx * num_j + j
+            conn[k, q] = conn[q, k] = 1.
+    s_red, c_red = qn._reduce(s_all, internal, np.broadcast_to(conn, (npts,) + conn.shape), c_all)
+
+    # Ports in SuperMix's order: IF ports, then each RF port at the USB and LSB of harmonic 1, 2, ...
+    labels = sorted(k for k in ext_ports if k[1] == 0)
+    rf_ports = sorted({k[0] for k in ext_ports if k[1] != 0})
+    for harm in range(1, num_sb + 1):
+        for p in rf_ports:
+            labels += [(p, harm), (p, -harm)]
+    ext = [i for i in range(offset) if i not in internal]  # _reduce keeps this order
+    order = [ext.index(ext_ports[lab]) for lab in labels]
+    s_red = s_red[:, order][:, :, order]
+    c_red = c_red[:, order][:, :, order]
+    freq_ports = np.array([freq[lab[1] + num_sb] for lab in labels])
+    z0 = np.array([ext_z0[lab] for lab in labels])
+
+    return MixerNetwork(s_red, c_red, z0, labels, freq_ports)
+
+
+def _network_at(net, freq):
+    """The network at one frequency (exact match or interpolated)."""
+
+    match = np.flatnonzero(np.isclose(net.freq, freq, rtol=1e-12, atol=0))
+    if match.size:
+        k = match[:1]
+        return qn.Network(net.freq[k], net.s[k], net.z0[k], None if net.c is None else net.c[k])
+
+    return net.interpolate([freq])
+
+
+class MixerNetwork(object):
+    """The mixer as a noisy network over its external ports at all sidebands,
+    from ``mixer_network``, at each bias voltage.
+
+    Each port is labelled ``(p, m)``: port ``p`` of the RF or IF network (as
+    numbered there) at sideband m (0 = the IF, m > 0 the USB and m < 0 the
+    LSB of LO harmonic ``|m|``). Ports are in SuperMix's order: the IF
+    ports, then each RF port at the USB and LSB of the first LO harmonic,
+    then of the second, etc.
+
+    The S-parameters and noise correlation matrices are with respect to the
+    reference impedances ``z0`` of the ports, with power waves at the
+    physical frequencies; as in the rest of this module, the waves at m < 0
+    are the complex conjugates of the physical waves (see the module
+    docstring), which matters only for the phases of S-parameters between
+    an LSB port and another port (gains and noise temperatures are not
+    affected).
+
+    Attributes:
+        s (ndarray): S-parameters, ``s[i, a, b]`` at bias voltage i
+        c (ndarray): Noise correlation matrices of the waves leaving the
+            ports, ``<b_a b_b^*> / k_B`` per unit bandwidth, in [K]
+        z0 (ndarray): Reference impedance of each port, in [ohms] (the
+            complex conjugate for m < 0)
+        ports (list): Port labels ``(p, m)``
+        freq (ndarray): Physical frequency of each port, in [Hz]
+
+    """
+
+    def __init__(self, s, c, z0, ports, freq):
+
+        self.s = s
+        self.c = c
+        self.z0 = np.asarray(z0, dtype=complex)
+        self.ports = list(ports)
+        self.freq = np.asarray(freq, dtype=float)
+
+    def __repr__(self):  # pragma: no cover
+        return "MixerNetwork: ports {}, {} bias voltages".format(self.ports, self.s.shape[0])
+
+    def port(self, p, m=None):
+        """Index of a port, from its label ``(p, m)`` (or ``port(p, m)``)."""
+
+        label = tuple(p) if m is None else (p, m)
+        assert label in self.ports, "No port {}; the ports are {}".format(label, self.ports)
+        return self.ports.index(label)
+
+    def gain(self, port_in, port_out):
+        """Transducer gain from one port to another, with all ports matched
+        (terminated by their reference impedances): ``|S_out,in|^2``.
+
+        Args:
+            port_in (tuple): Input port, e.g., ``(2, 1)`` (port 2 of the RF
+                network at the USB)
+            port_out (tuple): Output port, e.g., ``(2, 0)`` (port 2 of the IF
+                network)
+
+        Returns:
+            ndarray: Gain at each bias voltage
+
+        """
+
+        return np.abs(self.s[:, self.port(port_out), self.port(port_in)]) ** 2
+
+    def image_rejection(self, port_out, rf_port, harmonic=1):
+        """Image rejection ratio at an output port: the gain from the USB
+        over the gain from the LSB of an RF port.
+
+        Args:
+            port_out (tuple): Output port, e.g., ``(2, 0)``
+            rf_port (int): RF port (as numbered in the RF network)
+            harmonic (int, optional): LO harmonic, default is 1
+
+        Returns:
+            ndarray: Image rejection ratio (linear) at each bias voltage
+
+        """
+
+        return self.gain((rf_port, harmonic), port_out) / self.gain((rf_port, -harmonic), port_out)
+
+    def output_noise(self, port_out, temp_ext=None, exclude=()):
+        """Noise power leaving an output port into its matched load, per unit
+        bandwidth and in units of the Boltzmann constant, in [K].
+
+        Args:
+            port_out (tuple): Output port
+            temp_ext (float or dict, optional): Physical temperature of the
+                terminations of the other ports, in [K] (one value, or
+                ``{label: temp}``; ports that are not listed are noiseless);
+                their thermal noise (Callen-Welton, at each port's
+                frequency) is added. Default is None (noiseless
+                terminations).
+            exclude (list, optional): Ports whose termination noise is not
+                included (the termination of ``port_out`` itself never is)
+
+        Returns:
+            ndarray: Noise at each bias voltage, in [K]
+
+        """
+
+        o = self.port(port_out)
+        noise = self.c[:, o, o].real.copy()
+        if temp_ext is not None:
+            skip = {o} | {self.port(p) for p in exclude}
+            for k, label in enumerate(self.ports):
+                temp = temp_ext.get(label) if isinstance(temp_ext, dict) else temp_ext
+                if k in skip or temp is None:
+                    continue
+                noise += _callen_welton(self.freq[k], temp) * np.abs(self.s[:, o, k]) ** 2
+
+        return noise
+
+    def noise_temperature(self, port_in, port_out, temp_ext=None):
+        """Noise temperature referred to an input port (SSB): the output noise
+        (``output_noise``, without the noise of the input termination) over
+        the gain.
+
+        Args:
+            port_in (tuple): Input port, e.g., ``(2, 1)``
+            port_out (tuple): Output port, e.g., ``(2, 0)``
+            temp_ext (float or dict, optional): Temperature of the other
+                terminations, see ``output_noise``
+
+        Returns:
+            ndarray: Noise temperature at each bias voltage, in [K]
+
+        """
+
+        noise = self.output_noise(port_out, temp_ext, exclude=[port_in])
+
+        return noise / self.gain(port_in, port_out)
+
+    def _as_network(self, port):
+        """This mixer as a Network over the bias points, at the frequency of
+        one port (for the connection formulas of qmix.network)."""
+
+        npts = self.s.shape[0]
+        return qn.Network(np.full(npts, self.freq[self.port(port)]), self.s,
+                          np.broadcast_to(self.z0, (npts, self.z0.size)), self.c)
+
+    def terminate(self, port, z_load, temp=None):
+        """Mixer with one port terminated by a load (see
+        ``Network.terminate``; the thermal noise of the load is at the
+        frequency of that port).
+
+        Args:
+            port (tuple): Port to terminate
+            z_load (complex): Load impedance, in [ohms]
+            temp (float, optional): Physical temperature of the load, in [K],
+                default is None (noiseless)
+
+        Returns:
+            MixerNetwork: the mixer without this port
+
+        """
+
+        k = self.port(port)
+        if port[1] < 0:  # waves at negative frequencies
+            z_load = np.conj(z_load)
+        net = self._as_network(port).terminate(k + 1, z_load, temp)
+        keep = [i for i in range(len(self.ports)) if i != k]
+
+        return MixerNetwork(net.s, net.c, self.z0[keep], [self.ports[i] for i in keep], self.freq[keep])
+
+    def connect(self, port, other, other_port=1, labels=None):
+        """Connect a port of the mixer to a port of another network, e.g., an
+        IF chain or a hybrid at the IF (see ``Network.connect``).
+
+        Args:
+            port (tuple): Port of the mixer
+            other (Network): Other network, at (or over a range that
+                contains) the frequency of that port
+            other_port (int, optional): Port of the other network, default
+                is 1
+            labels (list, optional): Labels for the other ports of the
+                network, default is ``(p, m)`` (see below)
+
+        Returns:
+            MixerNetwork: the combined network: the other ports of the mixer,
+            then the other ports of the network, labelled ``(p, m)`` with
+            the network's port number p, at the sideband m of ``port``
+
+        """
+
+        k = self.port(port)
+        f = self.freq[k]
+        npts = self.s.shape[0]
+        other = _network_at(other, f)
+        if port[1] < 0:  # waves at negative frequencies
+            other = qn.Network(other.freq, np.conj(other.s), np.conj(other.z0),
+                               None if other.c is None else np.conj(other.c))
+        other = qn.Network(np.full(npts, f), np.broadcast_to(other.s[0], (npts,) + other.s.shape[1:]),
+                           np.broadcast_to(other.z0[0], (npts, other.num_ports)),
+                           None if other.c is None else np.broadcast_to(other.c[0], (npts,) + other.c.shape[1:]))
+        net = self._as_network(port).connect(k + 1, other, other_port)
+        keep = [i for i in range(len(self.ports)) if i != k]
+        q = other_port - 1
+        new = [(p + 1, port[1]) for p in range(other.num_ports) if p != q] if labels is None else list(labels)
+        assert len(new) == other.num_ports - 1, "Need one label per new port"
+        labels = [self.ports[i] for i in keep] + new
+        assert len(set(labels)) == len(labels), "Port labels must be unique; the new ports are {}".format(new)
+        freq = np.concatenate((self.freq[keep], np.full(len(new), f)))
+
+        return MixerNetwork(net.s, net._c(), net.z0[0], labels, freq)

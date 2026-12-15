@@ -157,6 +157,25 @@ class Network(object):
         """Copy of the network."""
         return Network(self.freq.copy(), self.s.copy(), self.z0.copy(), None if self.c is None else self.c.copy())
 
+    def reorder(self, ports):
+        """Network with its ports in a new order (e.g., to put the junction
+        ports first, for ``qmix.small_signal.mixer_network``).
+
+        Args:
+            ports (list): The ports of this network (starting from 1) in their
+                new order; every port must appear once
+
+        Returns:
+            Network: the reordered network (``ports[0]`` is its port 1, etc.)
+
+        """
+
+        order = [_port_index(p, self.num_ports) for p in ports]
+        assert sorted(order) == list(range(self.num_ports)), "Every port must appear once"
+        c = None if self.c is None else self.c[:, order][:, :, order]
+
+        return Network(self.freq, self.s[:, order][:, :, order], self.z0[:, order], c)
+
     def interpolate(self, freq):
         """Network at other frequencies, by cubic-spline interpolation of the
         S-parameters and reference impedances.
@@ -253,18 +272,48 @@ class Network(object):
         k = _port_index(port, n1)
         m = n1 + _port_index(other_port, n2)
 
-        # Combined (unconnected) network, with both connected ports referenced to a real impedance
+        # Combined (unconnected) network
         s = np.zeros((self.freq.size, n1 + n2, n1 + n2), dtype=complex)
         s[:, :n1, :n1] = self.s
         s[:, n1:, n1:] = other.s
-        noisy = self.c is not None or other.c is not None
-        if noisy:
+        c = None
+        if self.c is not None or other.c is not None:
             c = np.zeros_like(s)
             c[:, :n1, :n1] = self._c()
             c[:, n1:, n1:] = other._c()
         z0 = np.concatenate((self.z0, other.z0), axis=1)
-        # (where a reference is not a valid power-wave reference, e.g., a waveguide port below cutoff with an
-        # imaginary port impedance, the waves are connected directly, i.e., the references are assumed equal)
+
+        return Network(self.freq, s, z0, c)._join(k, m)
+
+    def join(self, port1, port2):
+        """Connect two ports of this network to each other (e.g., to close a
+        loop: an LO divider that feeds two mixers which also share an RF
+        hybrid). The reference impedances of the two ports don't need to be
+        equal.
+
+        Args:
+            port1 (int): First port (starting from 1)
+            port2 (int): Second port (starting from 1)
+
+        Returns:
+            Network: network without these two ports (the other ports keep
+            their order)
+
+        """
+
+        k, m = _port_index(port1, self.num_ports), _port_index(port2, self.num_ports)
+        assert k != m, "Ports must be different"
+
+        return self._join(k, m)
+
+    def _join(self, k, m):
+        """Connect ports k and m (0-indexed), see ``join``."""
+
+        s, z0, c = self.s, self.z0, self.c
+        noisy = c is not None
+        # Both connected ports referenced to a real impedance (where a reference is not a valid power-wave
+        # reference, e.g., a waveguide port below cutoff with an imaginary port impedance, the waves are
+        # connected directly, i.e., the references are assumed equal)
         valid = (z0[:, k].real > 0) & (z0[:, m].real > 0)
         z_conn = z0[:, k].real
         z0_new = z0.copy()
@@ -275,7 +324,7 @@ class Network(object):
         # Connection: the wave leaving one port enters the other
         conn = np.zeros((self.freq.size, 2, 2), dtype=complex)
         conn[:, 0, 1] = conn[:, 1, 0] = 1.
-        keep = [i for i in range(n1 + n2) if i not in (k, m)]
+        keep = [i for i in range(self.num_ports) if i not in (k, m)]
         if not noisy:
             return Network(self.freq, _reduce(s, [k, m], conn), z0[:, keep])
         c = t @ c @ np.conj(t).transpose(0, 2, 1)

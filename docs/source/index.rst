@@ -39,6 +39,7 @@ Contents
    many-tones
    dsm-linear-model
    dsm-frequency-doubler
+   sideband-separating-mixer
    references
 
 Indices and tables

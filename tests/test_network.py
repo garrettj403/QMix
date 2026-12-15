@@ -1010,3 +1010,51 @@ def test_reference_impedance_checks():
     z0[:, 0] = 300j
     with pytest.raises(ValueError, match="positive real part"):
         impedance_matrix(Network(ntwk.freq, ntwk.s, z0), f_mid, [1, 2])
+
+
+def test_reorder():
+    """Network.reorder permutes S, the reference impedances and the noise."""
+
+    freq = np.array([1e9, 2e9])
+    net = qn.attenuator(freq, 3.).connect(2, qn.tee(freq, 75.), 1).passive_noise(300.)  # z0 50, 75, 75
+    new = net.reorder([3, 1, 2])
+    order = [2, 0, 1]
+    np.testing.assert_array_equal(new.s, net.s[:, order][:, :, order])
+    np.testing.assert_array_equal(new.z0, net.z0[:, order])
+    np.testing.assert_array_equal(new.c, net.c[:, order][:, :, order])
+    np.testing.assert_array_equal(new.reorder([2, 3, 1]).s, net.s)
+    with pytest.raises(AssertionError):
+        net.reorder([1, 1, 2])
+
+
+def test_join():
+    """Network.join (two ports of one network) = Network.connect of two
+    networks, incl. noise and different reference impedances; closing a
+    loop: a line in a ring between two tees."""
+
+    freq = np.array([1e9, 3e9])
+    a = qn.attenuator(freq, 2., 50.).passive_noise(300.)
+    b = qn.ideal_line(freq, 30., 70., 2e9, 0.1, z0=75.).passive_noise(77.)
+    joined = a.connect(2, qn.attenuator(freq, 0., 50.), 1).connect(2, b, 1)  # a, through, b
+    combined = Network(freq, np.zeros((2, 4, 4)), 50.)
+    combined.s[:, :2, :2] = a.s
+    combined.s[:, 2:, 2:] = b.s
+    combined.z0[:, 2:] = 75.
+    combined.c = np.zeros((2, 4, 4), dtype=complex)
+    combined.c[:, :2, :2] = a.c
+    combined.c[:, 2:, 2:] = b.c
+    loop = combined.join(2, 3)
+    np.testing.assert_allclose(loop.s, joined.s, atol=1e-14)
+    np.testing.assert_allclose(loop.c, joined.c, atol=1e-12)
+    np.testing.assert_allclose(loop.z0, joined.z0)
+
+    # A ring: two tees joined by two lines; lossless, so S is unitary
+    t1, t2 = qn.tee(freq, 50.), qn.tee(freq, 50.)
+    line = qn.ideal_line(freq, 50., 40., 2e9)
+    ring = t1.connect(2, line, 1).connect(3, t2, 1)  # t1.1, t1.3, t2.2, t2.3
+    ring = ring.connect(2, line, 1).join(3, 4)       # t1.1, t2.2
+    assert ring.num_ports == 2
+    np.testing.assert_allclose(ring.s @ np.conj(ring.s).transpose(0, 2, 1), np.broadcast_to(np.eye(2), (2, 2, 2)),
+                               atol=1e-13)
+    with pytest.raises(AssertionError):
+        ring.join(1, 1)

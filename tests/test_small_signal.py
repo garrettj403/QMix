@@ -625,3 +625,251 @@ def test_receiver_noise_temperature():
     assert ok.sum() > len(VBIAS) // 2
     with pytest.raises(AssertionError):
         receiver_noise_temperature(y, h, z_net, z_ext, *args, qn.tee([f_if_hz]))
+
+
+# The mixer as a network with several ports ---------------------------------------
+
+def _hz(f):
+    return f * qmix.small_signal.sc.e * VGAP / qmix.small_signal.sc.h
+
+
+def _network_from_z(z, ref, freq):
+    """Network (in ohms) from a normalized impedance matrix, with real
+    references ``ref`` (in ohms): S = F (Z - R) (Z + R)^-1 F^-1, F = R^-1/2."""
+    import qmix.network as qn
+    z = np.asarray(z) * RN
+    r = np.diag(ref)
+    f = np.diag(1 / np.sqrt(ref))
+    s = f @ (z - r) @ np.linalg.inv(z + r) @ np.linalg.inv(f)
+    return qn.Network([freq], s, ref)
+
+
+def _stack(*nets):
+    """One network over the frequencies of several one-frequency networks."""
+    import qmix.network as qn
+    c = None if nets[0].c is None else np.concatenate([n.c for n in nets])
+    return qn.Network(np.concatenate([n.freq for n in nets]), np.concatenate([n.s for n in nets]),
+                      np.concatenate([n.z0 for n in nets]), c)
+
+
+RN = 14.
+
+
+def _z_sidebands(num_j, seed):
+    """Random passive (J+1)-port impedance matrices at the IF, USB and LSB."""
+    rng = np.random.default_rng(seed)
+    n = num_j + 1
+    nets = []
+    for _ in range(3):
+        a = rng.normal(size=(n, n))
+        x = rng.normal(size=(n, n))
+        nets.append(0.2 * (a @ a.T) + 0.1 * np.eye(n) + 0.4j * (x + x.T))
+    return nets
+
+
+@pytest.mark.parametrize('num_j', [1, 2])
+def test_mixer_network_vs_network_functions(num_j):
+    """mixer_network with one external port at RF and at IF, lossy networks
+    at one temperature: the same gain, noise temperature (incl. the noise
+    of the terminations) and output impedance as the Z-matrix functions."""
+
+    from qmix.small_signal import if_output, mixer_network
+
+    if num_j == 1:
+        cct, vj = _lo_state()
+    else:
+        cct, vj = _lo_state_multi(area=(1., 1.3))
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    h = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    z_if, z_usb, z_lsb = _z_sidebands(num_j, 5 + num_j)
+    r_ext = (1.2, 0.7, 0.9)
+    z_net = sideband_networks(z_if, z_usb, z_lsb)
+    z_ext = sideband_impedances(*r_ext)
+
+    temp = 30.
+    ref = [50.] * num_j
+    nets = [_network_from_z(z, ref + [r * RN], _hz(f)).passive_noise(temp)
+            for z, r, f in zip((z_if, z_usb, z_lsb), r_ext, (F_IF, F_LO + F_IF, F_LO - F_IF))]
+    mixer = mixer_network(y, h, _stack(nets[2], nets[1]), nets[0], VGAP, RN, F_LO, F_IF)
+    out = num_j + 1
+    assert mixer.ports == [(out, 0), (out, 1), (out, -1)]
+
+    for m_in in (1, -1):
+        np.testing.assert_allclose(mixer.gain((out, m_in), (out, 0)), network_gain(y, z_net, z_ext, m_in),
+                                   rtol=1e-12)
+        expected = network_noise_temperature(y, h, z_net, z_ext, VGAP, F_LO, F_IF, m_in, temp=temp, temp_ext=4.2)
+        np.testing.assert_allclose(mixer.noise_temperature((out, m_in), (out, 0), temp_ext=4.2), expected,
+                                   rtol=1e-12)
+    z_out = if_output(y, h, z_net, z_ext, VGAP, F_LO, F_IF, 1, temp=temp)[0]
+    g = mixer.s[:, 0, 0]
+    np.testing.assert_allclose(r_ext[0] * (1 + g) / (1 - g), z_out, rtol=1e-12)
+    np.testing.assert_allclose(mixer.image_rejection((out, 0), out),
+                               network_gain(y, z_net, z_ext, 1) / network_gain(y, z_net, z_ext, -1), rtol=1e-12)
+
+    # Per-port termination temperatures
+    t_dict = mixer.output_noise((out, 0), temp_ext={(out, 1): 4.2})
+    t_all = mixer.output_noise((out, 0), temp_ext=4.2, exclude=[(out, -1)])
+    np.testing.assert_allclose(t_dict, t_all, rtol=1e-14)
+
+
+def test_mixer_network_thermal_equilibrium():
+    """Unpumped junctions at zero bias, every network at the same
+    temperature: the mixer is a passive network in thermal equilibrium, so
+    its noise is T_cw (1 - S S^dagger) at each sideband (Bosma), incl. the
+    quantum limit."""
+
+    from qmix.small_signal import mixer_network
+
+    temp = 0.5
+    cct = MultiJunctionCircuit(2, 1, 1, vb_min=0, vb_max=0, vb_npts=1)
+    cct.freq[1] = F_LO
+    cct.area[1] = 0.7
+    vj = cct.initialize_vj()
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_b=5)
+    h = noise_matrix(vj, cct, RESP, F_IF, temp, vgap=VGAP, num_b=5)
+    z_if, z_usb, z_lsb = _z_sidebands(2, 11)
+    ref = [50., 50., 30.]
+    nets = [_network_from_z(z, ref, _hz(f)).passive_noise(temp)
+            for z, f in zip((z_if, z_usb, z_lsb), (F_IF, F_LO + F_IF, F_LO - F_IF))]
+    mixer = mixer_network(y, h, _stack(nets[2], nets[1]), nets[0], VGAP, RN, F_LO, F_IF)
+
+    from qmix.network import _callen_welton
+    t_cw = _callen_welton(mixer.freq, temp)
+    assert t_cw[0] > 1.2 * temp  # the quantum correction matters at the IF
+    s = mixer.s[0]
+    expected = np.diag(t_cw) - s @ np.diag(t_cw) @ np.conj(s).T  # no conversion: S is diagonal here
+    np.testing.assert_allclose(np.abs(s - np.diag(np.diag(s))).max(), 0, atol=1e-14)
+    np.testing.assert_allclose(mixer.c[0], expected, rtol=0, atol=1e-6 * temp)
+
+
+def test_mixer_network_connect_and_terminate():
+    """Elements at different temperatures: a 300 K attenuator in front of the
+    RF port, as part of the RF network or connected to the mixer's USB and
+    LSB ports afterwards (exact); an IF chain connected to the IF port is
+    the same as receiver_noise_temperature; terminating a port = the
+    Z-matrix functions with that termination."""
+
+    import qmix.network as qn
+    from qmix.active import hemt
+    from qmix.small_signal import mixer_network, receiver_noise_temperature
+
+    cct, vj = _lo_state()
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    h = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    z_if, z_usb, z_lsb = _z_sidebands(1, 21)
+    r_ext = (1.2, 0.7, 0.9)
+    f_sb = (_hz(F_IF), _hz(F_LO + F_IF), _hz(F_LO - F_IF))
+    nets = [_network_from_z(z, [50., r * RN], f).passive_noise(4.)
+            for z, r, f in zip((z_if, z_usb, z_lsb), r_ext, f_sb)]
+    rf = _stack(nets[2], nets[1])
+    mixer = mixer_network(y, h, rf, nets[0], VGAP, RN, F_LO, F_IF)
+
+    # Attenuator at 300 K (matched to each sideband's reference)
+    def att(f, r):
+        return qn.attenuator([f], 2., r * RN).passive_noise(300.)
+    rf_att = rf.connect(2, _stack(att(f_sb[2], r_ext[2]), att(f_sb[1], r_ext[1])), 1)
+    with_att = mixer_network(y, h, rf_att, nets[0], VGAP, RN, F_LO, F_IF)
+    after = mixer.connect((2, 1), att(f_sb[1], r_ext[1]), 1).connect((2, -1), att(f_sb[2], r_ext[2]), 1)
+    assert after.ports == [(2, 0), (2, 1), (2, -1)]
+    order = [after.port(p) for p in with_att.ports]
+    np.testing.assert_allclose(np.abs(after.s[:, order][:, :, order]), np.abs(with_att.s), rtol=0, atol=1e-13)
+    np.testing.assert_allclose(after.c[:, order][:, :, order], with_att.c, rtol=0, atol=1e-10)
+    tn_att = with_att.noise_temperature((2, 1), (2, 0), temp_ext=4.2)
+    assert np.all(tn_att > mixer.noise_temperature((2, 1), (2, 0), temp_ext=4.2) + 100)  # ~(L - 1) 300 K
+
+    # IF chain = receiver_noise_temperature
+    amp = hemt('fhx13x', [f_sb[0]], temp=4.)
+    receiver = mixer.connect((2, 0), amp, 1)
+    z_net = sideband_networks(z_if, z_usb, z_lsb)
+    z_ext = sideband_impedances(*r_ext)
+    tn, gain = receiver_noise_temperature(y, h, z_net, z_ext, VGAP, RN, F_LO, F_IF, 1, amp, temp=[4., 4., 4.],
+                                          temp_ext=4.2)
+    np.testing.assert_allclose(receiver.gain((2, 1), (2, 0)), gain, rtol=1e-10)
+    np.testing.assert_allclose(receiver.noise_temperature((2, 1), (2, 0), temp_ext=4.2), tn, rtol=1e-10)
+
+    # Terminating the image port with another impedance
+    z_img = 0.3 - 0.4j
+    term = mixer.terminate((2, -1), z_img * RN, temp=4.2)
+    assert term.ports == [(2, 0), (2, 1)]
+    nets_img = sideband_networks(z_if, z_usb, z_lsb)
+    nets_img[0, 1, 1] += z_img.conjugate() - r_ext[2]  # the termination, in series with the port (m < 0: conj)
+    z_ext_img = z_ext.copy()
+    z_ext_img[0] = r_ext[2]
+    np.testing.assert_allclose(term.gain((2, 1), (2, 0)), network_gain(y, nets_img, z_ext_img, 1), rtol=1e-10)
+
+    with pytest.raises(AssertionError):
+        mixer.port(3, 0)
+    with pytest.raises(AssertionError):  # labels must be unique
+        mixer.connect((2, 1), att(f_sb[1], r_ext[1]), 1, labels=[(2, 0)])
+    with pytest.raises(AssertionError):
+        mixer_network(y, h, qn.load(sorted(f_sb[1:]), 50.), nets[0], VGAP, RN, F_LO, F_IF)  # no external port
+
+
+def test_balanced_mixer():
+    """Two identical junctions behind 180 degree hybrids at RF and IF, the
+    LO (in phase at both junctions) at the sum port, the signal at the
+    difference port: the gain and noise at the IF difference port are those
+    of one junction, and the noise from the LO port cancels."""
+
+    import qmix.network as qn
+    from qmix.small_signal import mixer_network
+
+    cct, vj = _lo_state()
+    y1 = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    h1 = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    y, h = np.stack((y1, y1)), np.stack((h1, h1))
+    r = 50.
+    f_sb = (_hz(F_IF), _hz(F_LO + F_IF), _hz(F_LO - F_IF))
+    f_grid = np.linspace(0.9 * f_sb[2], 1.1 * f_sb[1], 7)  # interpolated (exact: S is constant)
+    rf = qn.hybrid180(f_grid, r).reorder([2, 3, 1, 4])  # junctions on ports 2, 3; sum 1, difference 4
+    if_net = qn.hybrid180([f_sb[0]], r).reorder([2, 3, 1, 4])
+    mixer = mixer_network(y, h, rf, if_net, VGAP, RN, F_LO, F_IF)
+    lo, sig = 3, 4  # after reordering
+
+    zt = sideband_impedances(r / RN, r / RN, r / RN)
+    v_noise = embedding_noise(zt, 4.2, F_LO, F_IF, VGAP)
+    for m in (1, -1):
+        np.testing.assert_allclose(mixer.gain((sig, m), (sig, 0)), conversion_gain(y1, zt, m), rtol=1e-10)
+        assert mixer.gain((lo, m), (sig, 0)).max() < 1e-25
+        temps = {p: 4.2 for p in mixer.ports}
+        temps.update({(lo, 1): 300., (lo, -1): 300.})
+        np.testing.assert_allclose(mixer.noise_temperature((sig, m), (sig, 0), temp_ext=temps),
+                                   noise_temperature(y1, h1, zt, VGAP, m, v_noise=v_noise), rtol=1e-10)
+
+
+@pytest.mark.parametrize('db', [0., 1.])
+def test_sideband_separating_mixer(db):
+    """Sideband-separating (2SB) mixer: two identical junctions behind a 90
+    degree hybrid at RF (one arm with an attenuator for an amplitude
+    imbalance) and a 90 degree hybrid at IF: the USB and LSB come out at
+    different IF ports, with the image rejection ((1 + e) / (1 - e))^2 for
+    a voltage ratio e between the arms, times the ratio of the USB and LSB
+    gains of one junction."""
+
+    import qmix.network as qn
+    from qmix.small_signal import mixer_network
+
+    cct, vj = _lo_state()
+    y1 = admittance_matrix(vj, cct, RESP, F_IF, num_b=20)
+    h1 = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_b=20)
+    y, h = np.stack((y1, y1)), np.stack((h1, h1))
+    f_rf = [_hz(F_LO - F_IF), _hz(F_LO + F_IF)]
+    rf = qn.hybrid90(f_rf).connect(3, qn.attenuator(f_rf, db), 1)  # ports: 1 (RF in), 2, 4, attenuated 3
+    rf = rf.reorder([2, 4, 1, 3])  # junctions on ports 1, 2; RF input 3, the other input 4
+    if_net = qn.hybrid90([_hz(F_IF)]).reorder([1, 4, 2, 3])  # junctions on the isolated pair; outputs 3, 4
+    mixer = mixer_network(y, h, rf, if_net, VGAP, RN, F_LO, F_IF)
+
+    gains = {(m, out): mixer.gain((3, m), (out, 0)) for m in (1, -1) for out in (3, 4)}
+    usb_out = 3 if gains[(1, 3)][5] > gains[(1, 4)][5] else 4
+    lsb_out = 7 - usb_out
+    irr_usb = mixer.image_rejection((usb_out, 0), 3)
+    irr_lsb = 1 / mixer.image_rejection((lsb_out, 0), 3)
+    if db == 0:
+        assert irr_usb.min() > 1e20 and irr_lsb.min() > 1e20
+    else:
+        e = 10 ** (-db / 20)
+        zt = sideband_impedances(50. / RN, 50. / RN, 50. / RN)  # every junction port sees 50 ohms
+        ratio = conversion_gain(y1, zt, 1) / conversion_gain(y1, zt, -1)  # USB / LSB gain of one junction
+        expected = ((1 + e) / (1 - e)) ** 2
+        np.testing.assert_allclose(irr_usb, expected * ratio, rtol=1e-10)
+        np.testing.assert_allclose(irr_lsb, expected / ratio, rtol=1e-10)

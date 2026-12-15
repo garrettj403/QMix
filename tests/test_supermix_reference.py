@@ -572,3 +572,80 @@ def test_mixer_port(case, monkeypatch):
     np.testing.assert_allclose(s11, d['s11'], rtol=0, atol=1e-9)
     # (SuperMix's volt-to-frequency constant limits the embedding noise to ~1e-9, as in test_noise)
     np.testing.assert_allclose(c11, d['c11'], rtol=1e-7)
+
+
+# Mixers with several ports (qmix.small_signal.mixer_network) ----------------------
+
+def qmix_mixer_ports(job, params, vj_lo, vb, f_lo, f_if, temp, z0, vgap, rn, resp=None):
+    """QMix's version of the SuperMix mixers of
+    profile/supermix/compare_mixer_ports.py (``smx_mixer_ports.cc``), with
+    SuperMix's LO state ``vj_lo[j, p - 1, i]`` (normalized peak phasors):
+    returns the MixerNetwork (references z0, in ohms)."""
+
+    import qmix.network as qn
+    import qmix.small_signal as ss
+    from qmix.circuit import MultiJunctionCircuit
+    from qmix.qtcurrent import suggest_num_b
+
+    resp = RESP if resp is None else resp
+    num_j, num_p, npts = vj_lo.shape
+    cct = MultiJunctionCircuit(num_j, 1, num_p, vb_min=vb[0], vb_max=vb[-1], vb_npts=npts)
+    cct.vb[:] = np.array(vb, dtype=float)
+    cct.freq[1] = f_lo
+    vj = cct.initialize_vj()
+    vj[:, 1, 1:] = vj_lo
+    num_b = max(suggest_num_b(vj[j], cct.junction(j), tol=1e-15, max_b=60)[0] for j in range(num_j))
+    y = ss.admittance_matrix(vj, cct, resp, f_if, num_sb=num_p, num_b=num_b)
+    h = ss.noise_matrix(vj, cct, resp, f_if, temp, vgap=vgap, num_sb=num_p, num_b=num_b)
+
+    m = np.arange(-num_p, num_p + 1)
+    f_hz = np.abs(m * f_lo + f_if) * ss.sc.e * vgap / ss.sc.h
+    f_rf, f_if_hz = np.sort(f_hz[m != 0]), f_hz[m == 0]
+    p = [float(x) for x in params]
+    if job == 'coupler':
+        zc, theta, f_ref, loss, t_line, db_sig, t_sig, db_lo, t_lo, _, zc_if, theta_if, f_ref_if, loss_if, t_if = p
+        rf = qn.ideal_line(f_rf, zc, theta, f_ref, loss, z0=z0).passive_noise(t_line)
+        rf = rf.connect(2, qn.tee(f_rf, z0, 3), 1)  # ports: junction, tee 2, tee 3
+        rf = rf.connect(2, qn.attenuator(f_rf, db_sig, z0).passive_noise(t_sig), 1)
+        rf = rf.connect(2, qn.attenuator(f_rf, db_lo, z0).passive_noise(t_lo), 1)  # junction, signal, LO
+        if_net = qn.ideal_line(f_if_hz, zc_if, theta_if, f_ref_if, loss_if, z0=z0).passive_noise(t_if)
+    elif job == 'balanced':
+        _, db_sig, t_sig, db_if, t_if = p
+
+        def side(f, db, t):
+            net = qn.hybrid180(f, z0).connect(4, qn.attenuator(f, db, z0).passive_noise(t), 1)
+            return net.reorder([2, 3, 1, 4])  # junctions, sum, difference
+        rf, if_net = side(f_rf, db_sig, t_sig), side(f_if_hz, db_if, t_if)
+    else:  # pragma: no cover
+        raise ValueError(job)
+
+    return ss.mixer_network(y, h, rf, if_net, vgap, rn, f_lo, f_if)
+
+
+MIXER_PORTS_FILE = os.path.join(os.path.dirname(__file__), 'supermix-data', 'supermix_mixer_ports.npz')
+MIXER_PORTS = np.load(MIXER_PORTS_FILE) if os.path.exists(MIXER_PORTS_FILE) else None
+MIXER_PORTS_CASES = [] if MIXER_PORTS is None else [str(name) for name in MIXER_PORTS['names']]
+
+
+@pytest.mark.parametrize('case', MIXER_PORTS_CASES)
+def test_mixer_ports(case, monkeypatch):
+    """Mixers with several external ports and embedding circuits with
+    elements at different temperatures (an LO coupler, a balanced mixer
+    with 180 degree hybrids): the S-parameters and noise correlation
+    matrices of the whole mixer vs SuperMix's ``mixer`` (with SuperMix's LO
+    state and physical constants)."""
+
+    import qmix.network
+    import qmix.small_signal as ss
+    monkeypatch.setattr(ss, 'sc', SUPERMIX_CONSTANTS)
+    monkeypatch.setattr(qmix.network, 'sc', SUPERMIX_CONSTANTS)
+
+    d = {k[len(case) + 1:]: MIXER_PORTS[k] for k in MIXER_PORTS.files if k.startswith(case + '_')}
+    mixer = qmix_mixer_ports(str(d['job']), d['params'], d['vj_lo'], d['vb'], float(d['flo']), float(d['fif']),
+                             float(d['temp']), float(d['z0']), float(d['vgap']), float(d['rn']))
+    order = [mixer.port(*label) for label in d['labels']]
+    s = mixer.s[:, order][:, :, order]
+    c = mixer.c[:, order][:, :, order]
+    np.testing.assert_allclose(s, d['s'], rtol=0, atol=1e-12)
+    # (SuperMix's volt-to-frequency constant limits the noise of the terminations to ~1e-9, as in test_noise)
+    np.testing.assert_allclose(c, d['c'], rtol=0, atol=1e-8 * np.abs(d['c']).max())

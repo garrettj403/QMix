@@ -172,6 +172,11 @@ QMix connects the two exactly. Seen from its IF port, with all other sidebands t
 
 Exact checks: a noiseless, matched IF chain gives :func:`qmix.small_signal.network_noise_temperature` with that IF load, and a noisy attenuator in the IF chain gives the same result as the attenuator folded into the IF network of the mixer, at its temperature. :doc:`multi-junction-mixer` compares the receiver noise with an isolator and a HEMT with the simple estimate.
 
+Mixers with several ports, and noisy embedding circuits
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The functions above take the embedding circuit at each sideband as an impedance matrix at one temperature. :func:`qmix.small_signal.mixer_network` takes :class:`~qmix.network.Network` objects instead, with any number of external ports, so every element of the RF and IF circuits can have its own temperature (``passive_noise``), and transistors and measured amplifiers can be part of them. It treats the junctions as one more network with noise, :math:`\mathbf{S}_J = (\mathbf{1} + \mathbf{Y})^{-1} (\mathbf{1} - \mathbf{Y})` and :math:`\mathbf{C}_J` from :math:`\mathbf{H}` (the same conversion from an admittance matrix and noise currents as for the transistors above). It then connects the junctions to the circuits at all sidebands with the connection formulas of this page. The result is the mixer as a noisy network over all external ports and sidebands, like SuperMix's ``mixer``. See :ref:`mixer-ports`.
+
 Measured noise
 --------------
 
@@ -196,6 +201,7 @@ The noise calculations agree with SuperMix, with SuperMix's physical constants (
 
 - the junction noise matrix :math:`\mathbf{H}`, and the noise of the mixer delivered to the IF load, to ~1e-15 (``profile/supermix/compare_noise.py``);
 - passive elements at different temperatures, connected and terminated, and SuperMix's HEMT models: the S-parameters and the noise wave correlation matrices to ~1e-14 (``compare_noise_networks.py``);
-- the IF port of the mixer with the RF sidebands terminated by noisy impedances (SuperMix's ``mixer::get_term_data()``): the output impedance to ~1e-14 and the output noise to ~1e-8 (limited by SuperMix's volt-to-frequency constant, which differs slightly from its own :math:`e / h`).
+- the IF port of the mixer with the RF sidebands terminated by noisy impedances (SuperMix's ``mixer::get_term_data()``): the output impedance to ~1e-14 and the output noise to ~1e-8 (limited by SuperMix's volt-to-frequency constant, which differs slightly from its own :math:`e / h`);
+- whole mixers with several ports and elements at different temperatures (an LO coupler with attenuators at 300 K and lossy tuning lines; a balanced mixer with two junctions and 180 degree hybrids at RF and IF), with SuperMix's LO state: the S-matrix over all ports and sidebands to ~3e-14 and the noise correlation matrix to ~1e-9 (``compare_mixer_ports.py``). SuperMix's volt-to-frequency constant (8.2e-9 off :math:`e / h`) shifts the sideband frequencies, so the reference frequencies of the lines are scaled by the same ratio for SuperMix; otherwise the lines' phases differ by enough to give errors of ~5e-7.
 
 The reference data are in ``tests/supermix-data/`` and are checked by ``tests/test_supermix_reference.py``, so the test suite runs these comparisons without SuperMix.
