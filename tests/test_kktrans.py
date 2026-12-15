@@ -69,7 +69,7 @@ def test_kk_with_excess_current():
     for b in (0., 0.2, -0.1):
         step = np.where(np.abs(v) > 1, 1., np.where(np.abs(v) == 1, 0.5, 0.))
         i = perfect(v) + b * np.sign(v) * step
-        with np.errstate(divide='ignore'):
+        with np.errstate(divide='ignore', invalid='ignore'):  # log singularity at the gap (masked below)
             exact = perfect_kk(v) - b / np.pi * (np.log(np.abs(1 - v)) + np.log(np.abs(1 + v)))
         error = kk_trans(v, i) - exact
         error -= error[np.argmin(np.abs(v))]  # remove the constant

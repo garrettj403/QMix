@@ -138,26 +138,26 @@ def exponential(voltage, vgap=2.8e-3, rn=14., rsg=300., agap=4e4, model='fixed')
     v_v = voltage * vgap  # voltage in units [V]
 
     if model.lower() == 'fixed' or model.lower() == 'corrected':
-        np.seterr(over='ignore')
-        i_a = (
-               # Sub-gap resistance
-               v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v + vgap)))) -
-               v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v + vgap)))) -
-               v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
-               v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
-               # Normal resistance
-               v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
-               v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))))
+        with np.errstate(over='ignore'):  # exp overflows to inf far from the gap (harmless)
+            i_a = (
+                   # Sub-gap resistance
+                   v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v + vgap)))) -
+                   v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v + vgap)))) -
+                   v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
+                   v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
+                   # Normal resistance
+                   v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
+                   v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))))
         return i_a / igap
     elif model.lower() == 'original':
-        np.seterr(over='ignore')
-        i_a = (
-               # Sub-gap resistance
-               v_v / rsg * (1 / (1 + np.exp(-agap * (v_v + vgap)))) +
-               v_v / rsg * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
-               # Normal resistance
-               v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
-               v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))))
+        with np.errstate(over='ignore'):  # exp overflows to inf far from the gap (harmless)
+            i_a = (
+                   # Sub-gap resistance
+                   v_v / rsg * (1 / (1 + np.exp(-agap * (v_v + vgap)))) +
+                   v_v / rsg * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
+                   # Normal resistance
+                   v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
+                   v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))))
         return i_a / igap
     else:
         raise ValueError("Model not recognized.")
@@ -199,27 +199,27 @@ def expanded(voltage, vgap=2.8e-3, rn=14., rsg=5e2, agap=4e4, a0=1e4,
     v_v = voltage * vgap
     igap = vgap / rn
 
-    np.seterr(over='ignore')
-    i_a = (
-        # Leakage current
-        ileak * 2 * (1 / (1 + np.exp(-a0 * v_v))) -
-        ileak * np.ones_like(voltage) -
-        ileak * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
-        ileak * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
-        # Sub-gap resistance
-        v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v + vgap)))) -
-        v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v + vgap)))) -
-        v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
-        v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
-        # Transition and normal resistance
-        v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
-        v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
-        # Notch above gap (proximity effect)
-        inot / (1 + np.exp(anot * (v_v - vnot))) +
-        inot / (1 + np.exp(anot * (v_v + vnot))) - inot +
-        # Current offset seen above the gap
-        ioff / (1 + np.exp(agap * (v_v - vgap))) +
-        ioff / (1 + np.exp(agap * (v_v + vgap))) - ioff +
-        0)
+    with np.errstate(over='ignore'):  # exp overflows to inf far from the gap (harmless)
+        i_a = (
+            # Leakage current
+            ileak * 2 * (1 / (1 + np.exp(-a0 * v_v))) -
+            ileak * np.ones_like(voltage) -
+            ileak * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
+            ileak * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
+            # Sub-gap resistance
+            v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v + vgap)))) -
+            v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v + vgap)))) -
+            v_v / (rsg * 2) * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
+            v_v / (rsg * 2) * (1 / (1 + np.exp(agap * (v_v - vgap)))) +
+            # Transition and normal resistance
+            v_v / rn * (1 / (1 + np.exp(agap * (v_v + vgap)))) +
+            v_v / rn * (1 / (1 + np.exp(-agap * (v_v - vgap)))) +
+            # Notch above gap (proximity effect)
+            inot / (1 + np.exp(anot * (v_v - vnot))) +
+            inot / (1 + np.exp(anot * (v_v + vnot))) - inot +
+            # Current offset seen above the gap
+            ioff / (1 + np.exp(agap * (v_v - vgap))) +
+            ioff / (1 + np.exp(agap * (v_v + vgap))) - ioff +
+            0)
 
     return i_a / igap

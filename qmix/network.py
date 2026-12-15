@@ -2375,11 +2375,12 @@ def _renormalize(s, z_old, z_new):
     z_o = np.where(same, 1., z_old)
     z_n = np.where(same, 1., z_new)
     r = 2 * z_o.real
-    ratio = np.sqrt(z_o.real / z_n.real)  # F' / F
-    alpha = np.where(same, 1., ratio * (1 + (z_n - z_o) / r))
-    beta = np.where(same, 0., -ratio * (z_n - z_o) / r)
-    gamma = np.where(same, 0., ratio * (1 - (z_o + np.conj(z_n)) / r))
-    delta = np.where(same, 1., ratio * (z_o + np.conj(z_n)) / r)
+    with np.errstate(divide='ignore', invalid='ignore'):  # discarded by np.where
+        ratio = np.sqrt(z_o.real / z_n.real)  # F' / F
+        alpha = np.where(same, 1., ratio * (1 + (z_n - z_o) / r))
+        beta = np.where(same, 0., -ratio * (z_n - z_o) / r)
+        gamma = np.where(same, 0., ratio * (1 - (z_o + np.conj(z_n)) / r))
+        delta = np.where(same, 1., ratio * (z_o + np.conj(z_n)) / r)
 
     num = gamma[:, :, None] * np.eye(s.shape[1])[None] + delta[:, :, None] * s
     den = alpha[:, :, None] * np.eye(s.shape[1])[None] + beta[:, :, None] * s

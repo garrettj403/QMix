@@ -27,13 +27,15 @@ SIS mixer circuits.
 
 # import qmix
 import copy
+import warnings
 
 import numpy as np
 from timeit import default_timer as timer
 from qmix.circuit import EmbeddingCircuit, MultiJunctionCircuit
 from qmix.misc.progbar import progress_bar
-from qmix.qtcurrent import (FourierResp, interpolate_respfn, junction_resp, qtcurrent, qtcurrent_derivatives,
-                            _check_respfn_range, _interpolation_voltages, _is_multi, _select_method, _unpack_num_b)
+from qmix.qtcurrent import (FourierResp, NumBWarning, calculate_phase_factor_coeff, interpolate_respfn,
+                            junction_resp, qtcurrent, qtcurrent_derivatives, _check_num_b, _check_respfn_range,
+                            _interpolation_voltages, _is_multi, _select_method, _unpack_num_b)
 
 # default maximum number of iterations: most cases converge in ~5, but strong
 # pumping into a large embedding impedance can take ~20, and series arrays (DC
@@ -71,6 +73,11 @@ STALL_ITERATIONS = 5
 # DC bias network: step for the central differences with respect to the DC
 # voltages
 DV_DC = 1e-5
+
+
+class ConvergenceWarning(RuntimeWarning):
+    """The harmonic balance did not reach the target error (``stop_rerror``)
+    within ``max_it`` iterations."""
 
 
 # Harmonic Balance ----------------------------------------------------------
@@ -167,7 +174,31 @@ def harmonic_balance(cct, resp, num_b=15, max_it=None, stop_rerror=0.001, vj_ini
         junction voltage (e.g., ``vj, vb`` for mode 'o', or ``vj, vb,
         iterations, converged`` for mode 'x').
 
+    Warns ``ConvergenceWarning`` if the target error isn't achieved (unless
+    mode is 'x' or 'm', which return that information), and
+    ``qmix.qtcurrent.NumBWarning`` if num_b is too small for the drive level
+    of the solution.
+
     """
+
+    # The intermediate voltages can have much larger drive levels than the
+    # solution, so only check num_b for the solution
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', NumBWarning)
+        result = _harmonic_balance(cct, resp, num_b, max_it, stop_rerror, vj_initial, damp_coeff, mode, verbose,
+                                   zj_guess, reuse_jacobian, method, line_search, warm_start, jacobian, vb_initial)
+
+    vj = result if isinstance(result, np.ndarray) else result[0]
+    nb_list = _unpack_num_b(num_b, cct.num_f)
+    for vj_j in (vj if _is_multi(cct) else [vj]):
+        _check_num_b(calculate_phase_factor_coeff(vj_j, cct.freq, cct.num_f, cct.num_p, nb_list), nb_list)
+
+    return result
+
+
+def _harmonic_balance(cct, resp, num_b, max_it, stop_rerror, vj_initial, damp_coeff, mode, verbose, zj_guess,
+                      reuse_jacobian, method, line_search, warm_start, jacobian, vb_initial):
+    """Harmonic balance (see ``harmonic_balance``)."""
 
     if verbose:
         print("Running harmonic balance:")
@@ -386,7 +417,8 @@ def harmonic_balance(cct, resp, num_b=15, max_it=None, stop_rerror=0.001, vj_ini
 
         # Exit if this is the last iteration
         if max_rel_error > stop_rerror and iteration == max_it:
-            print("*** DID NOT ACHIEVE TARGET ERROR VALUE ***\n")
+            if verbose:
+                print("*** DID NOT ACHIEVE TARGET ERROR VALUE ***\n")
             break
 
         # Update junction voltages (i.e., the business end of this function)
@@ -466,10 +498,17 @@ def harmonic_balance(cct, resp, num_b=15, max_it=None, stop_rerror=0.001, vj_ini
     # With a DC bias network, the DC voltages follow vj
     out = (vj_out, vj_2d[num_k:].real.copy()) if dc else (vj_out,)
 
+    # Warn if the target wasn't met, unless the caller asked for the flag
+    converged = max_rel_error <= stop_rerror
+    if not converged and mode not in ("x", "m"):
+        msg = ("harmonic_balance did not achieve the target error ({:.1e}) in {} iteration(s): max. relative "
+               "error {:.1e}, at {} of {} bias point(s). Increase max_it, or use mode='x' to get the flag.")
+        warnings.warn(msg.format(stop_rerror, iteration, max_rel_error, npts - int(np.sum(finished_points)), npts),
+                      ConvergenceWarning, stacklevel=3)
+
     if mode == "o":  # return vj
         return out if dc else vj_out
     elif mode == "x":  # return vj, number of iterations, and if converged
-        converged = max_rel_error <= stop_rerror
         return out + (iteration, converged)
     elif mode == "m":  # return vj and mask
         return out + (finished_points,)
@@ -741,15 +780,15 @@ def _single_tone_guess(cct, resp, f, num_b, max_it, stop_rerror, damp_coeff, zj_
         cct_1.zt[:, :, 1] = cct.zt[:, :, f]
         if cct.has_dc_network:
             cct_1.dc_a, cct_1.dc_b, cct_1.dc_rhs = cct.dc_a, cct.dc_b, cct.dc_rhs
-            vj_1, vb_1 = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror,
-                                          damp_coeff=damp_coeff, verbose=False, zj_guess=zj_guess,
-                                          reuse_jacobian=reuse_jacobian, method=method, line_search=line_search,
-                                          jacobian=jacobian)
+            vj_1, vb_1, _, _ = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror,
+                                                damp_coeff=damp_coeff, mode='x', verbose=False, zj_guess=zj_guess,
+                                                reuse_jacobian=reuse_jacobian, method=method, line_search=line_search,
+                                                jacobian=jacobian)
             return vj_1[:, 1], vb_1
-        vj_1 = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror,
-                                damp_coeff=damp_coeff, verbose=False, zj_guess=zj_guess,
-                                reuse_jacobian=reuse_jacobian, method=method, line_search=line_search,
-                                jacobian=jacobian)
+        vj_1, _, _ = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror,
+                                      damp_coeff=damp_coeff, mode='x', verbose=False, zj_guess=zj_guess,
+                                      reuse_jacobian=reuse_jacobian, method=method, line_search=line_search,
+                                      jacobian=jacobian)
         return vj_1[:, 1]
 
     cct_1 = EmbeddingCircuit(1, cct.num_p, vb_npts=cct.vb_npts)
@@ -758,9 +797,10 @@ def _single_tone_guess(cct, resp, f, num_b, max_it, stop_rerror, damp_coeff, zj_
     cct_1.vt[1] = cct.vt[f]
     cct_1.zt[1] = cct.zt[f]
 
-    vj_1 = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror, damp_coeff=damp_coeff,
-                            verbose=False, zj_guess=zj_guess, reuse_jacobian=reuse_jacobian, method=method,
-                            line_search=line_search, jacobian=jacobian)
+    vj_1, _, _ = harmonic_balance(cct_1, resp, num_b=num_b, max_it=max_it, stop_rerror=stop_rerror,
+                                  damp_coeff=damp_coeff, mode='x', verbose=False, zj_guess=zj_guess,
+                                  reuse_jacobian=reuse_jacobian, method=method, line_search=line_search,
+                                  jacobian=jacobian)
 
     return vj_1[1]
 

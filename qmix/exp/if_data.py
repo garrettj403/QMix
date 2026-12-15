@@ -28,8 +28,6 @@ from qmix.misc.terminal import cprint
 
 _vfmt_dict = {'uV': 1e-6, 'mV': 1e-3, 'V': 1}  # Voltage units
 
-np.seterr(divide='ignore', invalid='ignore')  # ignore divide by zero errors
-
 
 # Load IF data and determine noise temperature -------------------------------
 
@@ -214,7 +212,8 @@ def _find_tn_gain(if_data_hot, if_data_cold, dc, **kw):
         "Voltages of hot and cold measurements must match."
 
     # Calculate y-factor and remove impossible values (y<1)
-    y = p_hot / p_cold
+    with np.errstate(divide='ignore', invalid='ignore'):  # p_cold = 0 -> inf/nan, removed below
+        y = p_hot / p_cold
     y[y <= 1. + 1e-10] = 1. + 1e-10
 
     # Calculate noise temperature and gain
@@ -234,7 +233,8 @@ def _find_tn_gain(if_data_hot, if_data_cold, dc, **kw):
 
     if verbose:
         tn_best = tn[idx_out]
-        gain_best = 10 * np.log10(gain[idx_out])
+        with np.errstate(divide='ignore', invalid='ignore'):
+            gain_best = 10 * np.log10(gain[idx_out])
         print("\t- noise temp:\t{0:6.1f} K".format(tn_best))
         print("\t- gain:\t\t{0:+6.2f} dB".format(gain_best))
 
@@ -416,7 +416,8 @@ def _load_if(ifdata, dc, **kwargs):
     # Correct for series resistance
     if rseries is not None:
         v = ifdata[:, 0]
-        rstatic = dc.vraw / dc.iraw
+        with np.errstate(divide='ignore', invalid='ignore'):  # I = 0 at V = 0
+            rstatic = dc.vraw / dc.iraw
         rstatic[rstatic < 0] = 0.
         rstatic = np.interp(v, dc.vraw, rstatic)
         iraw = np.interp(v, dc.vraw, dc.iraw)

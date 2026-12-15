@@ -360,7 +360,7 @@ def test_thevenin_multiple_ports_vs_circuit():
         thevenin(ntwk, f, [1, 1])                       # the same port twice
     with pytest.raises(AssertionError):
         thevenin(ntwk, f, [1, 2], 2, power=power)       # source at a junction port
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError), np.errstate(invalid='ignore'):
         thevenin(ntwk.renormalize(np.array([1j, 50., 50., 50.])), f, [1, 2])  # invalid junction reference
 
 

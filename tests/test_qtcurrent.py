@@ -16,7 +16,7 @@ from scipy.special import jv
 
 import qmix
 from qmix.qtcurrent import qtcurrent, interpolate_respfn, calculate_phase_factor_coeff, suggest_num_b, qtcurrent_derivatives
-from qmix.qtcurrent import FourierResp, _candidate_tuples, _matching_tuples
+from qmix.qtcurrent import FourierResp, NumBWarning, _candidate_tuples, _matching_tuples
 from qmix.circuit import EmbeddingCircuit
 
 
@@ -827,6 +827,21 @@ def _calculate_phase_factor_coeff(vj, freq, num_f, num_p, num_b):
     return ckh_last
 
 
+def test_warning_num_b_too_small():
+    """qtcurrent warns if num_b truncates the phase factor coefficients of a
+    tone (drive level alpha = 3.3 here) by more than NUM_B_TOL."""
+
+    cct = EmbeddingCircuit(1, 1, vb_npts=11)
+    cct.freq[1] = 0.3
+    vj = cct.initialize_vj()
+    vj[1, 1] = 1.
+    with pytest.warns(NumBWarning, match="num_b = 3 is too small for tone 1"):
+        qtcurrent(vj, cct, RESP, 0., num_b=3, verbose=False)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        qtcurrent(vj, cct, RESP, 0., num_b=12, verbose=False)
+
+
 def test_warning_beyond_respfn_range():
     """Warn if the response function is needed beyond the voltage range over
     which it is defined (|v| <= 35 here), where it is extrapolated."""
@@ -991,6 +1006,46 @@ def test_qtcurrent_derivatives(num_f, num_p, method):
     # Default resp_matrix, and one output frequency
     d_1 = qtcurrent_derivatives(vj, cct, RESP, cct.freq[1], nb, method=method)
     np.testing.assert_allclose(d_1[0], d[1], rtol=0, atol=1e-12 if method == 'direct' else 1e-7)
+
+
+@pytest.mark.parametrize('num_p, method', [(1, 'direct'), (2, 'direct'), (1, 'fourier')])
+def test_dc_current_commensurate_tones(num_p, method):
+    """With commensurate tones, a tuple a and its negative -a both land on DC,
+    and Eqn. 5.36 for a already contains -a, so each pair must be counted
+    once. Three tones at 15, 16 and 17 times f0 are one tone at f0 with
+    harmonics 15, 16 and 17 (and 30, 32, 34), so the DC currents must agree
+    (they differed by the sum of the a != 0 terms, ~7e-3 here, before the
+    fix). The DC current and its derivatives must also be real."""
+
+    npts, f0, n = 11, 0.02, (15, 16, 17)
+    v1, v2 = (0.20, 0.15j, 0.1), (0.05, 0.04 - 0.02j, 0.03j)
+    cct3 = EmbeddingCircuit(3, num_p, vb_min=0.3, vb_max=1.1, vb_npts=npts)
+    cct1 = EmbeddingCircuit(1, 34, vb_min=0.3, vb_max=1.1, vb_npts=npts)
+    cct1.freq[1] = f0
+    vj3, vj1 = cct3.initialize_vj(), cct1.initialize_vj()
+    for f in range(3):
+        cct3.freq[f + 1] = n[f] * f0
+        vj3[f + 1, 1], vj1[1, n[f]] = v1[f], v1[f]
+        if num_p == 2:
+            vj3[f + 1, 2], vj1[1, 2 * n[f]] = v2[f], v2[f]
+
+    idc3 = qtcurrent(vj3, cct3, RESP, [0.], num_b=10, method=method, verbose=False)[0]
+    idc1 = qtcurrent(vj1, cct1, RESP, 0., num_b=300, verbose=False)
+    atol = 1e-7 if method == 'direct' else 1e-6  # Fourier: spline accuracy
+    np.testing.assert_allclose(idc3.real, idc1, rtol=0, atol=atol)
+    np.testing.assert_equal(idc3.imag, 0.)
+
+    if num_p == 1 and method == 'direct':
+        d = qtcurrent_derivatives(vj3, cct3, RESP, [0.], 10)
+        np.testing.assert_equal(d.imag, 0.)
+        step = 1e-6
+        for f in (1, 2):
+            vj_p, vj_m = vj3.copy(), vj3.copy()
+            vj_p[f, 1] += step
+            vj_m[f, 1] -= step
+            fd = (qtcurrent(vj_p, cct3, RESP, 0., 10, verbose=False) -
+                  qtcurrent(vj_m, cct3, RESP, 0., 10, verbose=False)) / (2 * step)
+            np.testing.assert_allclose(d[0, f, 1, 0].real, fd, rtol=0, atol=1e-7)
 
 
 # Stored reference values ---------------------------------------------------

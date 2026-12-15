@@ -1163,7 +1163,8 @@ class MixerNetwork(object):
 
         """
 
-        return self.gain((rf_port, harmonic), port_out) / self.gain((rf_port, -harmonic), port_out)
+        with np.errstate(divide='ignore'):  # inf for a perfect sideband separation
+            return self.gain((rf_port, harmonic), port_out) / self.gain((rf_port, -harmonic), port_out)
 
     def output_noise(self, port_out, temp_ext=None, exclude=()):
         """Noise power leaving an output port into its matched load, per unit

@@ -863,7 +863,8 @@ def test_sideband_separating_mixer(db):
     usb_out = 3 if gains[(1, 3)][5] > gains[(1, 4)][5] else 4
     lsb_out = 7 - usb_out
     irr_usb = mixer.image_rejection((usb_out, 0), 3)
-    irr_lsb = 1 / mixer.image_rejection((lsb_out, 0), 3)
+    with np.errstate(divide='ignore'):
+        irr_lsb = 1 / mixer.image_rejection((lsb_out, 0), 3)
     if db == 0:
         assert irr_usb.min() > 1e20 and irr_lsb.min() > 1e20
     else:

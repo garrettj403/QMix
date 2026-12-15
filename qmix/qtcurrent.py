@@ -93,6 +93,18 @@ METHODS = ('auto', 'direct', 'fourier')
 # currents is ~1e-8. np.inf gives the old behavior (only |a_f| <= num_p).
 MIXING_TOL = 1e-6
 
+# qtcurrent warns (NumBWarning) if the phase factor coefficients of a tone
+# within +/- num_b miss more than this fraction of their total weight
+# (1 - sum_k |C_k|^2; the exact coefficients have sum_k |C_k|^2 = 1). The
+# relative error in the currents is of this order, so 1e-4 flags only
+# truncation errors larger than the accuracy of the response function
+NUM_B_TOL = 1e-4
+
+
+class NumBWarning(RuntimeWarning):
+    """The summation limit (num_b) of a tone is too small for its drive
+    level (see ``suggest_num_b``)."""
+
 
 # Determine the dc/ac tunneling currents -------------------------------------
 
@@ -193,6 +205,7 @@ def qtcurrent(vj, cct, resp, freq_list, num_b=15, verbose=True, resp_matrix=None
     # Convolution coefficients ------------------------------------------------
 
     ccc = calculate_phase_factor_coeff(vj, freq, num_f, num_p, num_b)
+    _check_num_b(ccc, nb_list)
 
     # Interpolate response function ------------------------------------------
 
@@ -231,6 +244,23 @@ def qtcurrent(vj, cct, resp, freq_list, num_b=15, verbose=True, resp_matrix=None
             return current_out[0].real
         else:
             return current_out[0]
+
+
+def _check_num_b(ccc, nb_list, tol=None):
+    """Warn if the phase factor coefficients of a tone within +/- num_b miss
+    more than ``tol`` (default ``NUM_B_TOL``) of their weight (sum_k |C_k|^2
+    = 1). The error in the currents is of the order of the missing weight.
+    Weakly driven tones with a small photon voltage (e.g., an IF tone) can
+    still have a large drive level."""
+
+    tol = NUM_B_TOL if tol is None else tol
+    for f, nb_f in enumerate(nb_list, start=1):
+        missing = 1. - np.sum(np.abs(ccc[f][_natural_indices(nb_f)]) ** 2, axis=0)
+        if missing.max() > tol:
+            msg = ("num_b = {} is too small for tone {}: the phase factor coefficients miss up to {:.1e} of "
+                   "their weight (errors in the currents of this order). Use qmix.qtcurrent.suggest_num_b "
+                   "to choose num_b from the junction voltage.")
+            warnings.warn(msg.format(nb_f, f, missing.max()), NumBWarning, stacklevel=3)
 
 
 def _output_tuples(freq_list, freq, num_f, num_p, nb_list, ccc, mixing_tol):
@@ -1065,9 +1095,18 @@ def _combine_outputs(tuple_lists, rs, npts):
 
     current_out = np.zeros((len(tuple_lists), npts), dtype=complex)
     for i, tuple_list in enumerate(tuple_lists):
+        tuple_set = set(tuple_list)
         for a_tuple in tuple_list:
-            rs_m = rs.get(tuple(-a for a in a_tuple), rs[a_tuple])
-            current_out[i] += _combine_rs(a_tuple, rs[a_tuple], rs_m)
+            neg_tuple = tuple(-a for a in a_tuple)
+            coeff = _combine_rs(a_tuple, rs[a_tuple], rs.get(neg_tuple, rs[a_tuple]))
+            if neg_tuple != a_tuple and neg_tuple in tuple_set:
+                # Only at DC do both a and -a match (commensurate tones). The
+                # coefficient of a already contains -a, so count the pair
+                # once; its quadrature part cancels against that of -a.
+                if a_tuple < neg_tuple:
+                    continue
+                coeff = coeff.real + 0j
+            current_out[i] += coeff
 
     return current_out
 

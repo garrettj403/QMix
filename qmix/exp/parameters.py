@@ -70,8 +70,9 @@ values.
         - ``filter_nwind = 21`` : Width of the Savitzky-Golay filter.
         - ``filter_npoly = 3`` : Order of the Savitzky-Golay filter.
     - Analyzing the DC I-V curve:
-        - ``vrn = (3.5e-3, 4.5e-3)`` : Voltage range over which to calculate
-          the normal-state resistance, in units [V].
+        - ``vrn = (3.5e-3, 5e3)`` : Voltage range over which to calculate
+          the normal-state resistance, in units [V] (by default, all of the
+          data above 3.5 mV).
         - ``vrsg = 2e-3`` : Voltage at which to measure the subgap resistance,
           in units [V].
         - ``vleak = 2e-3`` : Voltage at which to measure the leakage current,

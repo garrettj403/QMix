@@ -8,12 +8,14 @@ See Section 4.3 in Garrett (2018) to understand what this means.
 
 """
 
+import warnings
+
 import numpy as np
 import pytest
 
 import qmix
-from qmix.harmonic_balance import check_hb_error, harmonic_balance, _qtcurrent_all_freq
-from qmix.qtcurrent import qtcurrent
+from qmix.harmonic_balance import check_hb_error, harmonic_balance, ConvergenceWarning, _qtcurrent_all_freq
+from qmix.qtcurrent import qtcurrent, NumBWarning
 from qmix.respfn import RespFnPolynomial
 
 # Response function and voltage sweep to use for all tests
@@ -94,6 +96,28 @@ def test_error_handling():
 
     # Make sure that no solution was found
     assert not got_solution, "A solution was found with only one iteration."
+
+
+def test_warnings():
+    """harmonic_balance warns if it doesn't converge (unless mode 'x' or
+    'm' returns the flag), and if num_b is too small for the solution (an
+    IF tone with a small photon voltage), but not for the intermediate
+    voltages of a solution where num_b is adequate."""
+
+    cct = qmix.circuit.EmbeddingCircuit(2, 1, vb_npts=21)
+    cct.freq[1], cct.freq[2] = 0.33, 0.007
+    cct.vt[1, 1], cct.zt[1, 1] = 0.5, 0.3 - 0.3j
+    cct.vt[2, 1], cct.zt[2, 1] = 0.02, 1.
+
+    with pytest.warns(NumBWarning, match="tone 2"):
+        harmonic_balance(cct, RESP, num_b=(15, 3), verbose=False)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        harmonic_balance(cct, RESP, num_b=(15, 9), verbose=False)
+        _, _, converged = harmonic_balance(cct, RESP, num_b=(15, 9), max_it=1, mode='x', verbose=False)
+        assert not converged
+    with pytest.warns(ConvergenceWarning, match="did not achieve"):
+        harmonic_balance(cct, RESP, num_b=(15, 9), max_it=1, verbose=False)
 
 
 def test_line_search_hard_case():
