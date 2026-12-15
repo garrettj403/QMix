@@ -217,7 +217,7 @@ class RespFn(object):
 
         return self.resp(vbias)
 
-    def plot_interpolation(self, fig_name=None, ax=None):  # pragma: no cover
+    def plot_interpolation(self, fig_name=None, ax=None):
         """Plot the interpolation of the response function.
 
         This can be used to check the interpolation of the response function.
@@ -274,7 +274,7 @@ class RespFn(object):
         else:
             return ax
 
-    def plot(self, fig_name=None, ax=None):  # pragma: no cover
+    def plot(self, fig_name=None, ax=None):
         """Plot the response function.
 
         This will plot the real and imaginary parts separately.
@@ -325,7 +325,7 @@ class RespFn(object):
         else:
             return ax
 
-    def show_current(self, fig_name=None, ax=None):  # pragma: no cover
+    def show_current(self, fig_name=None, ax=None):
         """Plot the interpolation of the response function.
 
         This can be used to check the interpolation of the response function.

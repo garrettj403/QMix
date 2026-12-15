@@ -282,7 +282,7 @@ class DCData(object):
 
         print(self)
 
-    def plot_dciv(self, fig_name=None, ax=None, vmax_plot=4., **kw):  # pragma: no cover
+    def plot_dciv(self, fig_name=None, ax=None, vmax_plot=4., **kw):
         """Plot DC I-V curve.
 
         Some additional labels will be added as well, including normal-state
@@ -362,7 +362,7 @@ class DCData(object):
         else:
             return ax
 
-    def plot_offset(self, fig_name=None, ax=None, **kw):  # pragma: no cover
+    def plot_offset(self, fig_name=None, ax=None, **kw):
         """Plot DC I-V curve at the origin to see if there is an offset.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -408,7 +408,7 @@ class DCData(object):
         else:
             return ax
 
-    def plot_if_noise(self, fig_name=None, ax=None, **kw):  # pragma: no cover
+    def plot_if_noise(self, fig_name=None, ax=None, **kw):
         """Plot IF noise.
 
         The IF noise is calculated from the slope of the shot noise.
@@ -482,11 +482,10 @@ class DCData(object):
         else:
             return ax1, ax2
 
-    def plot_all(self, fig_folder, sub_folder=None, **kw):  # pragma: no cover
+    def plot_all(self, fig_folder, sub_folder=None, **kw):
         """Plot all DC data and save it to a specified directory.
 
-        This method will call the following methods: ``plot_dciv``,
-        ``plot_offset``, ``plot_rdyn`` and ``plot_if_noise``.
+        This method will call ``plot_dciv`` and ``plot_if_noise``.
 
         These figures will be put in ``fig_folder/sub_folder``. Note that if
         ``sub_folder`` is left as ``None``, this method will use the default
@@ -1001,7 +1000,7 @@ class PumpedData(object):
                           gain_model=gain_model, tn_model=tn_model, gain_meas=gain_meas, tn_meas=tn_meas,
                           fit_mask=mask, z_usb=z_usb, z_lsb=z_lsb, if_factor=if_factor, g_cal=g_cal)
 
-    def plot_mixer_noise(self, results, fig_name=None, ax=None):  # pragma: no cover
+    def plot_mixer_noise(self, results, fig_name=None, ax=None):
         """Plot the measured and modelled gain and noise temperature (from
         ``mixer_noise``).
 
@@ -1044,7 +1043,7 @@ class PumpedData(object):
             return
         return ax1, ax2
 
-    def plot_iv(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_iv(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot pumped I-V curve.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1095,7 +1094,7 @@ class PumpedData(object):
         else:
             return ax
 
-    def plot_if(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_if(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot IF power from hot and cold loads.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1141,7 +1140,7 @@ class PumpedData(object):
         else:
             return ax
 
-    def plot_ivif(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_ivif(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot IV and IF data on same plot.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1206,7 +1205,7 @@ class PumpedData(object):
         else:
             return ax1, ax2
 
-    def plot_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot noise temperature.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1271,7 +1270,7 @@ class PumpedData(object):
         else:
             return ax1, ax2
 
-    def plot_yfac_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_yfac_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot Y-factor and noise temperature.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1337,7 +1336,7 @@ class PumpedData(object):
         else:
             return ax1, ax2
 
-    def plot_gain_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_gain_noise_temp(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot gain and noise temperature.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1409,7 +1408,7 @@ class PumpedData(object):
         else:
             return ax1, ax2
 
-    def plot_gain(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_gain(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot gain.
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1448,7 +1447,7 @@ class PumpedData(object):
         else:
             return ax
 
-    def plot_error_surface(self, fig_name=None, ax=None):  # pragma: no cover
+    def plot_error_surface(self, fig_name=None, ax=None):
         """Plot error surface (from impedance recovery).
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1534,7 +1533,7 @@ class PumpedData(object):
         else:
             return ax
 
-    def plot_simulated(self, fig_name=None, ax=None, vmax_plot=4.):  # pragma: no cover
+    def plot_simulated(self, fig_name=None, ax=None, vmax_plot=4.):
         """Plot simulated I-V curve (from impedance recovery).
 
         Note: If ``fig_name`` is provided, this method will save the plot
@@ -1616,7 +1615,7 @@ class PumpedData(object):
         else:
             return ax
 
-    def plot_all(self, fig_folder, file_struc=None, **kw):  # pragma: no cover
+    def plot_all(self, fig_folder, file_struc=None, **kw):
         """Plot all pumped data and save to specified directory.
 
         This method will call the following methods: ``plot_iv``,
@@ -1697,12 +1696,18 @@ class PumpedData(object):
 
 # ANALYZE IF SPECTRUM DATA ---------------------------------------------------
 
-def plot_if_spectrum(data_folder, fig_folder=None, figsize=None):  # pragma: no cover
+def plot_if_spectrum(data_folder, fig_folder=None, figsize=None):
     """Plot all IF spectra within data_folder.
+
+    Reads the files that match ``*comb*.dat`` (one header line, then
+    frequency [GHz], hot and cold IF power [dB], tab-delimited), and plots
+    the noise temperature vs IF frequency for each file, and for all files
+    together (raw and smoothed).
 
     Args:
         data_folder: data folder
-        fig_folder: figure folder
+        fig_folder: figure folder (created if needed); default is None
+            (show the figures instead of saving them)
         figsize: figure size, in inches
 
     """
@@ -1710,10 +1715,21 @@ def plot_if_spectrum(data_folder, fig_folder=None, figsize=None):  # pragma: no 
     pstr = "\nImporting and plotting IF data:"
     cprint(pstr, 'HEADER')
 
-    if_spectra_files = glob.glob(os.path.join(data_folder, '*comb*.dat'))
+    if fig_folder is not None and not os.path.exists(fig_folder):
+        os.makedirs(fig_folder)
 
-    fig1, ax1 = plt.subplots(figsize=figsize)
-    fig2, ax2 = plt.subplots(figsize=figsize)
+    def save(fig, name, ax, ylim):
+        for suffix, ymax in (('', ylim), ('2', 2000)):
+            ax.set_ylim([0, ymax])
+            if fig_folder is not None:
+                fig.savefig(os.path.join(fig_folder, name + suffix + '.png'), **_plot_params)
+        if fig_folder is not None:
+            plt.close(fig)
+
+    if_spectra_files = sorted(glob.glob(os.path.join(data_folder, '*comb*.dat')))
+
+    fig_all, ax_all = plt.subplots(figsize=figsize)
+    fig_smooth, ax_smooth = plt.subplots(figsize=figsize)
 
     for if_file in if_spectra_files:
 
@@ -1721,43 +1737,32 @@ def plot_if_spectrum(data_folder, fig_folder=None, figsize=None):  # pragma: no 
         print(" - {}".format(filename))
         base = filename.split('_')[0][1:]
 
-        freq, t_n, p_hot_db, p_cold_db = if_response(if_file)
+        if_data = np.genfromtxt(if_file, skip_header=1, usecols=(0, 1, 2), delimiter='\t')
+        freq, t_n, p_hot_db, p_cold_db = if_response(if_data)
+        t_smooth = gauss_conv(t_n, sigma=1)
 
-        fig2, ax2 = plt.subplots(figsize=figsize)
-        ax2.plot(freq, t_n)
-        ax1.plot(freq, t_n, label="{} GHz".format(base))
-        ax2.plot(freq, gauss_conv(t_n, sigma=1), label="{} GHz".format(base))
-        ax2.set_ylabel('Noise Temperature (K)')
-        ax2.set_xlabel('Frequency (GHz)')
-        ax2.set_ylim([0, 400])
-        ax2.set_xlim([0, 20])
-        if fig_folder is not None:
-            figname = os.path.join(fig_folder, filename)
-            fig2.savefig(figname + '.png', **_plot_params)
-            ax2.set_ylim([0, 2000])
-            fig2.savefig(figname + '2.png', **_plot_params)
-        else:
-            fig2.show()
+        # This file
+        fig, ax = plt.subplots(figsize=figsize)
+        ax.plot(freq, t_n)
+        ax.plot(freq, t_smooth, label="{} GHz".format(base))
+        ax.set_ylabel('Noise Temperature (K)')
+        ax.set_xlabel('Frequency (GHz)')
+        ax.set_xlim([0, 20])
+        save(fig, filename, ax, 400)
 
-    ax1.set_ylabel('Noise Temperature (K)')
-    ax1.set_xlabel('Frequency (GHz)')
-    ax1.set_ylim([0, 500])
-    ax1.set_xlim([0, 20])
-    ax1.legend()
-    fig1.savefig(os.path.join(fig_folder, 'if_spectra.png'), **_plot_params)
-    ax1.set_ylim([0, 2000])
-    fig1.savefig(os.path.join(fig_folder, 'if_spectra2.png'), **_plot_params)
+        # All files
+        ax_all.plot(freq, t_n, label="{} GHz".format(base))
+        ax_smooth.plot(freq, t_smooth, label="{} GHz".format(base))
 
-    ax2.set_ylabel('Noise Temperature (K)')
-    ax2.set_xlabel('Frequency (GHz)')
-    ax2.set_ylim([0, 500])
-    ax2.set_xlim([0, 20])
-    ax2.legend()
-    fig2.savefig(os.path.join(fig_folder, 'if_spectra_smooth.png'),
-                 **_plot_params)
-    ax2.set_ylim([0, 2000])
-    fig2.savefig(os.path.join(fig_folder, 'if_spectra_smooth2.png'),
-                 **_plot_params)
+    for ax in (ax_all, ax_smooth):
+        ax.set_ylabel('Noise Temperature (K)')
+        ax.set_xlabel('Frequency (GHz)')
+        ax.set_xlim([0, 20])
+        ax.legend()
+    save(fig_all, 'if_spectra', ax_all, 500)
+    save(fig_smooth, 'if_spectra_smooth', ax_smooth, 500)
+    if fig_folder is None:
+        plt.show()
 
     print("")
 
@@ -1766,7 +1771,7 @@ def plot_if_spectrum(data_folder, fig_folder=None, figsize=None):  # pragma: no 
 
 def plot_overall_results(dciv, data_list, fig_folder, vmax_plot=4.,
                          figsize=None, tn_max=None,
-                         f_range=None):  # pragma: no cover
+                         f_range=None):
     """Plot all results.
 
     This function is somewhat messy, but it will take in a list of PumpedData
@@ -1939,9 +1944,10 @@ def plot_overall_results(dciv, data_list, fig_folder, vmax_plot=4.,
 
     fig, ax = plt.subplots(figsize=figsize)
     freq_t = np.linspace(np.min(freq), np.max(freq), 1001)
-    sp_1 = UnivariateSpline(freq, t_n)
     ax.plot(freq, t_n, 'o', color=_blue)
-    ax.plot(freq_t, sp_1(freq_t), '--', color=_blue)
+    if len(freq) > 3:  # a cubic spline needs at least 4 points
+        sp_1 = UnivariateSpline(freq, t_n)
+        ax.plot(freq_t, sp_1(freq_t), '--', color=_blue)
     ax.set_xlabel('Frequency (GHz)')
     ax.set_ylabel('Noise Temperature (K)')
     if f_range is not None:

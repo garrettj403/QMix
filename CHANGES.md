@@ -26,6 +26,9 @@ Bug Fixes
 ---------
 
 - ``qmix.exp.PumpedData``: the deprecated ``cut_low`` and ``cut_high`` keywords were silently ignored (the default ``fit_range`` always took precedence), and ``fit_range=None`` raised a ``TypeError``. They now set the fit range of the impedance recovery (with a ``DeprecationWarning``; ``fit_range`` still takes precedence), and ``fit_range=None`` uses the default.
+- ``qmix.circuit.EmbeddingCircuit.set_freq`` with ``units='norm'`` failed when the circuit had no gap frequency (``units.lower`` was compared without calling it).
+- ``qmix.exp.plot_if_spectrum`` failed for every input (it passed file names to ``if_response``, which only takes arrays), failed at the end with the default ``fig_folder=None``, didn't create ``fig_folder``, and saved the last file's figure as the smoothed summary. It now reads the files itself, creates the folder, shows the figures if ``fig_folder`` is None, and plots the smoothed spectra of all files together.
+- ``qmix.exp.plot_overall_results`` failed with fewer than 4 LO frequencies (cubic spline fit); the fit is now drawn only with 4 or more.
 - ``qmix.network.thevenin``, ``set_thevenin`` and ``impedance_matrix``: a port with no positive reference impedance at any frequency (e.g., a waveguide below cutoff over the whole band) now gives the error that says so, instead of one about the frequencies not being contiguous.
 
 Packaging

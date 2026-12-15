@@ -108,6 +108,13 @@ def test_power_settings():
     # Test normalized frequency (recall fgap=700e9)
     assert cct.freq[2] == 1.
 
+    # Normalized units don't need the gap frequency; the others do
+    cct_norm = EmbeddingCircuit(1, 1)
+    cct_norm.set_freq(0.3, units='NORM')
+    assert cct_norm.freq[1] == 0.3
+    with pytest.raises(AssertionError):
+        cct_norm.set_freq(230, units='GHz')
+
     # Try printing
     cct.print_info()
     print(cct)

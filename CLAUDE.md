@@ -13,16 +13,18 @@ pip install -e .                          # install for development (CI uses `pi
 pip install -e ../Mattis-Bardeen          # to develop qmix.superconductor and mattisbardeen together (sibling checkout)
 pytest --verbose --color=yes tests/       # run test suite
 pytest tests/test_qtcurrent.py::test_compare_qtcurrent_to_tucker_theory  # single test
-pytest --cov=qmix/ --cov-report=html tests/   # coverage (~99% of lines, Dec 2026; the misses are verbose prints, debug plots and guards for num_sb > num_b)
+pytest --cov=qmix/ --cov-branch --cov-report=html tests/   # coverage (95% with branches, Dec 2026; misses: verbose prints, plotting into a given axis or to the screen, guards for num_sb > num_b)
 flake8 qmix/                              # lint (what CI runs; config in .flake8)
 sphinx-apidoc -o docs/source/ qmix/       # regenerate API docs after adding modules
 ```
+
+`tests/test_plotting.py` smoke-tests the plotting functions of `qmix.exp` and `qmix.respfn` (Agg backend, figures into `tmp_path`); they are no longer excluded from coverage.
 
 Update `CHANGES.md` (unreleased section at top) for user-visible changes.
 
 GitHub Actions (`.github/workflows/`): `ci.yml` runs pytest on Ubuntu/Windows/macOS (Python 3.10 and 3.13), `linter.yml` runs `flake8 qmix/`, `docs.yml` builds the docs and deploys them (see below).
 
-Benchmarks must be run from `profile/benchmark/` (they use relative paths). `benchmark-qtcurrent.py` also checks the 1-4 tone currents against stored reference values in `data/` to 14 decimals, so run it after touching any `qtcurrent` kernel. `-s` appends the timings to `results/*.txt`; leave that to the user unless asked. Profiling notebooks are in `profile/profile/`.
+Benchmarks must be run from `profile/benchmark/` (they use relative paths). `benchmark-qtcurrent.py` also checks the 1-4 tone currents against stored reference values in `data/` to 14 decimals, so run it after touching any `qtcurrent` kernel. The test suite runs the same check (`test_benchmark_reference_currents` in `tests/test_qtcurrent.py`, on a copy in `tests/benchmark-data/qtcurrent_reference.npz`; if you ever overwrite the benchmark data with `-o`, update the copy too). `-s` appends the timings to `results/*.txt`; leave that to the user unless asked. Profiling notebooks are in `profile/profile/`.
 
 ```bash
 cd profile/benchmark && python benchmark-qtcurrent.py && python benchmark-harmonic-balance.py

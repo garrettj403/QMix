@@ -344,6 +344,40 @@ def test_network_one_junction_lossless():
     np.testing.assert_allclose(network_gain(y[None], z_net, z_ext, 1), network_gain(y, z_net, z_ext, 1))
 
 
+def test_network_two_lo_harmonics():
+    """As test_network_one_junction_lossless, but with the sidebands of two
+    LO harmonics (num_sb = 2: one network per LO harmonic at the USB and
+    LSB), for every input sideband."""
+
+    cct, vj = _lo_state()
+    num_sb = 2
+    y = admittance_matrix(vj, cct, RESP, F_IF, num_sb=num_sb, num_b=20)
+    h = noise_matrix(vj, cct, RESP, F_IF, 4.2, vgap=VGAP, num_sb=num_sb, num_b=20)
+    net_if = _t_network(0.2j, -1.5j, 0.4j)
+    net_usb = [_t_network(0.3j, -0.8j, -0.2j), _t_network(0.5j, -0.4j, 0.1j)]
+    net_lsb = [_t_network(-0.1j, -0.7j, 0.5j), _t_network(0.2j, -0.3j, -0.3j)]
+    r_if, r_usb, r_lsb = 1.2, [0.7, 0.5], [0.9, 1.4]
+    z_net = sideband_networks(net_if, net_usb, net_lsb)
+    z_ext = sideband_impedances(r_if, r_usb, r_lsb)
+    assert z_net.shape == (2 * num_sb + 1, 2, 2)
+
+    def thevenin_z(z, r):
+        return z[0, 0] - z[0, 1] * z[1, 0] / (z[1, 1] + r)
+    zt = sideband_impedances(thevenin_z(net_if, r_if), [thevenin_z(z, r) for z, r in zip(net_usb, r_usb)],
+                             [thevenin_z(z, r) for z, r in zip(net_lsb, r_lsb)])
+
+    for m_in in (1, -1, 2, -2):
+        gain = network_gain(y, z_net, z_ext, m_in)
+        assert gain.max() > 1e-3
+        np.testing.assert_allclose(gain, conversion_gain(y, zt, m_in), rtol=1e-10)
+        v_noise = embedding_noise(zt, 4.2, F_LO, F_IF, VGAP)
+        np.testing.assert_allclose(network_noise_temperature(y, h, z_net, z_ext, VGAP, F_LO, F_IF, m_in, temp_ext=4.2),
+                                   noise_temperature(y, h, zt, VGAP, m_in, v_noise=v_noise), rtol=1e-9)
+
+    with pytest.raises(AssertionError):
+        sideband_networks(net_if, net_usb, net_lsb[:1])  # one LSB network missing
+
+
 def test_network_parallel_junctions():
     """Two identical junctions at the same node of a network act like one
     junction with twice the area (gain and noise)."""

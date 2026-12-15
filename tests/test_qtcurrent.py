@@ -7,6 +7,7 @@ to compare against.
 
 """
 
+import os
 import warnings
 
 import pytest
@@ -990,3 +991,27 @@ def test_qtcurrent_derivatives(num_f, num_p, method):
     # Default resp_matrix, and one output frequency
     d_1 = qtcurrent_derivatives(vj, cct, RESP, cct.freq[1], nb, method=method)
     np.testing.assert_allclose(d_1[0], d[1], rtol=0, atol=1e-12 if method == 'direct' else 1e-7)
+
+
+# Stored reference values ---------------------------------------------------
+
+@pytest.mark.parametrize("num_f", [1, 2, 3, 4])
+def test_benchmark_reference_currents(num_f):
+    """The DC tunneling current for 1-4 tones agrees to 14 decimals with the
+    values stored by profile/benchmark/benchmark-qtcurrent.py (copied to
+    tests/benchmark-data/qtcurrent_reference.npz; same circuits). Much
+    stricter than the SuperMix comparison: it catches any change to the
+    direct-method kernels beyond round-off."""
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'benchmark-data', 'qtcurrent_reference.npz')
+    expected = np.load(path)['tones{}'.format(num_f)]
+
+    resp = qmix.respfn.RespFnPolynomial(50, verbose=False)
+    cct = qmix.circuit.EmbeddingCircuit(num_f, 1)
+    vj = cct.initialize_vj()
+    for f, (freq, amp) in enumerate([(0.30, 0.3), (0.33, 0.1), (0.27, 0.1), (0.03, 0.0)][:num_f], start=1):
+        cct.freq[f] = freq
+        vj[f, 1, :] = amp
+    current = qtcurrent(vj, cct, resp, 0., num_b=(10, 5, 5, 5), method='direct', verbose=False)
+
+    np.testing.assert_almost_equal(current, expected, decimal=14)
